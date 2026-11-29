@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>不動產估價師課本</title>
+<meta name="theme-color" content="#8a5a2b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+  :root{
+    --paper:#fbf9f4; --ink:#2a2724; --sub:#8a7f70; --line:#e7e0d4;
+    --brand:#8a5a2b; --brand2:#b07a3c; --accent:#3b5bdb;
+    --ok:#16a34a; --sidebar:#f3efe6; --card:#ffffff; --card2:#fdfcf9;
+    --th:#efe8da; --hover:#ece6d9; --h3:#5c4326; --bq:#4a4038;
+    --btn:#efe8da; --btnh:#e6ddcc; --strong:#e5197f; --trap:#e5197f;
+    --kw:#b06a00; --kwcard:#fffaf0; --kwline:#ecd9b0;
+    --donebg:#f2fbf4; --doneln:#bfe6c8; --exam:#0b5f5e; --exambg:#e7f4f3; --examln:#0e7c7b;
+  }
+  /* 🌙 暖黑護眼模式 */
+  body.dark{
+    --paper:#14120d; --ink:#e9e3d5; --sub:#9a8f7d; --line:#332e25;
+    --brand:#e0aa63; --brand2:#c9924a; --accent:#8fb0ff;
+    --sidebar:#1b1811; --card:#1c1912; --card2:#191610; --th:#262117; --hover:#26211a;
+    --h3:#d8b483; --bq:#d8d0c0; --btn:#26211a; --btnh:#2f2920; --strong:#ff6f91; --trap:#ff6f91;
+    --kw:#e8b96a; --kwcard:#20190f; --kwline:#473a22;
+    --donebg:#17231a; --doneln:#2e5c3b; --exam:#8fe6df; --exambg:#14201f; --examln:#2f6b69;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+    background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
+
+  /* 頂列 */
+  header.top{background:var(--brand);color:#fff;padding:0 16px 0 16px;height:52px;
+    display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:15;
+    padding-top:env(safe-area-inset-top);box-shadow:0 1px 10px rgba(80,55,20,.18)}
+  header.top h1{font-size:16px;margin:0;font-weight:800;letter-spacing:1px;display:flex;align-items:center;gap:8px}
+  .sp{flex:1}
+  #prog{font-size:12px;color:rgba(255,255,255,.82);font-weight:600;white-space:nowrap}
+  .topbtn{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.3);
+    background:rgba(255,255,255,.12);color:#fff;font-size:17px;display:flex;align-items:center;
+    justify-content:center;cursor:pointer;flex:0 0 auto}
+  .topbtn:hover{background:rgba(255,255,255,.22)}
+  #menuBtn{display:none}
+
+  /* 進度條 */
+  .barwrap{position:sticky;top:52px;height:3px;background:var(--line);z-index:12}
+  #bar{height:100%;width:0;background:linear-gradient(90deg,var(--brand2),var(--brand));transition:width .15s}
+
+  .wrap{display:flex;gap:0;align-items:flex-start}
+
+  /* 側欄 */
+  aside{width:300px;flex-shrink:0;height:calc(100vh - 55px);overflow:auto;
+    background:var(--sidebar);border-right:1px solid var(--line);position:sticky;top:55px;padding:14px 10px 40px}
+  .search{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+    margin-bottom:12px;font:inherit;background:var(--card);color:var(--ink);outline:none}
+  .search:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(176,122,60,.14)}
+  .grp{font-size:11px;color:var(--sub);font-weight:800;margin:16px 6px 6px;letter-spacing:1.5px}
+  .item{padding:9px 11px;border-radius:9px;cursor:pointer;font-size:14px;line-height:1.45;
+    border-left:3px solid transparent;margin:2px 0}
+  .item:hover{background:var(--hover)}
+  .item.on{background:var(--hover);border-left-color:var(--brand);color:var(--brand);font-weight:700}
+  .item small{color:var(--sub);font-size:11.5px;font-weight:500}
+  .item.on small{color:var(--brand2)}
+
+  /* 閱讀區 */
+  main{flex:1;min-width:0;padding:30px 40px 90px;max-width:900px;margin:0 auto}
+
+  /* Markdown 核心議題排版 */
+  .md h1{font-size:25px;margin:4px 0 10px;line-height:1.35;border-bottom:3px solid var(--brand);padding-bottom:14px}
+  .md h2{font-size:19px;color:var(--brand);margin:28px 0 10px;display:flex;align-items:center;gap:8px}
+  .md h2::before{content:"";width:5px;height:19px;background:var(--brand2);border-radius:2px;flex:0 0 auto}
+  .md h3{font-size:16px;color:var(--h3);margin:20px 0 6px}
+  .md p{line-height:1.95;font-size:15.5px;margin:11px 0}
+  .md li{line-height:1.9;font-size:15px;margin:4px 0}
+  .md ul,.md ol{padding-left:22px;margin:8px 0}
+  .md blockquote{background:var(--card);border-left:4px solid var(--brand2);border-radius:6px;
+    padding:12px 16px;margin:14px 0;font-size:15px;line-height:1.85;color:var(--bq)}
+  .md table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;background:var(--card);
+    border-radius:8px;overflow:hidden;box-shadow:0 1px 4px rgba(120,90,40,.06)}
+  .md th,.md td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top;line-height:1.7}
+  .md th{background:var(--th);color:var(--brand);font-weight:700}
+  .md tr:nth-child(even) td{background:var(--card2)}
+  .md code{background:var(--th);border-radius:4px;padding:1px 6px;font-size:13.5px;color:var(--brand)}
+  .md hr{border:0;border-top:1px dashed var(--line);margin:24px 0}
+  .md b{color:var(--strong);font-weight:800}
+  .md mark{background:transparent;color:var(--trap);font-weight:800;padding:0}
+  .md .lk{color:var(--accent);font-weight:600;border-bottom:1px dotted var(--accent);cursor:default}
+  /* 口訣關鍵字：螢光特殊色 */
+  .md .key{background:linear-gradient(transparent 52%,#ffe08a 52%);color:var(--brand);font-weight:800;padding:0 2px;border-radius:2px}
+  body.dark .md .key{background:linear-gradient(transparent 52%,rgba(224,170,99,.4) 52%);color:var(--kw)}
+  /* 法條全文自動畫重點 */
+  .art .full .hl{color:var(--kw);font-weight:700;background:var(--kwcard);border:1px solid var(--kwline);border-radius:4px;padding:0 3px}
+  body.dark .art .full .hl{background:var(--kwcard);border-color:var(--kwline)}
+  /* 跳轉連結 */
+  .md .lk{cursor:pointer}
+  .art .xlink{display:inline-block;margin-left:8px;font-size:12px;color:var(--accent);border:1px solid var(--accent);border-radius:20px;padding:2px 10px;cursor:pointer;font-weight:600;vertical-align:middle}
+  .art .xlink:hover{background:var(--accent);color:#fff}
+  /* 彈窗 */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:18px}
+  .modal.show{display:flex}
+  .modal-box{background:var(--paper);color:var(--ink);border-radius:14px;max-width:780px;width:100%;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 14px 48px rgba(0,0,0,.35);animation:flip .2s ease}
+  .modal-head{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);position:sticky;top:0}
+  .modal-head span{font-weight:800;color:var(--brand);font-size:16px;flex:1}
+  .modal-head button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:15px;flex:0 0 auto}
+  .modal-head button:hover{background:var(--hover)}
+  .modal-body{padding:4px 22px 24px;overflow:auto}
+  .modal-body .md h1{font-size:21px}
+
+  /* 法規頂列 */
+  .lawbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px;
+    position:sticky;top:55px;background:var(--paper);padding:12px 0 10px;z-index:4;border-bottom:1px solid var(--line)}
+  .lawbar .t{font-size:21px;font-weight:800;color:var(--brand)}
+  .lawbar .meta{font-size:12px;color:var(--sub)}
+  .toggle{margin-left:auto;display:flex;gap:0;background:var(--btn);border-radius:11px;padding:3px}
+  .toggle button{border:0;background:transparent;border-radius:9px;padding:7px 14px;cursor:pointer;
+    font:inherit;font-weight:700;font-size:13.5px;color:var(--sub)}
+  .toggle button.act{background:var(--brand);color:#fff;box-shadow:0 2px 6px rgba(120,80,30,.22)}
+
+  /* 條文卡 */
+  .art{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;
+    box-shadow:0 1px 5px rgba(120,90,40,.05);transition:border-color .15s,box-shadow .15s}
+  .art .no{font-weight:800;color:var(--brand);font-size:15.5px}
+  .art .chk{float:right;font-size:12.5px;color:var(--sub);cursor:pointer;user-select:none;
+    border:1px solid var(--line);border-radius:20px;padding:3px 11px;font-weight:700;background:var(--card2)}
+  .art .chk:hover{background:var(--hover)}
+  .art.done{background:var(--donebg);border-color:var(--doneln)}
+  .art.done .chk{color:var(--ok);border-color:var(--doneln);background:transparent}
+
+  /* 關鍵字字卡骨架 */
+  .art .kw{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .art .kw b{color:var(--kw);font-weight:700;font-size:14.5px;line-height:1.5;
+    background:var(--kwcard);border:1px solid var(--kwline);border-radius:8px;padding:5px 11px;display:inline-block}
+  .art .kw i{color:var(--sub);font-size:13.5px}
+  /* 翻卡：翻開全文對答 */
+  .reveal{margin-top:11px;display:inline-flex;align-items:center;gap:6px;
+    border:1.5px dashed var(--brand2);background:var(--kwcard);color:var(--kw);
+    border-radius:10px;padding:8px 15px;cursor:pointer;font:inherit;font-weight:700;font-size:14px;
+    transition:transform .1s,background .15s}
+  .reveal:hover{background:var(--hover)}
+  .reveal:active{transform:scale(.97)}
+  .art .full{white-space:pre-wrap;line-height:1.9;margin-top:10px;font-size:15px;color:var(--ink)}
+  /* 翻開後的全文：揭示框質感 */
+  .art .kw + .reveal + .full:not(.hide){
+    background:var(--card2);border-left:3px solid var(--brand2);border-radius:8px;
+    padding:12px 15px;animation:flip .32s ease}
+  @keyframes flip{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  .hide{display:none}
+  .art .exam{margin-top:10px;font-size:13.5px;color:var(--exam);background:var(--exambg);
+    border-left:3px solid var(--examln);border-radius:8px;padding:8px 12px;line-height:1.75}
+
+  @media(max-width:820px){
+    #menuBtn{display:flex}
+    .wrap{flex-direction:column}
+    aside{position:fixed;left:-320px;top:0;bottom:0;width:300px;height:100%;z-index:30;
+      padding-top:calc(16px + env(safe-area-inset-top));transition:left .25s;box-shadow:2px 0 16px rgba(0,0,0,.18)}
+    aside.open{left:0}
+    .barwrap{top:calc(52px + env(safe-area-inset-top))}
+    .lawbar{top:calc(52px + env(safe-area-inset-top))}
+    main{padding:18px 16px 80px}
+    #scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:25;display:none}
+    #scrim.on{display:block}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="topbtn" id="menuBtn" aria-label="目錄">☰</button>
+  <h1>📐 不動產估價師課本</h1><span class="sp"></span>
+  <span id="prog"></span>
+  <button class="topbtn" id="themeBtn" title="切換深色／淺色" aria-label="切換深色淺色">🌙</button>
+</header>
+<div class="barwrap"><div id="bar"></div></div>
+<div class="wrap">
+  <aside id="aside">
+    <input class="search" id="search" placeholder="🔍 搜尋條號 / 關鍵字 / 主題…">
+    <div id="nav"></div>
+  </aside>
+  <div id="scrim"></div>
+  <main id="main"><div class="md">請從左側選擇「核心議題」或「法規背誦」。</div></main>
+</div>
+
+<div id="modal" class="modal">
+  <div class="modal-box">
+    <div class="modal-head"><span id="mTitle"></span><button id="mClose" title="關閉 (Esc)">✕</button></div>
+    <div id="mBody" class="modal-body"></div>
+  </div>
+</div>
+
+<script src="notes.js"></script>
+<script src="laws.js"></script>
+<script>
+(function(){
+  const NOTES=window.NOTES||[], LAWS=window.LAWS||{}, $=id=>document.getElementById(id);
+  let kwMode=true, cur={type:null,key:null};
+  const done=JSON.parse(localStorage.getItem("estDone")||"{}");
+
+  /* ---- 深色／淺色主題（記住選擇） ---- */
+  const TKEY="estTheme", tbtn=$("themeBtn");
+  function applyTheme(t){
+    document.body.classList.toggle("dark", t==="dark");
+    tbtn.textContent = t==="dark" ? "☀️" : "🌙";
+    const m=document.querySelector('meta[name="theme-color"]');
+    if(m) m.setAttribute("content", t==="dark" ? "#14120d" : "#8a5a2b");
+  }
+  applyTheme(localStorage.getItem(TKEY)||"light");
+  tbtn.onclick=()=>{const n=document.body.classList.contains("dark")?"light":"dark";localStorage.setItem(TKEY,n);applyTheme(n);};
+
+  /* ---- 行動版側欄抽屜 ---- */
+  const aside=$("aside"), scrim=$("scrim");
+  function closeNav(){aside.classList.remove("open");scrim.classList.remove("on");}
+  $("menuBtn").onclick=()=>{aside.classList.toggle("open");scrim.classList.toggle("on");};
+  scrim.onclick=closeNav;
+
+  /* ---- 進度條（跟著整頁捲動） ---- */
+  function onScroll(){
+    const d=document.documentElement, max=d.scrollHeight-d.clientHeight||1;
+    $("bar").style.width=(window.scrollY/max*100)+"%";
+  }
+  window.addEventListener("scroll",onScroll,{passive:true});
+
+  // ---- 迷你 Markdown ----
+  function md(s){
+    const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    const lines=s.split("\n"); let html="",i=0;
+    function inline(t){return esc(t)
+      .replace(/\{\{(.+?)\}\}/g,'<span class="key">$1</span>')
+      .replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")
+      .replace(/【([^】]+)】/g,"<mark>$1</mark>")
+      .replace(/\[\[(.+?)\]\]/g,'<span class="lk" data-link="$1">$1</span>')
+      .replace(/`(.+?)`/g,"<code>$1</code>");}
+    while(i<lines.length){
+      let l=lines[i];
+      if(/^#{1,3} /.test(l)){const n=l.match(/^#+/)[0].length;html+=`<h${n}>${inline(l.slice(n+1))}</h${n}>`;i++;continue;}
+      if(/^> /.test(l)){let b=[];while(i<lines.length&&/^> /.test(lines[i])){b.push(inline(lines[i].slice(2)));i++;}html+=`<blockquote>${b.join("<br>")}</blockquote>`;continue;}
+      if(/^\|/.test(l)){let rows=[];while(i<lines.length&&/^\|/.test(lines[i])){rows.push(lines[i]);i++;}
+        const cells=r=>r.split("|").slice(1,-1).map(c=>c.trim());
+        let head=cells(rows[0]);let body=rows.slice(2).map(cells);
+        html+="<table><tr>"+head.map(h=>`<th>${inline(h)}</th>`).join("")+"</tr>"+body.map(r=>"<tr>"+r.map(c=>`<td>${inline(c)}</td>`).join("")+"</tr>").join("")+"</table>";continue;}
+      if(/^[-*] /.test(l)){let b=[];while(i<lines.length&&/^[-*] /.test(lines[i])){b.push(`<li>${inline(lines[i].slice(2))}</li>`);i++;}html+=`<ul>${b.join("")}</ul>`;continue;}
+      if(/^\d+\. /.test(l)){let b=[];while(i<lines.length&&/^\d+\. /.test(lines[i])){b.push(`<li>${inline(lines[i].replace(/^\d+\. /,""))}</li>`);i++;}html+=`<ol>${b.join("")}</ol>`;continue;}
+      if(l.trim()==""){html+="";i++;continue;}
+      html+=`<p>${inline(l)}</p>`;i++;
+    }
+    return html;
+  }
+
+  // ---- 側欄 ----
+  function buildNav(filter){
+    filter=(filter||"").trim();
+    let h="";
+    const notesF=NOTES.filter(n=>!filter||n.title.includes(filter)||n.md.includes(filter));
+    if(notesF.length){ h+='<div class="grp">📘 核心議題</div>';
+      notesF.forEach(n=>{const i=NOTES.indexOf(n);h+=`<div class="item ${cur.type=='note'&&cur.key==i?'on':''}" data-t="note" data-k="${i}">${n.title}<br><small>${n.grp}</small></div>`;}); }
+    h+='<div class="grp">📜 法規背誦</div>';
+    Object.keys(LAWS).forEach(nm=>{
+      const law=LAWS[nm]; const dn=law.arts.filter(a=>done[nm+"|"+a.no]).length;
+      h+=`<div class="item ${cur.type=='law'&&cur.key==nm?'on':''}" data-t="law" data-k="${nm}">${nm}<br><small>${law.n}條 · 熟${dn}</small></div>`;
+    });
+    $("nav").innerHTML=h;
+    $("nav").querySelectorAll(".item").forEach(el=>el.onclick=()=>{select(el.dataset.t,el.dataset.k);closeNav();});
+  }
+
+  function select(t,k){ cur={type:t,key:t=='note'?+k:k}; buildNav($("search").value); t=='note'?renderNote(cur.key):renderLaw(cur.key); window.scrollTo(0,0); onScroll();}
+  function renderNote(i){ $("main").innerHTML=`<div class="md">${md(NOTES[i].md)}</div>`; wireLinks(); }
+  function gotoLink(text){
+    text=(text||"").trim(); if(!text) return;
+    let ni=NOTES.findIndex(n=>n.title===text);
+    if(ni<0) ni=NOTES.findIndex(n=>n.title.includes(text)||text.includes(n.title));
+    if(ni>=0){ openModal(NOTES[ni].title, md(NOTES[ni].md)); return; }   // 彈窗開，看完關掉留在原處
+    const lawName=Object.keys(LAWS).find(nm=>text.includes(nm));
+    if(lawName){ closeModal(); select('law',lawName); }
+  }
+  function wireLinks(root){ (root||$("main")).querySelectorAll("[data-link]").forEach(el=>{el.style.cursor="pointer";el.onclick=()=>gotoLink(el.dataset.link);}); }
+  function openModal(title,html){
+    $("mTitle").textContent=title; $("mBody").innerHTML='<div class="md">'+html+'</div>';
+    $("modal").classList.add("show"); $("mBody").scrollTop=0; wireLinks($("mBody"));
+  }
+  function closeModal(){ $("modal").classList.remove("show"); }
+
+  // 法條 → 相關核心議題的跳轉連結
+  const LINKS={"不動產估價師法|4":"消極資格比較：估價師§4 vs 經紀人員§6","不動產估價師法|8":"消極資格比較：估價師§4 vs 經紀人員§6"};
+  function artLabel(no){ if(no==null) return ""; return /條/.test(String(no))?no:("第 "+no+" 條"); }
+  // 法條全文自動畫重點：把每項款的關鍵字上色
+  function hlFull(text,kws){
+    let t=text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    const uniq=[...new Set(kws)].filter(k=>k&&k.length>=2).sort((a,b)=>b.length-a.length);
+    uniq.forEach(k=>{
+      const e=k.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      const idx=t.indexOf(e);
+      if(idx<0) return;
+      if(t.lastIndexOf('<span',idx) > t.lastIndexOf('</span>',idx)) return; // 已在 span 內，跳過
+      t=t.slice(0,idx)+'<span class="hl">'+e+'</span>'+t.slice(idx+e.length);
+    });
+    return t;
+  }
+  function renderLaw(nm){
+    const law=LAWS[nm]; const f=($("search").value||"").trim();
+    let arts=law.arts;
+    if(f) arts=arts.filter(a=>String(a.no).includes(f)||a.text.includes(f)||a.kw.join("").includes(f)||(a.title||"").includes(f));
+    let h=`<div class="lawbar"><span class="t">${nm}</span><span class="meta">${law.amended}｜${law.n}條</span>
+      <span class="toggle">
+        <button id="mKw" class="${kwMode?'act':''}">關鍵字背誦</button>
+        <button id="mFull" class="${!kwMode?'act':''}">全文對照</button>
+      </span></div>`;
+    arts.forEach(a=>{
+      const key=nm+"|"+a.no, isDone=done[key];
+      h+=`<div class="art ${isDone?'done':''}" data-k="${key}">
+        <span class="chk" data-k="${key}">${isDone?'✅ 已熟':'⬜ 標記熟'}</span>
+        <span class="no">${artLabel(a.no)}</span> ${a.title?'<span style="color:var(--sub)">'+a.title+'</span>':''}`;
+      if(LINKS[key]) h+=`<span class="xlink" data-link="${LINKS[key]}">📊 看比較表</span>`;
+      if(kwMode){
+        h+=`<div class="kw">${a.kw.map(k=>`<b>${k}</b>`).join("")||'<i>（無分項）</i>'}</div>
+            <div class="reveal" data-k="${key}">👁 翻開全文對答</div>
+            <div class="full hide">${hlFull(a.text,a.kw)}</div>`;
+      }else{
+        h+=`<div class="full">${hlFull(a.text,a.kw)}</div>`;
+      }
+      if(a.exam) h+=`<div class="exam">💡 ${a.exam}</div>`;
+      h+=`</div>`;
+    });
+    $("main").innerHTML=h;
+    $("mKw").onclick=()=>{kwMode=true;renderLaw(nm);};
+    $("mFull").onclick=()=>{kwMode=false;renderLaw(nm);};
+    $("main").querySelectorAll(".reveal").forEach(el=>el.onclick=()=>{el.nextElementSibling.classList.toggle("hide");el.textContent=el.nextElementSibling.classList.contains("hide")?"👁 翻開全文對答":"🙈 收合全文";});
+    $("main").querySelectorAll(".chk").forEach(el=>el.onclick=e=>{e.stopPropagation();const k=el.dataset.k;if(done[k])delete done[k];else done[k]=1;localStorage.setItem("estDone",JSON.stringify(done));renderLaw(nm);buildNav($("search").value);updateProg();});
+    updateProg(); wireLinks();
+  }
+  function updateProg(){ const tot=Object.values(LAWS).reduce((s,l)=>s+l.n,0); $("prog").textContent=`法條熟練 ${Object.keys(done).length}/${tot}`; }
+
+  $("search").oninput=e=>{ buildNav(e.target.value); if(cur.type=='law')renderLaw(cur.key); };
+  buildNav(""); updateProg();
+  // 彈窗關閉
+  $("mClose").onclick=closeModal;
+  $("modal").onclick=e=>{ if(e.target===$("modal")) closeModal(); };
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeModal(); });
+  // 預設開技術規則
+  if(LAWS["不動產估價技術規則"]) select("law","不動產估價技術規則");
+})();
+</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}</script>
+</body>
+</html>
