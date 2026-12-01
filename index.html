@@ -103,6 +103,11 @@
   .sechead{margin:22px 0 18px;padding:16px 16px 12px;border:2px solid var(--brand2);border-radius:14px;background:var(--card)}
   .sechead .sh-title{font-weight:800;font-size:17px;color:var(--brand)}
   .sechead .sh-sub{font-size:13px;color:var(--sub);margin:2px 0 10px}
+  .secbox .sh-title{cursor:pointer;display:flex;align-items:center;gap:8px;user-select:none}
+  .secbox .sh-title::after{content:"▾ 收合";margin-left:auto;font-size:12px;font-weight:700;color:var(--brand);border:1px solid var(--brand2);border-radius:20px;padding:2px 10px;flex:0 0 auto}
+  .secbox.collapsed .sh-title::after{content:"▸ 展開"}
+  .secbox.collapsed .sechead>:not(.sh-title){display:none}
+  .secbox.collapsed .sechead{padding:10px 16px}
   .tree,.tree ul{list-style:none;margin:0;padding:0}
   .tree ul{padding-left:22px}
   .tree li{position:relative;padding-top:10px}
@@ -335,6 +340,7 @@
     });
     return t;
   }
+  let secOpen={}; try{secOpen=JSON.parse(localStorage.getItem("estSecOpen")||"{}")||{};}catch(e){}
   function renderLaw(nm){
     const law=LAWS[nm]; const f=($("search").value||"").trim();
     let arts=law.arts;
@@ -347,7 +353,7 @@
     arts.forEach(a=>{
       const key=nm+"|"+a.no, isDone=done[key];
       const sh=((window.SECTION_HEAD||{})[nm]||{})[a.no];
-      if(sh&&!f) h+=sh;
+      if(sh&&!f){ const sk=nm+'|'+a.no; h+=`<div class="secbox ${secOpen[sk]?'':'collapsed'}" data-sk="${sk}">${sh}</div>`; }
       const g=(GIST[nm]||{})[a.no];
       const ptHtml = g&&g.k ? `<div class="pt">📝 <b>重點</b>：${g.k}</div>` : "";
       const extHtml = g&&g.ext ? `<div class="artext md">${md(g.ext)}</div>` : "";
@@ -375,6 +381,7 @@
     $("mKw").onclick=()=>{kwMode=true;renderLaw(nm);};
     $("mFull").onclick=()=>{kwMode=false;renderLaw(nm);};
     $("main").querySelectorAll(".reveal").forEach(el=>el.onclick=()=>{el.nextElementSibling.classList.toggle("hide");el.textContent=el.nextElementSibling.classList.contains("hide")?"👁 翻開全文對答":"🙈 收合全文";});
+    $("main").querySelectorAll(".secbox .sh-title").forEach(el=>el.onclick=()=>{const box=el.closest(".secbox");box.classList.toggle("collapsed");const k=box.dataset.sk;if(box.classList.contains("collapsed"))delete secOpen[k];else secOpen[k]=1;try{localStorage.setItem("estSecOpen",JSON.stringify(secOpen));}catch(e){}});
     $("main").querySelectorAll(".penbtn").forEach(el=>el.onclick=e=>{e.stopPropagation();const p=PEN[nm][el.dataset.pno];openModal(artLabel(el.dataset.pno)+"・"+p.t,md(p.md));});
     $("main").querySelectorAll(".chk").forEach(el=>el.onclick=e=>{e.stopPropagation();const k=el.dataset.k;if(done[k])delete done[k];else done[k]=1;localStorage.setItem("estDone",JSON.stringify(done));renderLaw(nm);buildNav($("search").value);updateProg();});
     updateProg(); wireLinks();
