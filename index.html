@@ -97,6 +97,9 @@
   .md .lk{cursor:pointer}
   .art .xlink{display:inline-block;margin-left:8px;font-size:12px;color:var(--accent);border:1px solid var(--accent);border-radius:20px;padding:2px 10px;cursor:pointer;font-weight:600;vertical-align:middle}
   .art .xlink:hover{background:var(--accent);color:#fff}
+  .art .star{display:inline-block;margin-left:8px;font-size:14px;letter-spacing:1px;color:#e0a100;vertical-align:middle;font-weight:800}
+  .art .star.s1{color:#c9a54a;font-size:12px}
+  .art .staryr{font-size:12.5px;color:var(--sub);margin-top:6px;line-height:1.6}
   .art .penbtn{display:inline-block;margin-left:8px;font-size:12px;color:var(--exam);border:1px solid var(--examln);background:var(--exambg);border-radius:20px;padding:2px 10px;cursor:pointer;font-weight:600;vertical-align:middle}
   .art .penbtn:hover{filter:brightness(.95)}
   /* 章節導覽圖（樹狀圖） */
@@ -235,6 +238,7 @@
 <script src="gist.js"></script>
 <script src="penalty.js"></script>
 <script src="sections.js"></script>
+<script src="stars.js"></script>
 <script>
 (function(){
   const NOTES=window.NOTES||[], LAWS=window.LAWS||{}, GIST=window.GIST||{}, $=id=>document.getElementById(id);
@@ -360,9 +364,12 @@
       h+=`<div class="art ${isDone?'done':''}" data-k="${key}">
         <span class="chk" data-k="${key}">${isDone?'✅ 已熟':'⬜ 標記熟'}</span>
         <span class="no">${artLabel(a.no)}</span> ${a.title?'<span style="color:var(--sub)">'+a.title+'</span>':''}`;
+      const st=((window.EXAM_STARS||{})[nm]||{})[a.no];
+      if(st) h+=`<span class="star s${st.s}" title="考過：${st.y}">${'★'.repeat(st.s)}</span>`;
       if(LINKS[key]) h+=`<span class="xlink" data-link="${LINKS[key]}">📊 看比較表</span>`;
       const pen=((window.PEN||{})[nm]||{})[a.no];
       if(pen) h+=`<span class="penbtn" data-pno="${a.no}">⚖️ ${pen.t}</span>`;
+      if(st) h+=`<div class="staryr">📅 考過：${st.y}</div>`;
       if(kwMode){
         const prompt = g ? `<div class="gist">💭 <b>這條在講</b>：${g.q}<br><span class="gh">（先想想內容，再翻開對答）</span></div>`
                          : `<div class="kw">${a.kw.map(k=>`<b>${k}</b>`).join("")||'<i>（無分項）</i>'}</div>`;
