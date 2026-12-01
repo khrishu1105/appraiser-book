@@ -64,6 +64,17 @@
   .bk h2{font-size:16px;margin:0 0 2px;color:var(--brand)}
   .bk small{color:var(--sub);font-size:11.5px}
   .empty{color:var(--sub);font-size:13.5px;line-height:1.8;padding:10px 8px}
+  .chaplist{margin:2px 0 8px 10px;border-left:2px solid var(--line);padding-left:6px}
+  .chaptag{font-size:10.5px;color:var(--sub);margin:4px 6px 2px;letter-spacing:1px}
+  .chap{padding:6px 8px;border-radius:7px;cursor:pointer;font-size:13px;line-height:1.4;display:flex;gap:6px;align-items:baseline}
+  .chap:hover{background:var(--hover);color:var(--brand)}
+  .chap.lv2{padding-left:20px;font-size:12.5px;color:var(--sub)}
+  .chap .cfrom{margin-left:auto;font-size:11px;color:var(--sub);flex:0 0 auto}
+  .chaphead{margin:26px 0 10px;padding:8px 14px;border-radius:10px;background:var(--brand);color:#fff;font-weight:800;font-size:15.5px;letter-spacing:.5px}
+  .chaphead.lv2{margin:14px 0 8px;background:transparent;color:var(--brand);border:1.5px solid var(--brand2);font-size:14px;padding:6px 12px}
+  .chaphead.lv1 + .chaphead.lv2{margin-top:6px}
+  .flash{animation:flashk 1.2s ease}
+  @keyframes flashk{0%{box-shadow:0 0 0 4px var(--brand2)}100%{box-shadow:0 0 0 0 transparent}}
   .grp{font-size:11px;color:var(--sub);font-weight:800;margin:16px 6px 6px;letter-spacing:1.5px}
   .item{padding:9px 11px;border-radius:9px;cursor:pointer;font-size:14px;line-height:1.45;
     border-left:3px solid transparent;margin:2px 0}
@@ -249,6 +260,7 @@
 <script src="penalty.js"></script>
 <script src="sections.js"></script>
 <script src="stars.js"></script>
+<script src="chapters.js"></script>
 <script>
 (function(){
   const NOTES=window.NOTES||[], LAWS=window.LAWS||{}, GIST=window.GIST||{}, $=id=>document.getElementById(id);
@@ -340,10 +352,24 @@
     const ls=subjLaws(sb);
     if(ls.length){ h+='<div class="grp">📜 法規背誦</div>';
       ls.forEach(nm=>{ const law=LAWS[nm]; const dn=law.arts.filter(a=>done[nm+"|"+a.no]).length;
-        h+=`<div class="item ${cur.type=='law'&&cur.key==nm?'on':''}" data-t="law" data-k="${nm}">${nm}<br><small>${law.n}條 · 熟${dn}</small></div>`; }); }
+        h+=`<div class="item ${cur.type=='law'&&cur.key==nm?'on':''}" data-t="law" data-k="${nm}">${nm}<br><small>${law.n}條 · 熟${dn}</small></div>`;
+        const ch=(window.CHAPTERS||{})[nm];
+        if(ch && cur.type=='law' && cur.key==nm){
+          h+=`<div class="chaplist"><div class="chaptag">${ch.official?'官方章節':'自訂分類（本法未分章）'}</div>`+
+            ch.list.map(c=>`<div class="chap lv${c.lv||1}" data-law="${nm}" ${c.foot?'data-foot="1"':`data-from="${c.from}"`}>${c.t}${c.from?`<span class="cfrom">§${c.from}</span>`:''}</div>`).join("")+`</div>`;
+        } }); }
     if(!h) h='<div class="empty">這本課本還沒有內容。</div>';
     $("nav").innerHTML=h;
-    $("nav").querySelectorAll(".item").forEach(el=>el.onclick=()=>{select(el.dataset.t,el.dataset.k);closeNav();});
+    $("nav").querySelectorAll(".item").forEach(el=>el.onclick=()=>{select(el.dataset.t,el.dataset.k); if(!(el.dataset.t=="law"&&(window.CHAPTERS||{})[el.dataset.k])) closeNav();});
+    $("nav").querySelectorAll(".chap").forEach(el=>el.onclick=()=>{jumpChap(el.dataset.law,el.dataset.from,el.dataset.foot);closeNav();});
+  }
+  function jumpChap(nm,from,foot){
+    if(cur.type!=='law'||cur.key!==nm) select('law',nm);
+    if(($("search").value||"").trim()){ $("search").value=""; buildNav(""); renderLaw(nm); }
+    const el = foot ? document.querySelector(".penfoot") : (document.querySelector(`.chaphead[data-from="${from}"]`)||document.querySelector(`.art[data-k="${nm}|${from}"]`));
+    if(!el) return;
+    const bar=document.querySelector(".lawbar"); const off=60+(bar?bar.offsetHeight:0)+8;
+    window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - off); el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),1200);
   }
   function select(t,k){ cur={type:t,key:t=='note'?+k:k}; buildNav($("search").value); t=='note'?renderNote(cur.key):renderLaw(cur.key); window.scrollTo(0,0); onScroll();}
   function renderNote(i){ $("main").innerHTML=`<div class="md">${md(NOTES[i].md)}</div>`; wireLinks(); }
@@ -390,6 +416,8 @@
       </span></div>`;
     arts.forEach(a=>{
       const key=nm+"|"+a.no, isDone=done[key];
+      if(!f){ const chs=(((window.CHAPTERS||{})[nm]||{}).list||[]).filter(c=>c.from===String(a.no));
+        chs.forEach(c=>{ h+=`<div class="chaphead lv${c.lv||1}" data-from="${c.from}">${c.t}</div>`; }); }
       const sh=((window.SECTION_HEAD||{})[nm]||{})[a.no];
       if(sh&&!f){ const sk=nm+'|'+a.no; h+=`<div class="secbox ${secOpen[sk]?'':'collapsed'}" data-sk="${sk}">${sh}</div>`; }
       const g=(GIST[nm]||{})[a.no];
