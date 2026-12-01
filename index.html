@@ -99,6 +99,7 @@
   .art .xlink:hover{background:var(--accent);color:#fff}
   .art .penbtn{display:inline-block;margin-left:8px;font-size:12px;color:var(--exam);border:1px solid var(--examln);background:var(--exambg);border-radius:20px;padding:2px 10px;cursor:pointer;font-weight:600;vertical-align:middle}
   .art .penbtn:hover{filter:brightness(.95)}
+  .penfoot{margin-top:28px;padding:16px 20px;border:2px solid var(--examln);border-radius:14px;background:var(--card)}
   /* 彈窗 */
   .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:18px}
   .modal.show{display:flex}
@@ -338,6 +339,8 @@
       if(a.exam) h+=`<div class="exam">💡 ${a.exam}</div>`;
       h+=`</div>`;
     });
+    const foot=(window.PEN_FOOT||{})[nm];
+    if(foot&&!f) h+=`<div class="penfoot md">${md(foot)}</div>`;
     $("main").innerHTML=h;
     $("mKw").onclick=()=>{kwMode=true;renderLaw(nm);};
     $("mFull").onclick=()=>{kwMode=false;renderLaw(nm);};
