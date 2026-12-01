@@ -211,6 +211,7 @@
     padding:12px 15px;animation:flip .32s ease}
   @keyframes flip{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
   .hide{display:none}
+  .art .full .para{display:inline-block;min-width:1.6em;color:var(--brand);font-weight:800}
   .art .exam{margin-top:10px;font-size:13.5px;color:var(--exam);background:var(--exambg);
     border-left:3px solid var(--examln);border-radius:8px;padding:8px 12px;line-height:1.75}
 
@@ -402,7 +403,7 @@
       if(t.lastIndexOf('<span',idx) > t.lastIndexOf('</span>',idx)) return; // 已在 span 內，跳過
       t=t.slice(0,idx)+'<span class="hl">'+e+'</span>'+t.slice(idx+e.length);
     });
-    return t;
+    return t.replace(/(^|\n)([ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫ]) /g,'$1<b class="para">$2</b> ');
   }
   let secOpen={}; try{secOpen=JSON.parse(localStorage.getItem("estSecOpen")||"{}")||{};}catch(e){}
   function renderLaw(nm){
