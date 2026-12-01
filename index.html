@@ -138,6 +138,8 @@
   .art .gist .gh{font-size:12.5px;color:var(--sub);font-weight:400}
   .art .pt{margin-top:10px;font-size:14.5px;line-height:1.8;color:var(--bq);background:var(--card2);border-left:3px solid var(--brand2);border-radius:8px;padding:10px 13px}
   .art .pt b{color:var(--brand)}
+  .art .artext{margin-top:12px}
+  .art .artext table{margin:6px 0}
   /* 翻卡：翻開全文對答 */
   .reveal{margin-top:11px;display:inline-flex;align-items:center;gap:6px;
     border:1.5px dashed var(--brand2);background:var(--kwcard);color:var(--kw);
@@ -314,6 +316,7 @@
       const key=nm+"|"+a.no, isDone=done[key];
       const g=(GIST[nm]||{})[a.no];
       const ptHtml = g&&g.k ? `<div class="pt">📝 <b>重點</b>：${g.k}</div>` : "";
+      const extHtml = g&&g.ext ? `<div class="artext md">${md(g.ext)}</div>` : "";
       h+=`<div class="art ${isDone?'done':''}" data-k="${key}">
         <span class="chk" data-k="${key}">${isDone?'✅ 已熟':'⬜ 標記熟'}</span>
         <span class="no">${artLabel(a.no)}</span> ${a.title?'<span style="color:var(--sub)">'+a.title+'</span>':''}`;
@@ -323,9 +326,9 @@
                          : `<div class="kw">${a.kw.map(k=>`<b>${k}</b>`).join("")||'<i>（無分項）</i>'}</div>`;
         h+=`${prompt}
             <div class="reveal" data-k="${key}">👁 翻開全文對答</div>
-            <div class="full hide">${hlFull(a.text,a.kw)}${ptHtml}</div>`;
+            <div class="full hide">${hlFull(a.text,a.kw)}${ptHtml}${extHtml}</div>`;
       }else{
-        h+=`<div class="full">${hlFull(a.text,a.kw)}</div>${ptHtml}`;
+        h+=`<div class="full">${hlFull(a.text,a.kw)}</div>${ptHtml}${extHtml}`;
       }
       if(a.exam) h+=`<div class="exam">💡 ${a.exam}</div>`;
       h+=`</div>`;
