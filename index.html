@@ -88,8 +88,8 @@
   .md mark{background:transparent;color:var(--trap);font-weight:800;padding:0}
   .md .lk{color:var(--accent);font-weight:600;border-bottom:1px dotted var(--accent);cursor:default}
   /* 口訣關鍵字：螢光特殊色 */
-  .md .key{background:linear-gradient(transparent 52%,#ffe08a 52%);color:var(--brand);font-weight:800;padding:0 2px;border-radius:2px}
-  body.dark .md .key{background:linear-gradient(transparent 52%,rgba(224,170,99,.4) 52%);color:var(--kw)}
+  .md .key,.sechead .key{background:linear-gradient(transparent 52%,#ffe08a 52%);color:var(--brand);font-weight:800;padding:0 2px;border-radius:2px}
+  body.dark .sechead .key,body.dark .md .key{background:linear-gradient(transparent 52%,rgba(224,170,99,.4) 52%);color:var(--kw)}
   /* 法條全文自動畫重點 */
   .art .full .hl{color:var(--kw);font-weight:700;background:var(--kwcard);border:1px solid var(--kwline);border-radius:4px;padding:0 3px}
   body.dark .art .full .hl{background:var(--kwcard);border-color:var(--kwline)}
@@ -99,6 +99,33 @@
   .art .xlink:hover{background:var(--accent);color:#fff}
   .art .penbtn{display:inline-block;margin-left:8px;font-size:12px;color:var(--exam);border:1px solid var(--examln);background:var(--exambg);border-radius:20px;padding:2px 10px;cursor:pointer;font-weight:600;vertical-align:middle}
   .art .penbtn:hover{filter:brightness(.95)}
+  /* 章節導覽圖（樹狀圖） */
+  .sechead{margin:22px 0 18px;padding:16px 16px 12px;border:2px solid var(--brand2);border-radius:14px;background:var(--card)}
+  .sechead .sh-title{font-weight:800;font-size:17px;color:var(--brand)}
+  .sechead .sh-sub{font-size:13px;color:var(--sub);margin:2px 0 10px}
+  .tree,.tree ul{list-style:none;margin:0;padding:0}
+  .tree ul{padding-left:22px}
+  .tree li{position:relative;padding-top:10px}
+  .tree ul>li::before{content:"";position:absolute;left:-13px;top:0;bottom:0;border-left:2px solid var(--brand2)}
+  .tree ul>li:last-child::before{bottom:auto;height:30px}
+  .tree ul>li::after{content:"";position:absolute;left:-13px;top:30px;width:13px;border-top:2px solid var(--brand2)}
+  .tree .node{border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--paper);line-height:1.65}
+  .tree .node b{color:var(--ink)}
+  .tree .node>b:first-child{display:block;color:var(--brand);font-size:15px}
+  .tree .node small{display:block;font-size:13px;color:var(--ink)}
+  .tree .lv1{border-color:var(--brand);border-width:2px}
+  .tree .rule{background:var(--card2);border-style:dashed}
+  .tree .lv3{border-color:var(--accent)}
+  .tree .tags{margin-top:6px;display:flex;flex-wrap:wrap;gap:5px}
+  .tree .tags span{font-size:12px;border-radius:20px;padding:1px 9px;background:var(--kwcard);color:var(--kw);border:1px solid var(--kwline)}
+  .tree .tags.warn span{background:var(--exambg);color:var(--exam);border-color:var(--examln)}
+  .sh-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:16px}
+  .sh-card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper);min-width:0}
+  .sh-card .h{font-weight:800;color:var(--brand);margin-bottom:6px}
+  .sh-card table{width:100%;border-collapse:collapse;font-size:13px}
+  .sh-card td,.sh-card th{border-top:1px solid var(--line);padding:5px 6px;vertical-align:top;text-align:left}
+  .sh-card th{color:var(--sub);font-weight:700}
+  .sh-card .k{font-size:12.5px;margin-top:8px;line-height:1.7}
   .penfoot{margin-top:28px;padding:16px 20px;border:2px solid var(--examln);border-radius:14px;background:var(--card)}
   /* 彈窗 */
   .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:18px}
@@ -202,6 +229,7 @@
 <script src="laws.js"></script>
 <script src="gist.js"></script>
 <script src="penalty.js"></script>
+<script src="sections.js"></script>
 <script>
 (function(){
   const NOTES=window.NOTES||[], LAWS=window.LAWS||{}, GIST=window.GIST||{}, $=id=>document.getElementById(id);
@@ -318,6 +346,8 @@
       </span></div>`;
     arts.forEach(a=>{
       const key=nm+"|"+a.no, isDone=done[key];
+      const sh=((window.SECTION_HEAD||{})[nm]||{})[a.no];
+      if(sh&&!f) h+=sh;
       const g=(GIST[nm]||{})[a.no];
       const ptHtml = g&&g.k ? `<div class="pt">📝 <b>重點</b>：${g.k}</div>` : "";
       const extHtml = g&&g.ext ? `<div class="artext md">${md(g.ext)}</div>` : "";
