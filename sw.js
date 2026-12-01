@@ -1,6 +1,6 @@
 /* Service Worker — 讓估價師課本可離線複習。
    改版 notes.js / laws.js / index.html 後，把 CACHE 版本號 +1，手機下次連網開啟就會自動更新。 */
-const CACHE = "appraiser-book-v28";
+const CACHE = "appraiser-book-v29";
 const ASSETS = [
   "./",
   "./index.html",
@@ -34,8 +34,11 @@ self.addEventListener("activate", (e) => {
 /* 網路優先，失敗才用快取 → 有網路拿最新、沒網路也能讀 */
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
+  // no-cache：每次都向伺服器確認是否有新版（避免 GitHub Pages 10 分鐘快取讓人看到舊內容）
+  const sameOrigin = new URL(e.request.url).origin === self.location.origin;
+  const req = sameOrigin ? new Request(e.request, { cache: "no-cache" }) : e.request;
   e.respondWith(
-    fetch(e.request)
+    fetch(req)
       .then((res) => {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(e.request, copy));
