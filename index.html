@@ -56,6 +56,14 @@
   .search{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
     margin-bottom:12px;font:inherit;background:var(--card);color:var(--ink);outline:none}
   .search:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(176,122,60,.14)}
+  .subjtabs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:10px}
+  .subjtab{padding:8px 6px;white-space:nowrap;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--sub);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;line-height:1.3}
+  .subjtab:hover{background:var(--hover)}
+  .subjtab.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .bk{padding:4px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:10px}
+  .bk h2{font-size:16px;margin:0 0 2px;color:var(--brand)}
+  .bk small{color:var(--sub);font-size:11.5px}
+  .empty{color:var(--sub);font-size:13.5px;line-height:1.8;padding:10px 8px}
   .grp{font-size:11px;color:var(--sub);font-weight:800;margin:16px 6px 6px;letter-spacing:1.5px}
   .item{padding:9px 11px;border-radius:9px;cursor:pointer;font-size:14px;line-height:1.45;
     border-left:3px solid transparent;margin:2px 0}
@@ -219,6 +227,8 @@
 <div class="barwrap"><div id="bar"></div></div>
 <div class="wrap">
   <aside id="aside">
+    <div id="subjtabs" class="subjtabs"></div>
+    <div id="bkhead" class="bk"></div>
     <input class="search" id="search" placeholder="🔍 搜尋條號 / 關鍵字 / 主題…">
     <div id="nav"></div>
   </aside>
@@ -296,21 +306,45 @@
   }
 
   // ---- 側欄 ----
+  // ---- 科目：六科各自一本課本 ----
+  const SUBJECTS=[
+    {key:"theory",  tab:"📐 估價理論", name:"不動產估價理論", sub:"價格原理 × 估價原則 × 三大方法", laws:["不動產估價技術規則"]},
+    {key:"practice",tab:"🧮 估價實務", name:"不動產估價實務", sub:"估價報告書 × 計算 × 地價查估", laws:["不動產估價技術規則","地價調查估計規則","土地徵收補償市價查估辦法"]},
+    {key:"law",     tab:"📕 不動產法規", name:"民法物權與不動產法規", sub:"估價師法 × 民法物權 × 土地法 × 土地稅", laws:["不動產估價師法","不動產估價師法施行細則","不動產估價師估價經驗認定標準"]},
+    {key:"landuse", tab:"🗺️ 土地利用", name:"土地利用法規", sub:"都市計畫 × 區域／國土計畫 × 都更 × 徵收", laws:[]},
+    {key:"invest",  tab:"💹 投資分析", name:"不動產投資分析", sub:"現金流量 × 財務指標 × 風險", laws:[]},
+    {key:"econ",    tab:"📈 不動產經濟", name:"不動產經濟學", sub:"市場 × 景氣循環 × 政策", laws:[]},
+  ];
+  function getSubj(){ let k=null; try{k=localStorage.getItem("estSubj");}catch(e){} return SUBJECTS.find(x=>x.key===k)||SUBJECTS[0]; }
+  function setSubj(k){ try{localStorage.setItem("estSubj",k);}catch(e){} }
+  function subjNotes(sb){ return NOTES.filter(n=>n.subj===sb.key); }
+  function subjLaws(sb){ return sb.laws.filter(nm=>LAWS[nm]); }
+  function openFirst(sb){
+    const ls=subjLaws(sb), ns=subjNotes(sb);
+    if(ls.length) select("law",ls[0]);
+    else if(ns.length) select("note",NOTES.indexOf(ns[0]));
+    else { cur={type:null,key:null}; buildNav($("search").value);
+      $("main").innerHTML=`<div class="md"><h1>${sb.name}</h1><p class="empty">這本課本還沒有內容。<br>之後整理的核心議題、法規會放在這裡。</p></div>`; }
+  }
   function buildNav(filter){
     filter=(filter||"").trim();
+    const sb=getSubj();
+    $("subjtabs").innerHTML=SUBJECTS.map(x=>`<button class="subjtab ${x.key===sb.key?'on':''}" data-s="${x.key}">${x.tab}</button>`).join("");
+    $("subjtabs").querySelectorAll(".subjtab").forEach(b=>b.onclick=()=>{ setSubj(b.dataset.s); $("search").value=""; openFirst(getSubj()); });
+    $("bkhead").innerHTML=`<h2>${sb.name}</h2><small>${sb.sub}</small>`;
     let h="";
-    const notesF=NOTES.filter(n=>!filter||n.title.includes(filter)||n.md.includes(filter));
-    if(notesF.length){ h+='<div class="grp">📘 核心議題</div>';
-      notesF.forEach(n=>{const i=NOTES.indexOf(n);h+=`<div class="item ${cur.type=='note'&&cur.key==i?'on':''}" data-t="note" data-k="${i}">${n.title}<br><small>${n.grp}</small></div>`;}); }
-    h+='<div class="grp">📜 法規背誦</div>';
-    Object.keys(LAWS).forEach(nm=>{
-      const law=LAWS[nm]; const dn=law.arts.filter(a=>done[nm+"|"+a.no]).length;
-      h+=`<div class="item ${cur.type=='law'&&cur.key==nm?'on':''}" data-t="law" data-k="${nm}">${nm}<br><small>${law.n}條 · 熟${dn}</small></div>`;
-    });
+    const notesF=subjNotes(sb).filter(n=>!filter||n.title.includes(filter)||n.md.includes(filter));
+    if(notesF.length){ h+='<div class="grp">📘 核心議題</div>'; let last=null;
+      notesF.forEach(n=>{const i=NOTES.indexOf(n); if(n.grp!==last){h+=`<div class="grp" style="margin-top:8px;font-weight:700">　${n.grp}</div>`;last=n.grp;}
+        h+=`<div class="item ${cur.type=='note'&&cur.key==i?'on':''}" data-t="note" data-k="${i}">${n.title}</div>`;}); }
+    const ls=subjLaws(sb);
+    if(ls.length){ h+='<div class="grp">📜 法規背誦</div>';
+      ls.forEach(nm=>{ const law=LAWS[nm]; const dn=law.arts.filter(a=>done[nm+"|"+a.no]).length;
+        h+=`<div class="item ${cur.type=='law'&&cur.key==nm?'on':''}" data-t="law" data-k="${nm}">${nm}<br><small>${law.n}條 · 熟${dn}</small></div>`; }); }
+    if(!h) h='<div class="empty">這本課本還沒有內容。</div>';
     $("nav").innerHTML=h;
     $("nav").querySelectorAll(".item").forEach(el=>el.onclick=()=>{select(el.dataset.t,el.dataset.k);closeNav();});
   }
-
   function select(t,k){ cur={type:t,key:t=='note'?+k:k}; buildNav($("search").value); t=='note'?renderNote(cur.key):renderLaw(cur.key); window.scrollTo(0,0); onScroll();}
   function renderNote(i){ $("main").innerHTML=`<div class="md">${md(NOTES[i].md)}</div>`; wireLinks(); }
   function gotoLink(text){
@@ -319,7 +353,7 @@
     if(ni<0) ni=NOTES.findIndex(n=>n.title.includes(text)||text.includes(n.title));
     if(ni>=0){ openModal(NOTES[ni].title, md(NOTES[ni].md)); return; }   // 彈窗開，看完關掉留在原處
     const lawName=Object.keys(LAWS).find(nm=>text.includes(nm));
-    if(lawName){ closeModal(); select('law',lawName); }
+    if(lawName){ closeModal(); if(!getSubj().laws.includes(lawName)){ const t=SUBJECTS.find(x=>x.laws.includes(lawName)); if(t) setSubj(t.key);} select('law',lawName); }
   }
   function wireLinks(root){ (root||$("main")).querySelectorAll("[data-link]").forEach(el=>{el.style.cursor="pointer";el.onclick=()=>gotoLink(el.dataset.link);}); }
   function openModal(title,html){
@@ -401,8 +435,8 @@
   $("mClose").onclick=closeModal;
   $("modal").onclick=e=>{ if(e.target===$("modal")) closeModal(); };
   document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeModal(); });
-  // 預設開技術規則
-  if(LAWS["不動產估價技術規則"]) select("law","不動產估價技術規則");
+  // 開啟時：打開目前科目的第一個項目
+  openFirst(getSubj());
 })();
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}</script>
