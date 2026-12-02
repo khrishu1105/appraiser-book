@@ -3,13 +3,14 @@
 // 判斷某個「§N」屬於哪部法：①前面緊接法名簡稱（民§、土§、平均§、土稅§…）就照簡稱；②沒寫法名 → 歸該篇筆記的預設法。
 const fs=require("fs"),path=require("path");const R=path.join(__dirname,"..");
 global.window={};require(R+"/notes.js");require(R+"/laws.js");require(R+"/chapters.js");
-const TARGET=["民法（物權編）","土地法","平均地權條例","土地稅法"];            // 要建索引的法
+const TARGET=["民法（物權編）","土地法","平均地權條例","土地稅法","不動產經紀業管理條例","公寓大廈管理條例","土地登記規則"];            // 要建索引的法
 const GRP_LAW={"民法物權":"民法（物權編）","土地法":"土地法","平均地權條例":"平均地權條例","土地稅法":"土地稅法",
   "經紀業管理條例":"不動產經紀業管理條例","公寓大廈管理條例":"公寓大廈管理條例"};          // 筆記群組 → 預設法
 // 法名簡稱（越具體越前面）；OTHER＝非目標法，用來排除
 const QUAL=[
-  [/(施行細則|細則)\s*(第)?$/,"OTHER"],[/(登記規則|技術規則|技規|規則)\s*(第)?$/,"OTHER"],[/(土地徵收條例|徵收條例|土徵|徵)\s*(第)?$/,"OTHER"],
-  [/(都市計畫法|都計法?|區域計畫法|區計|公寓大廈管理條例|公寓|經紀業管理條例|經紀|所得稅法|所得稅|房屋稅條例?|房屋稅|契稅條例|契稅|消保法|公平法|農發條例|農業發展條例|促參法|稅捐稽徵法|遺贈稅法|國有財產法|國產法|三七五|減租條例|強制執行法|行政程序法|訴願法)\s*(第)?$/,"OTHER"],
+  [/(施行細則|細則)\s*(第)?$/,"OTHER"],[/(土地登記規則|登記規則|土登規則|登規)\s*(第)?$/,"土地登記規則"],[/(技術規則|技規|規則)\s*(第)?$/,"OTHER"],
+  [/(公寓大廈管理條例|公寓條例|公寓|公大)\s*(第)?$/,"公寓大廈管理條例"],[/(不動產經紀業管理條例|經紀業管理條例|經紀條例|經紀業|經紀)\s*(第)?$/,"不動產經紀業管理條例"],[/(土地徵收條例|徵收條例|土徵|徵)\s*(第)?$/,"OTHER"],
+  [/(都市計畫法|都計法?|區域計畫法|區計|所得稅法|所得稅|房屋稅條例?|房屋稅|契稅條例|契稅|消保法|公平法|農發條例|農業發展條例|促參法|稅捐稽徵法|遺贈稅法|國有財產法|國產法|三七五|減租條例|強制執行法|行政程序法|訴願法)\s*(第)?$/,"OTHER"],
   [/(土地稅法|土稅|稅法)\s*(第)?$/,"土地稅法"],[/(平均地權條例|平均地權|平均|平權|平)\s*(第)?$/,"平均地權條例"],
   [/(土地法|土法|土)\s*(第)?$/,"土地法"],[/(民法|民)\s*(第)?$/,"民法（物權編）"],
 ];
@@ -59,6 +60,12 @@ window.NOTES.filter(n=>n.subj==="law").forEach(n=>{
       if(m){let j=i+1;while(j<bl.length&&!/^\*\*[^*§]{0,8}§/.test(bl[j])&&!/^#{1,4} /.test(bl[j]))j++;
         const seg=bl.slice(i,j).join("\n").trim();
         parse(m[1],def).forEach(p=>(p.nos||[]).forEach(no=>add(p.law,no,{src,note:n.title,md:seg})));i=j;}else i++;}
+    // ②b 清單式逐條（- **§5** ★★ …），到下一個同層「- **§」或標題為止
+    i=0;
+    while(i<bl.length){const m=bl[i].match(/^- \*\*((?:[^*§]{0,8})§[^*]+)\*\*/);
+      if(m){let j=i+1;while(j<bl.length&&!/^- \*\*[^*§]{0,8}§/.test(bl[j])&&!/^#{1,4} /.test(bl[j])&&!/^\*\*[^*]+\*\*\s*$/.test(bl[j]))j++;
+        const seg=bl.slice(i,j).join("\n").trim();
+        parse(m[1],def).forEach(p=>(p.nos||(p.range.length<=4?p.range:[])).forEach(no=>add(p.law,no,{src,note:n.title,md:seg})));i=j;}else i++;}
     // ③ 表格：第一欄點名條文的列 → 迷你表
     i=0;
     while(i<bl.length){
@@ -73,7 +80,7 @@ window.NOTES.filter(n=>n.subj==="law").forEach(n=>{
 for(const l of TARGET) for(const no in LINK[l]){const seen=new Set();let it=LINK[l][no].filter(x=>!seen.has(x.md)&&seen.add(x.md));
   /* 小段/表格列若已完整包含在同條另一個較大段落裡 → 不重複列 */
   it=it.filter(x=>!it.some(y=>y!==x&&y.md.length>x.md.length&&x.md.split("\n").filter(t=>t.trim()).every(t=>y.md.includes(t))));
-  const esc=no.replace("-","\\-"),own=new RegExp("^#+ (?:📖 )?§\\s*"+esc+"(?![\\d-])"),has=new RegExp("§\\s*"+esc+"(?![\\d-])");
+  const esc=no.replace("-","\\-"),own=new RegExp("^(?:#+ (?:📖 )?|- \\*\\*)§\\s*"+esc+"(?![\\d-])"),has=new RegExp("§\\s*"+esc+"(?![\\d-])");
   const pri=x=>{const f=x.md.split("\n")[0];return own.test(f)?0:has.test(f)?1:2;};
   LINK[l][no]=it.map((x,i)=>[pri(x),i,x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]);}
 // 章節橫幅 → 整篇筆記：民法手動指定；其他法依「該章條文被哪篇筆記掛最多」自動挑（≥2 條、最多 2 篇）
