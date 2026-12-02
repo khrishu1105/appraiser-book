@@ -267,6 +267,10 @@
 .boxtbl .hs{display:inline-block;width:.5em}
 .boxtbl .bx{display:inline-block;width:1em;text-align:center;overflow:hidden;vertical-align:top}
 .boxtbl{font-family:Menlo,"PingFang TC",monospace;white-space:pre;overflow-x:auto;line-height:1.25;font-size:13px;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:4px 0}
+.art .full .mk{background:linear-gradient(transparent 55%,#ffe58a 55%);font-weight:600;color:var(--ink);padding:0 1px}
+.art .full .mn{background:linear-gradient(transparent 55%,#ffd0dc 55%);font-weight:800;color:var(--strong);padding:0 1px}
+body.dark .art .full .mk{background:linear-gradient(transparent 55%,rgba(224,170,99,.35) 55%)}
+body.dark .art .full .mn{background:linear-gradient(transparent 55%,rgba(255,111,145,.28) 55%)}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -304,6 +308,7 @@
 <script src="stars.js"></script>
 <script src="chapters.js"></script>
 <script src="notelink.js"></script>
+<script src="hl.js"></script>
 <script>
 (function(){
   const NOTES=window.NOTES||[], LAWS=window.LAWS||{}, GIST=window.GIST||{}, $=id=>document.getElementById(id);
@@ -470,8 +475,20 @@
   const LINKS={"不動產估價師法|4":"消極資格比較：估價師§4 vs 經紀人員§6","不動產估價師法|8":"消極資格比較：估價師§4 vs 經紀人員§6"};
   function artLabel(no){ if(no==null) return ""; return /條/.test(String(no))?no:("第 "+no+" 條"); }
   // 法條全文自動畫重點：把每項款的關鍵字上色
-  function hlFull(text,kws){
-    let t=text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  // 人工挑選的重點片段（hl.js）：要件／效果用螢光筆，含數字期限的用紅字
+  const NUMRE=/[0-9０-９一二三四五六七八九十百千萬]+\s*(?:年|個月|月|日|天|分之|倍|%|公頃|平方公尺|公尺)|分之|百分之/;
+  function hlPick(text,picks){
+    const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    const iv=[];
+    [...new Set(picks)].sort((a,b)=>b.length-a.length).forEach(p=>{let i=0;while((i=text.indexOf(p,i))>=0){const e=i+p.length;if(!iv.some(r=>i<r[1]&&e>r[0]))iv.push([i,e,NUMRE.test(p)]);i=e;}});
+    iv.sort((a,b)=>a[0]-b[0]);let out="",pos=0;
+    iv.forEach(([s,e,n])=>{out+=esc(text.slice(pos,s))+`<span class="${n?'mn':'mk'}">`+esc(text.slice(s,e))+'</span>';pos=e;});
+    return out+esc(text.slice(pos));
+  }
+  function hlFull(text,kws,picks){
+    let t;
+    if(picks&&picks.length){ t=hlPick(text,picks); return finishHl(t); }
+    t=text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
     const uniq=[...new Set(kws)].filter(k=>k&&k.length>=2).sort((a,b)=>b.length-a.length);
     uniq.forEach(k=>{
       const e=k.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
@@ -480,6 +497,9 @@
       if(t.lastIndexOf('<span',idx) > t.lastIndexOf('</span>',idx)) return; // 已在 span 內，跳過
       t=t.slice(0,idx)+'<span class="hl">'+e+'</span>'+t.slice(idx+e.length);
     });
+    return finishHl(t);
+  }
+  function finishHl(t){
     t=t.replace(/(^|\n)([ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫ]) /g,'$1<b class="para">$2</b> ');
     // 法務部條文內的框線表格（┌│└）→ 等寬區塊，可橫向捲動
     return t.replace(/((?:^|\n)[ \u3000]*[┌│├└][^\n]*)+/g,m=>{const lead=m.startsWith("\n")?"\n":"";return lead+'<div class="boxtbl">'+m.replace(/^\n/,"").replace(/[\u2500-\u257F ]/g,c=>c===' '?'<span class="hs"> </span>':'<span class="bx">'+c+'</span>')+'</div>';});
@@ -523,9 +543,9 @@
                          : `<div class="kw">${a.kw.map(k=>`<b>${k}</b>`).join("")||'<i>（無分項）</i>'}</div>`;
         h+=`${prompt}
             <div class="reveal" data-k="${key}">👁 翻開全文對答</div>
-            <div class="full hide">${hlFull(a.text,a.kw)}${ptHtml}${extHtml}</div>`;
+            <div class="full hide">${hlFull(a.text,a.kw,((window.HL||{})[nm]||{})[a.no])}${ptHtml}${extHtml}</div>`;
       }else{
-        h+=`<div class="full">${hlFull(a.text,a.kw)}</div>${ptHtml}${extHtml}`;
+        h+=`<div class="full">${hlFull(a.text,a.kw,((window.HL||{})[nm]||{})[a.no])}</div>${ptHtml}${extHtml}`;
       }
       if(a.exam) h+=`<div class="exam">💡 ${a.exam}</div>`;
       h+=`</div>`;
