@@ -31,15 +31,18 @@ const SKIP=/估價師歷屆考點對照/;
 const LINK={};TARGET.forEach(l=>LINK[l]={});
 const add=(law,no,item)=>{(LINK[law][no]=LINK[law][no]||[]).push(item)};
 window.NOTES.filter(n=>n.subj==="law").forEach(n=>{
-  const def=GRP_LAW[n.grp]||null;
+  const defN=GRP_LAW[n.grp]||null;
   const blocks=[];let curB=null,trail=[];
   n.md.split("\n").forEach(l=>{const m=l.match(/^(#{1,4}) (.*)$/);
     if(m){ if(m[1].length===1){curB=null;return;}
       trail=trail.slice(0,m[1].length-2);trail[m[1].length-2]=m[2];
       curB={h:m[2],trail:[...trail],body:[]};blocks.push(curB);}
     else if(curB) curB.body.push(l);});
+  /* 某標題明寫「土地法§34-1」這類法名 → 它底下沒寫法名的條號都算該法 */
+  const headLaw=t=>{const re=/§/g;let m,law=null;while((m=re.exec(t))){const q=qual(t.slice(Math.max(0,m.index-8),m.index));if(q&&q!=="OTHER"){law=q;break;}}return law;};
   blocks.forEach(b=>{
     if(SKIP.test(b.trail.join("|"))) return;
+    let def=defN;for(let k=b.trail.length-1;k>=0;k--){const q=b.trail[k]&&headLaw(b.trail[k]);if(q&&k<b.trail.length-1){def=q;break;}}
     const src=n.title+" › "+b.trail.filter(Boolean).join(" › ");
     const body=b.body.join("\n").trim();
     // ① 段落：標題點名 → 掛；標題只有範圍 → ≤8 條全掛；沒點名 → 繼承最近祖先（大範圍只掛首條）
