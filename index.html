@@ -271,6 +271,20 @@
 .art .full .mn{background:linear-gradient(transparent 55%,#ffd0dc 55%);font-weight:800;color:var(--strong);padding:0 1px}
 body.dark .art .full .mk{background:linear-gradient(transparent 55%,rgba(224,170,99,.35) 55%)}
 body.dark .art .full .mn{background:linear-gradient(transparent 55%,rgba(255,111,145,.28) 55%)}
+.lawbar .mytools{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:12px;color:var(--sub)}
+.lawbar .mytools button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:3px 8px;font:inherit;font-size:12px;cursor:pointer}
+.lawbar .mytools button:hover{background:var(--hover)}
+.mynote{margin-top:10px}
+.mynote .mybtn{border:1px dashed var(--line);background:transparent;color:var(--sub);border-radius:20px;padding:3px 12px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.mynote.has .mybtn{border-style:solid;border-color:#7aa2e3;color:#3b6fc4;background:rgba(59,111,196,.07)}
+.mynote .myview{margin-top:8px;padding:10px 14px;border-radius:10px;background:rgba(59,111,196,.06);border-left:4px solid #7aa2e3;white-space:pre-wrap;line-height:1.75;font-size:14.5px;cursor:text;color:var(--ink)}
+.mynote textarea{width:100%;box-sizing:border-box;margin-top:8px;min-height:90px;padding:10px 12px;border-radius:10px;border:1.5px solid #7aa2e3;background:var(--card);color:var(--ink);font:inherit;font-size:14.5px;line-height:1.7;resize:vertical;outline:none}
+.mynote .mymeta{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--sub);margin-top:4px}
+.mynote .mydone{border:0;background:#3b6fc4;color:#fff;border-radius:8px;padding:4px 14px;font:inherit;font-size:12.5px;cursor:pointer}
+.mynote .hide{display:none}
+body.dark .mynote .myview{background:rgba(143,176,255,.08);border-left-color:#8fb0ff}
+body.dark .mynote.has .mybtn{color:#8fb0ff;border-color:#8fb0ff}
+body.dark .mynote textarea{border-color:#8fb0ff}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -504,16 +518,29 @@ body.dark .art .full .mn{background:linear-gradient(transparent 55%,rgba(255,111
     // 法務部條文內的框線表格（┌│└）→ 等寬區塊，可橫向捲動
     return t.replace(/((?:^|\n)[ \u3000]*[┌│├└][^\n]*)+/g,m=>{const lead=m.startsWith("\n")?"\n":"";return lead+'<div class="boxtbl">'+m.replace(/^\n/,"").replace(/[\u2500-\u257F ]/g,c=>c===' '?'<span class="hs"> </span>':'<span class="bx">'+c+'</span>')+'</div>';});
   }
+  // ---- 我的筆記（每條條文一則，存在本機瀏覽器，可匯出備份）----
+  const MYKEY="estMyNotes";
+  let myNotes={}; try{myNotes=JSON.parse(localStorage.getItem(MYKEY)||"{}")||{};}catch(e){}
+  const saveMy=()=>{try{localStorage.setItem(MYKEY,JSON.stringify(myNotes));}catch(e){alert("筆記儲存失敗：瀏覽器儲存空間不足或被封鎖");}};
+  try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+  const myCount=()=>Object.values(myNotes).filter(x=>x&&x.t&&x.t.trim()).length;
+  function exportMy(){const blob=new Blob([JSON.stringify({app:"估價師課本",ver:1,exported:new Date().toISOString(),notes:myNotes},null,1)],{type:"application/json"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="估價師課本_我的筆記_"+new Date().toISOString().slice(0,10)+".json";a.click();}
+  function importMy(){const i=document.createElement("input");i.type="file";i.accept=".json,application/json";
+    i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);const n=d.notes||d;let add=0,keep=0;
+      for(const [k,v] of Object.entries(n)){if(!v||!v.t)continue;const cur=myNotes[k];if(!cur||!cur.t||(v.ts||0)>(cur.ts||0)){myNotes[k]=v;add++;}else keep++;}
+      saveMy();alert(`匯入完成：更新 ${add} 則，保留較新的本機筆記 ${keep} 則`);if(cur.type==="law")renderLaw(cur.key);}catch(e){alert("檔案格式不對，請選擇之前匯出的筆記檔");}};r.readAsText(f);};i.click();}
   let secOpen={}; try{secOpen=JSON.parse(localStorage.getItem("estSecOpen")||"{}")||{};}catch(e){}
   function renderLaw(nm){
     const law=LAWS[nm]; const f=($("search").value||"").trim();
     let arts=law.arts;
-    if(f) arts=arts.filter(a=>String(a.no).includes(f)||a.text.includes(f)||a.kw.join("").includes(f)||(a.title||"").includes(f));
+    if(f) arts=arts.filter(a=>String(a.no).includes(f)||((myNotes[nm+"|"+a.no]||{}).t||"").includes(f)||a.text.includes(f)||a.kw.join("").includes(f)||(a.title||"").includes(f));
     let h=`<div class="lawbar"><span class="t">${nm}</span><span class="meta">${law.amended}｜${law.n}條</span>
       <span class="toggle">
         <button id="mKw" class="${kwMode?'act':''}">關鍵字背誦</button>
         <button id="mFull" class="${!kwMode?'act':''}">全文對照</button>
-      </span></div>`;
+      </span>
+      <span class="mytools"><span class="myc">✏️ 我的筆記 ${myCount()} 則</span><button id="myExp" title="下載筆記備份檔">⬇ 備份</button><button id="myImp" title="從備份檔還原／合併">⬆ 還原</button></span></div>`;
     arts.forEach(a=>{
       const key=nm+"|"+a.no, isDone=done[key];
       if(!f){ const chs=(((window.CHAPTERS||{})[nm]||{}).list||[]).filter(c=>c.from===String(a.no));
@@ -548,6 +575,13 @@ body.dark .art .full .mn{background:linear-gradient(transparent 55%,rgba(255,111
         h+=`<div class="full">${hlFull(a.text,a.kw,((window.HL||{})[nm]||{})[a.no])}</div>${ptHtml}${extHtml}`;
       }
       if(a.exam) h+=`<div class="exam">💡 ${a.exam}</div>`;
+      const mn=(myNotes[key]||{}).t||"";
+      h+=`<div class="mynote ${mn.trim()?'has':''}" data-k="${key}">
+            <button class="mybtn">${mn.trim()?'✏️ 我的筆記':'✏️ 寫筆記'}</button>
+            ${mn.trim()?`<div class="myview">${mn.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</div>`:''}
+            <div class="myedit hide"><textarea placeholder="寫下這條的理解、口訣、易錯點、考古題心得…（自動儲存）">${mn.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</textarea>
+              <div class="mymeta"><span class="mysaved"></span><button class="mydone">完成</button></div></div>
+          </div>`;
       h+=`</div>`;
     });
     const foot=(window.PEN_FOOT||{})[nm];
@@ -564,6 +598,22 @@ body.dark .art .full .mn{background:linear-gradient(transparent 55%,rgba(255,111
         `<div class="nlfoot">看整篇：${notes.map(t=>`<span class="lk" data-link="${t}">${t}</span>`).join("　")}</div>`);});
     $("main").querySelectorAll(".chapnote").forEach(el=>el.onclick=e=>{e.stopPropagation();gotoLink(el.dataset.note);});
     $("main").querySelectorAll(".penbtn").forEach(el=>el.onclick=e=>{e.stopPropagation();const p=PEN[nm][el.dataset.pno];openModal(artLabel(el.dataset.pno)+"・"+p.t,md(p.md));});
+    $("myExp").onclick=exportMy; $("myImp").onclick=importMy;
+    $("main").querySelectorAll(".mynote").forEach(box=>{
+      const k=box.dataset.k, ed=box.querySelector(".myedit"), ta=box.querySelector("textarea"), st=box.querySelector(".mysaved");
+      let tm=null;
+      const open=()=>{ed.classList.remove("hide");const v=box.querySelector(".myview");if(v)v.classList.add("hide");ta.style.height="auto";ta.style.height=Math.max(90,ta.scrollHeight)+"px";ta.focus();};
+      const close=()=>{ const t=ta.value; box.classList.toggle("has",!!t.trim()); box.querySelector(".mybtn").textContent=t.trim()?'✏️ 我的筆記':'✏️ 寫筆記';
+        let v=box.querySelector(".myview"); if(t.trim()){ if(!v){v=document.createElement("div");v.className="myview";box.insertBefore(v,ed);} v.textContent=t; v.classList.remove("hide"); } else if(v) v.remove();
+        ed.classList.add("hide"); const c=document.querySelector(".mytools .myc"); if(c) c.textContent=`✏️ 我的筆記 ${myCount()} 則`; };
+      const save=()=>{ const t=ta.value; if(t.trim()) myNotes[k]={t,ts:Date.now()}; else delete myNotes[k]; saveMy(); st.textContent="已儲存 "+new Date().toLocaleTimeString().slice(0,-3); };
+      box.querySelector(".mybtn").onclick=e=>{e.stopPropagation(); ed.classList.contains("hide")?open():(save(),close());};
+      const v=box.querySelector(".myview"); if(v) v.onclick=e=>{e.stopPropagation();open();};
+      ta.oninput=()=>{ st.textContent="輸入中…"; ta.style.height="auto"; ta.style.height=Math.max(90,ta.scrollHeight)+"px"; clearTimeout(tm); tm=setTimeout(save,500); };
+      ta.onblur=save;
+      box.querySelector(".mydone").onclick=e=>{e.stopPropagation(); save(); close();};
+      ta.onclick=e=>e.stopPropagation();
+    });
     $("main").querySelectorAll(".chk").forEach(el=>el.onclick=e=>{e.stopPropagation();const k=el.dataset.k;if(done[k])delete done[k];else done[k]=1;localStorage.setItem("estDone",JSON.stringify(done));renderLaw(nm);buildNav($("search").value);updateProg();});
     updateProg(); wireLinks();
   }
