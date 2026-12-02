@@ -240,6 +240,22 @@
 .md>div[style]{max-width:100%;overflow-x:auto;box-sizing:border-box}.md div[style]{box-sizing:border-box}.md{overflow-wrap:anywhere}
 #main{min-width:0;max-width:100%}.md{min-width:0;max-width:100%}.md pre{max-width:100%}
 @media (max-width:700px){header.top{gap:8px;padding:0 12px}header.top h1 small{display:none}header.top h1{font-size:15px;letter-spacing:.5px;gap:8px;white-space:nowrap}.logo{width:26px;height:26px;font-size:13px;border-radius:8px}#prog{font-size:11px;padding:4px 9px}}
+.grp.tog{cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px;padding:6px 8px;margin:12px 0 4px;border-radius:8px}
+.grp.tog:hover{background:var(--hover)}
+.grp.tog .tw{width:12px;color:var(--brand);font-size:11px}
+.grp.tog:not(.sub){font-size:12px;color:var(--brand);border-bottom:1px solid var(--line);border-radius:8px 8px 0 0}
+.grp.tog.sub{font-size:12px;color:var(--ink);font-weight:700;letter-spacing:.5px;margin:2px 0 2px 6px}
+.item .ctog{display:inline-block;width:16px;color:var(--brand);font-size:11px;margin-right:2px;cursor:pointer}
+.chaphead .chapnote{float:right;font-size:12px;font-weight:700;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);border-radius:20px;padding:2px 10px;margin-left:6px;cursor:pointer;letter-spacing:0}
+.chaphead.lv2 .chapnote{background:var(--card);border-color:var(--brand2);color:var(--brand)}
+.chaphead .chapnote:hover{filter:brightness(1.1)}
+.art .nlbtn{display:inline-block;margin-left:8px;font-size:12px;color:var(--brand);border:1px solid var(--brand2);background:var(--kwcard);border-radius:20px;padding:2px 10px;cursor:pointer;font-weight:700;vertical-align:middle}
+.art .nlbtn:hover{background:var(--hover)}
+.nlsrc{font-size:11.5px;color:var(--sub);margin:18px 0 6px;padding-top:12px;border-top:1px dashed var(--line)}
+.nlsrc:first-child{border-top:0;margin-top:0;padding-top:0}
+.nlbox h3:first-child{margin-top:0}
+.nlfoot{margin-top:18px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--sub)}
+.nlfoot .lk{color:var(--accent);cursor:pointer;text-decoration:underline}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -276,6 +292,7 @@
 <script src="sections.js"></script>
 <script src="stars.js"></script>
 <script src="chapters.js"></script>
+<script src="notelink.js"></script>
 <script>
 (function(){
   const NOTES=window.NOTES||[], LAWS=window.LAWS||{}, GIST=window.GIST||{}, $=id=>document.getElementById(id);
@@ -357,6 +374,8 @@
     else { cur={type:null,key:null}; buildNav($("search").value);
       $("main").innerHTML=`<div class="md"><h1>${sb.name}</h1><p class="empty">這本課本還沒有內容。<br>之後整理的核心議題、法規會放在這裡。</p></div>`; }
   }
+  let navCol={}; try{navCol=JSON.parse(localStorage.getItem("estNavCol")||"{}");}catch(e){}
+  const saveCol=()=>{try{localStorage.setItem("estNavCol",JSON.stringify(navCol));}catch(e){}};
   function buildNav(filter){
     filter=(filter||"").trim();
     const sb=getSubj();
@@ -364,21 +383,29 @@
     $("subjtabs").querySelectorAll(".subjtab").forEach(b=>b.onclick=()=>{ setSubj(b.dataset.s); $("search").value=""; openFirst(getSubj()); });
     $("bkhead").innerHTML=`<h2>${sb.name}</h2><small>${sb.sub}</small>`;
     let h="";
-    const notesF=subjNotes(sb).filter(n=>!filter||n.title.includes(filter)||n.md.includes(filter));
-    if(notesF.length){ h+='<div class="grp">📘 核心議題</div>'; let last=null;
-      notesF.forEach(n=>{const i=NOTES.indexOf(n); if(n.grp!==last){h+=`<div class="grp" style="margin-top:8px;font-weight:700">　${n.grp}</div>`;last=n.grp;}
-        h+=`<div class="item ${cur.type=='note'&&cur.key==i?'on':''} ${n.pending?'pend':''}" data-t="note" data-k="${i}">${n.title}${n.pending?'<span class="pendtag">待補</span>':''}</div>`;}); }
+    const F=!!filter, isCol=k=>!F&&navCol[k]!==undefined?navCol[k]:false;
+    const grpHead=(k,label,cls,defCol)=>{const c=F?false:(navCol[k]!==undefined?navCol[k]:defCol);return [`<div class="grp tog ${cls||''} ${c?'col':''}" data-col="${k}"><span class="tw">${c?'▸':'▾'}</span>${label}</div>`,c];};
     const ls=subjLaws(sb);
-    if(ls.length){ h+='<div class="grp">📜 法規背誦</div>';
+    if(ls.length){ const [hd,c]=grpHead(sb.key+"|laws","📜 法規背誦","",false); h+=hd;
+      if(!c){ h+='<div class="grpbody">';
       ls.forEach(nm=>{ const law=LAWS[nm]; const dn=law.arts.filter(a=>done[nm+"|"+a.no]).length;
-        h+=`<div class="item ${cur.type=='law'&&cur.key==nm?'on':''}" data-t="law" data-k="${nm}">${nm}<br><small>${law.n}條 · 熟${dn}</small></div>`;
-        const ch=(window.CHAPTERS||{})[nm];
-        if(ch && cur.type=='law' && cur.key==nm){
+        const ch=(window.CHAPTERS||{})[nm], on=cur.type=='law'&&cur.key==nm, cc=navCol["chap|"+nm];
+        h+=`<div class="item ${on?'on':''}" data-t="law" data-k="${nm}">${ch&&on?`<span class="ctog" data-ctog="${nm}">${cc?'▸':'▾'}</span>`:''}${nm}<br><small>${law.n}條 · 熟${dn}</small></div>`;
+        if(ch && on && !cc){
           h+=`<div class="chaplist"><div class="chaptag">${ch.official?'官方章節':'自訂分類（本法未分章）'}</div>`+
             ch.list.map(c=>`<div class="chap lv${c.lv||1}" data-law="${nm}" ${c.foot?'data-foot="1"':`data-from="${c.from}"`}>${c.t}${c.from?`<span class="cfrom">§${c.from}</span>`:''}</div>`).join("")+`</div>`;
-        } }); }
+        } }); h+='</div>'; } }
+    const notesF=subjNotes(sb).filter(n=>!filter||n.title.includes(filter)||n.md.includes(filter));
+    if(notesF.length){ const [hd,c]=grpHead(sb.key+"|notes","📘 核心議題","",false); h+=hd;
+      if(!c){ let last=null,gc=false;
+      notesF.forEach(n=>{const i=NOTES.indexOf(n);
+        if(n.grp!==last){ const hasCur=cur.type=='note'&&NOTES[cur.key]&&NOTES[cur.key].grp===n.grp&&NOTES[cur.key].subj===n.subj;
+          const [gh,g]=grpHead(sb.key+"|g|"+n.grp,n.grp,"sub",!hasCur); h+=gh; gc=g; last=n.grp;}
+        if(!gc) h+=`<div class="item ${cur.type=='note'&&cur.key==i?'on':''} ${n.pending?'pend':''}" data-t="note" data-k="${i}">${n.title}${n.pending?'<span class="pendtag">待補</span>':''}</div>`;}); } }
     if(!h) h='<div class="empty">這本課本還沒有內容。</div>';
     $("nav").innerHTML=h;
+    $("nav").querySelectorAll(".grp.tog").forEach(el=>el.onclick=()=>{const k=el.dataset.col;navCol[k]=!el.classList.contains("col");saveCol();buildNav($("search").value);});
+    $("nav").querySelectorAll(".ctog").forEach(el=>el.onclick=e=>{e.stopPropagation();const k="chap|"+el.dataset.ctog;navCol[k]=!navCol[k];saveCol();buildNav($("search").value);});
     $("nav").querySelectorAll(".item").forEach(el=>el.onclick=()=>{select(el.dataset.t,el.dataset.k); if(!(el.dataset.t=="law"&&(window.CHAPTERS||{})[el.dataset.k])) closeNav();});
     $("nav").querySelectorAll(".chap").forEach(el=>el.onclick=()=>{jumpChap(el.dataset.law,el.dataset.from,el.dataset.foot);closeNav();});
   }
@@ -436,7 +463,8 @@
     arts.forEach(a=>{
       const key=nm+"|"+a.no, isDone=done[key];
       if(!f){ const chs=(((window.CHAPTERS||{})[nm]||{}).list||[]).filter(c=>c.from===String(a.no));
-        chs.forEach(c=>{ h+=`<div class="chaphead lv${c.lv||1}" data-from="${c.from}">${c.t}</div>`; }); }
+        chs.forEach((c,ci)=>{ const nt=ci?[]:(((window.NOTE_CHAP||{})[nm]||{})[c.from]||[]);
+          h+=`<div class="chaphead lv${c.lv||1}" data-from="${c.from}">${c.t}${nt.map(t=>`<span class="chapnote" data-note="${t}">📘 ${t.split("：")[0]}</span>`).join("")}</div>`; }); }
       const sh=((window.SECTION_HEAD||{})[nm]||{})[a.no];
       if(sh&&!f){ const sk=nm+'|'+a.no; h+=`<div class="secbox ${secOpen[sk]?'':'collapsed'}" data-sk="${sk}">${sh}</div>`; }
       const g=(GIST[nm]||{})[a.no];
@@ -450,6 +478,8 @@
       if(LINKS[key]) h+=`<span class="xlink" data-link="${LINKS[key]}">📊 看比較表</span>`;
       const pen=((window.PEN||{})[nm]||{})[a.no];
       if(pen) h+=`<span class="penbtn" data-pno="${a.no}">⚖️ ${pen.t}</span>`;
+      const nl=((window.NOTE_LINK||{})[nm]||{})[a.no];
+      if(nl) h+=`<span class="nlbtn" data-nl="${a.no}">📘 重點整理 ${nl.length}</span>`;
       if(st) h+=`<div class="staryr">📅 考過：${st.y}</div>`;
       if(kwMode){
         const prompt = g ? `<div class="gist">💭 <b>這條在講</b>：${g.q}<br><span class="gh">（先想想內容，再翻開對答）</span></div>`
@@ -470,6 +500,11 @@
     $("mFull").onclick=()=>{kwMode=false;renderLaw(nm);};
     $("main").querySelectorAll(".reveal").forEach(el=>el.onclick=()=>{el.nextElementSibling.classList.toggle("hide");el.textContent=el.nextElementSibling.classList.contains("hide")?"👁 翻開全文對答":"🙈 收合全文";});
     $("main").querySelectorAll(".secbox .sh-title").forEach(el=>el.onclick=()=>{const box=el.closest(".secbox");box.classList.toggle("collapsed");const k=box.dataset.sk;if(box.classList.contains("collapsed"))delete secOpen[k];else secOpen[k]=1;try{localStorage.setItem("estSecOpen",JSON.stringify(secOpen));}catch(e){}});
+    $("main").querySelectorAll(".nlbtn").forEach(el=>el.onclick=e=>{e.stopPropagation();const no=el.dataset.nl;const it=NOTE_LINK[nm][no];
+      const notes=[...new Set(it.map(x=>x.note))];
+      openModal(artLabel(no)+"・重點整理",it.map(x=>`<div class="nlsrc">📗 ${x.src}</div><div class="nlbox">${md(x.md)}</div>`).join("")+
+        `<div class="nlfoot">看整篇：${notes.map(t=>`<span class="lk" data-link="${t}">${t}</span>`).join("　")}</div>`);});
+    $("main").querySelectorAll(".chapnote").forEach(el=>el.onclick=e=>{e.stopPropagation();gotoLink(el.dataset.note);});
     $("main").querySelectorAll(".penbtn").forEach(el=>el.onclick=e=>{e.stopPropagation();const p=PEN[nm][el.dataset.pno];openModal(artLabel(el.dataset.pno)+"・"+p.t,md(p.md));});
     $("main").querySelectorAll(".chk").forEach(el=>el.onclick=e=>{e.stopPropagation();const k=el.dataset.k;if(done[k])delete done[k];else done[k]=1;localStorage.setItem("estDone",JSON.stringify(done));renderLaw(nm);buildNav($("search").value);updateProg();});
     updateProg(); wireLinks();
