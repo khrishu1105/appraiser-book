@@ -3,14 +3,18 @@
 // 判斷某個「§N」屬於哪部法：①前面緊接法名簡稱（民§、土§、平均§、土稅§…）就照簡稱；②沒寫法名 → 歸該篇筆記的預設法。
 const fs=require("fs"),path=require("path");const R=path.join(__dirname,"..");
 global.window={};require(R+"/notes.js");require(R+"/laws.js");require(R+"/chapters.js");
-const TARGET=["民法（物權編）","土地法","平均地權條例","土地稅法","不動產經紀業管理條例","公寓大廈管理條例","土地登記規則"];            // 要建索引的法
+const TARGET=["民法（物權編）","土地法","平均地權條例","土地稅法","不動產經紀業管理條例","公寓大廈管理條例","土地登記規則",
+  "都市計畫法","區域計畫法","國土計畫法","非都市土地使用管制規則","都市更新條例","土地徵收條例"];            // 要建索引的法
 const GRP_LAW={"民法物權":"民法（物權編）","土地法":"土地法","平均地權條例":"平均地權條例","土地稅法":"土地稅法",
   "經紀業管理條例":"不動產經紀業管理條例","公寓大廈管理條例":"公寓大廈管理條例"};          // 筆記群組 → 預設法
 // 法名簡稱（越具體越前面）；OTHER＝非目標法，用來排除
 const QUAL=[
+  [/(非都市土地使用管制規則|非都管制規則|管制規則)\s*(第)?$/,"非都市土地使用管制規則"],
   [/(施行細則|細則)\s*(第)?$/,"OTHER"],[/(土地登記規則|登記規則|土登規則|登規)\s*(第)?$/,"土地登記規則"],[/(技術規則|技規|規則)\s*(第)?$/,"OTHER"],
-  [/(公寓大廈管理條例|公寓條例|公寓|公大)\s*(第)?$/,"公寓大廈管理條例"],[/(不動產經紀業管理條例|經紀業管理條例|經紀條例|經紀業|經紀)\s*(第)?$/,"不動產經紀業管理條例"],[/(土地徵收條例|徵收條例|土徵|徵)\s*(第)?$/,"OTHER"],
-  [/(都市計畫法|都計法?|區域計畫法|區計|所得稅法|所得稅|房屋稅條例?|房屋稅|契稅條例|契稅|消保法|公平法|農發條例|農業發展條例|促參法|稅捐稽徵法|遺贈稅法|國有財產法|國產法|三七五|減租條例|強制執行法|行政程序法|訴願法)\s*(第)?$/,"OTHER"],
+  [/(公寓大廈管理條例|公寓條例|公寓|公大)\s*(第)?$/,"公寓大廈管理條例"],[/(不動產經紀業管理條例|經紀業管理條例|經紀條例|經紀業|經紀)\s*(第)?$/,"不動產經紀業管理條例"],[/(土地徵收條例|徵收條例|土徵條例|土徵|徵)\s*(第)?$/,"土地徵收條例"],
+  [/(都市計畫法|都計法|都計)\s*(第)?$/,"都市計畫法"],[/(區域計畫法|區計法|區計)\s*(第)?$/,"區域計畫法"],[/(國土計畫法|國土法)\s*(第)?$/,"國土計畫法"],
+  [/(非都市土地使用管制規則|非都管制規則|管制規則|非都)\s*(第)?$/,"非都市土地使用管制規則"],[/(都市更新條例|都更條例|都更)\s*(第)?$/,"都市更新條例"],
+  [/(所得稅法|所得稅|房屋稅條例?|房屋稅|契稅條例|契稅|消保法|公平法|農發條例|農業發展條例|促參法|稅捐稽徵法|遺贈稅法|國有財產法|國產法|三七五|減租條例|強制執行法|行政程序法|訴願法)\s*(第)?$/,"OTHER"],
   [/(土地稅法|土稅|稅法)\s*(第)?$/,"土地稅法"],[/(平均地權條例|平均地權|平均|平權|平)\s*(第)?$/,"平均地權條例"],
   [/(土地法|土法|土)\s*(第)?$/,"土地法"],[/(民法|民)\s*(第)?$/,"民法（物權編）"],
 ];
@@ -31,8 +35,9 @@ function parse(h,def){
 const SKIP=/估價師歷屆考點對照/;
 const LINK={};TARGET.forEach(l=>LINK[l]={});
 const add=(law,no,item)=>{(LINK[law][no]=LINK[law][no]||[]).push(item)};
-window.NOTES.filter(n=>n.subj==="law").forEach(n=>{
-  const defN=GRP_LAW[n.grp]||null;
+const TITLE_LAW={"都市計畫法（§1～§87）":"都市計畫法","區域計畫法（§1～§24）":"區域計畫法","非都市土地使用管制規則（重點）":"非都市土地使用管制規則","土地徵收條例：徵收與補償":"土地徵收條例"};
+window.NOTES.filter(n=>n.subj==="law"||n.subj==="landuse").forEach(n=>{
+  const defN=TITLE_LAW[n.title]||(n.subj==="law"?GRP_LAW[n.grp]:null)||null;
   const blocks=[];let curB=null,trail=[];
   n.md.split("\n").forEach(l=>{const m=l.match(/^(#{1,4}) (.*)$/);
     if(m){ if(m[1].length===1){curB=null;return;}
@@ -40,10 +45,13 @@ window.NOTES.filter(n=>n.subj==="law").forEach(n=>{
       curB={h:m[2],trail:[...trail],body:[]};blocks.push(curB);}
     else if(curB) curB.body.push(l);});
   /* 某標題明寫「土地法§34-1」這類法名 → 它底下沒寫法名的條號都算該法 */
-  const headLaw=t=>{const re=/§/g;let m,law=null;while((m=re.exec(t))){const q=qual(t.slice(Math.max(0,m.index-8),m.index));if(q&&q!=="OTHER"){law=q;break;}}return law;};
+  /* 標題寫了法名（如「🏞️ 國土計畫法（概念）」或「土地法§34-1」）→ 該段及子段未寫法名的條號都算該法 */
+  const NAMES=TARGET.slice().sort((a,b)=>b.length-a.length);
+  const headLaw=t=>{const re=/§/g;let m;while((m=re.exec(t))){const q=qual(t.slice(Math.max(0,m.index-8),m.index));if(q&&q!=="OTHER")return q;}
+    const nm=NAMES.find(x=>t.includes(x.replace("（物權編）","")));return nm&&nm!==defN?nm:null;};
   blocks.forEach(b=>{
     if(SKIP.test(b.trail.join("|"))) return;
-    let def=defN;for(let k=b.trail.length-1;k>=0;k--){const q=b.trail[k]&&headLaw(b.trail[k]);if(q&&k<b.trail.length-1){def=q;break;}}
+    let def=defN;for(let k=b.trail.length-1;k>=0;k--){const q=b.trail[k]&&headLaw(b.trail[k]);if(q&&(k<b.trail.length-1||!/§/.test(b.trail[k]))){def=q;break;}}
     const src=n.title+" › "+b.trail.filter(Boolean).join(" › ");
     const body=b.body.join("\n").trim();
     // ① 段落：標題點名 → 掛；標題只有範圍 → ≤8 條全掛；沒點名 → 繼承最近祖先（大範圍只掛首條）
@@ -77,6 +85,20 @@ window.NOTES.filter(n=>n.subj==="law").forEach(n=>{
         i=j;}else i++;}
   });
 });
+/* 手動補掛：筆記沒寫條號、程式抓不到，但內容明確對應某條（已人工核對條文） */
+const MANUAL=[
+  ["國土計畫法","15","區域計畫法（§1～§24）","📊 各計畫「通盤檢討」期限比較"],
+  ["區域計畫法","13","區域計畫法（§1～§24）","📊 各計畫「通盤檢討」期限比較"],
+  ["都市計畫法","26","區域計畫法（§1～§24）","📊 各計畫「通盤檢討」期限比較"],
+  ["國土計畫法","15","區域計畫法（§1～§24）","🏞️ 國土計畫法"],
+  ["國土計畫法","20","區域計畫法（§1～§24）","🏞️ 國土計畫法"],
+  ["國土計畫法","45","土地使用計畫體系全景（前導概念）",""],
+];
+for(const [l,no,title,head] of MANUAL){const n=window.NOTES.find(x=>x.title===title);if(!n){console.log("MANUAL 找不到筆記",title);continue;}
+  const md=n.md;let seg;
+  if(head){const i=md.indexOf(head);if(i<0){console.log("MANUAL 找不到段落",head);continue;}const st=md.lastIndexOf("\n",i)+1;const nx=md.slice(i).search(/\n## /);seg=md.slice(st,nx<0?md.length:i+nx);}
+  else seg=md.split("\n## ").slice(0,3).join("\n## ");
+  add(l,no,{src:title+" › "+(head||"開頭總覽")+"（人工對應）",note:title,md:seg.replace(/^## /,"### ")});}
 for(const l of TARGET) for(const no in LINK[l]){const seen=new Set();let it=LINK[l][no].filter(x=>!seen.has(x.md)&&seen.add(x.md));
   /* 小段/表格列若已完整包含在同條另一個較大段落裡 → 不重複列 */
   it=it.filter(x=>!it.some(y=>y!==x&&y.md.length>x.md.length&&x.md.split("\n").filter(t=>t.trim()).every(t=>y.md.includes(t))));

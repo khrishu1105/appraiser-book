@@ -264,6 +264,9 @@
 .famhd .fw{margin-left:auto;font-size:10.5px;color:var(--kw);font-weight:700}
 .item.child{margin-left:16px;position:relative}
 .item.child::before{content:"└";position:absolute;left:-13px;top:9px;color:var(--line);font-size:12px}
+.boxtbl .hs{display:inline-block;width:.5em}
+.boxtbl .bx{display:inline-block;width:1em;text-align:center;overflow:hidden;vertical-align:top}
+.boxtbl{font-family:Menlo,"PingFang TC",monospace;white-space:pre;overflow-x:auto;line-height:1.25;font-size:13px;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:4px 0}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -377,7 +380,14 @@
         {n:"公寓大廈",w:4,laws:["公寓大廈管理條例"]},
         {n:"經紀業",w:0,laws:["不動產經紀業管理條例"]}],
       laws:[]},
-    {key:"landuse", tab:"🗺️ 土地利用", name:"土地利用法規", sub:"都市計畫 × 區域／國土計畫 × 都更 × 徵收", laws:[]},
+    {key:"landuse", tab:"🗺️ 土地利用", name:"土地利用法規", sub:"都市計畫 × 區域／國土計畫 × 都更 × 徵收",
+      fams:[ // 依 90～115 土地利用科考過條文星數總和排序（同族：本法→細則／子法）
+        {n:"都市計畫",w:103,laws:["都市計畫法","都市計畫容積移轉實施辦法","都市計畫法臺灣省施行細則"]},
+        {n:"區域計畫・非都市土地",w:82,laws:["區域計畫法","非都市土地使用管制規則","區域計畫法施行細則"]},
+        {n:"都市更新",w:80,laws:["都市更新條例","都市更新權利變換實施辦法","都市更新建築容積獎勵辦法","都市危險及老舊建築物加速重建條例","都市更新條例施行細則"]},
+        {n:"土地徵收",w:75,laws:["土地徵收條例","區段徵收實施辦法","土地徵收條例施行細則"]},
+        {n:"國土計畫",w:23,laws:["國土計畫法"]}],
+      laws:[]},
     {key:"invest",  tab:"💹 投資分析", name:"不動產投資分析", sub:"現金流量 × 財務指標 × 風險", laws:[]},
     {key:"econ",    tab:"📈 不動產經濟", name:"不動產經濟學", sub:"市場 × 景氣循環 × 政策", laws:[]},
   ];
@@ -470,7 +480,9 @@
       if(t.lastIndexOf('<span',idx) > t.lastIndexOf('</span>',idx)) return; // 已在 span 內，跳過
       t=t.slice(0,idx)+'<span class="hl">'+e+'</span>'+t.slice(idx+e.length);
     });
-    return t.replace(/(^|\n)([ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫ]) /g,'$1<b class="para">$2</b> ');
+    t=t.replace(/(^|\n)([ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫ]) /g,'$1<b class="para">$2</b> ');
+    // 法務部條文內的框線表格（┌│└）→ 等寬區塊，可橫向捲動
+    return t.replace(/((?:^|\n)[ \u3000]*[┌│├└][^\n]*)+/g,m=>{const lead=m.startsWith("\n")?"\n":"";return lead+'<div class="boxtbl">'+m.replace(/^\n/,"").replace(/[\u2500-\u257F ]/g,c=>c===' '?'<span class="hs"> </span>':'<span class="bx">'+c+'</span>')+'</div>';});
   }
   let secOpen={}; try{secOpen=JSON.parse(localStorage.getItem("estSecOpen")||"{}")||{};}catch(e){}
   function renderLaw(nm){
