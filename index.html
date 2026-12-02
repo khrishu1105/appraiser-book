@@ -32,27 +32,34 @@
     background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
 
   /* 頂列 */
-  header.top{background:var(--brand);color:#fff;padding:0 16px 0 16px;height:52px;
+  header.top{background:color-mix(in srgb,var(--paper) 82%,transparent);color:var(--ink);padding:0 16px;height:56px;
     display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:15;
-    padding-top:env(safe-area-inset-top);box-shadow:0 1px 10px rgba(80,55,20,.18)}
-  header.top h1{font-size:16px;margin:0;font-weight:800;letter-spacing:1px;display:flex;align-items:center;gap:8px}
+    -webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);
+    padding-top:env(safe-area-inset-top);border-bottom:1px solid var(--line)}
+  header.top h1{font-family:"Noto Serif TC","Songti TC",serif;font-size:17px;margin:0;font-weight:700;letter-spacing:2px;display:flex;align-items:center;gap:10px;color:var(--ink)}
+  header.top h1 small{font-family:-apple-system,"PingFang TC",sans-serif;font-size:11px;font-weight:600;letter-spacing:.5px;color:var(--sub);padding-left:10px;border-left:1px solid var(--line)}
+  .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:0 0 auto;
+    background:linear-gradient(135deg,var(--brand2),var(--brand));color:#fff;font-size:15px;font-weight:800;letter-spacing:0;
+    box-shadow:0 2px 6px color-mix(in srgb,var(--brand) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.25)}
   .sp{flex:1}
-  #prog{font-size:12px;color:rgba(255,255,255,.82);font-weight:600;white-space:nowrap}
-  .topbtn{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.3);
-    background:rgba(255,255,255,.12);color:#fff;font-size:17px;display:flex;align-items:center;
-    justify-content:center;cursor:pointer;flex:0 0 auto}
-  .topbtn:hover{background:rgba(255,255,255,.22)}
+  #prog{font-size:12px;color:var(--sub);font-weight:600;white-space:nowrap;padding:5px 11px;border-radius:999px;
+    background:var(--card);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+  #prog b{color:var(--brand);font-weight:800}
+  .topbtn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);
+    background:var(--card);color:var(--ink);font-size:16px;display:flex;align-items:center;
+    justify-content:center;cursor:pointer;flex:0 0 auto;transition:background .15s,transform .15s}
+  .topbtn:hover{background:var(--hover);transform:translateY(-1px)}
   #menuBtn{display:none}
 
   /* 進度條 */
-  .barwrap{position:sticky;top:52px;height:3px;background:var(--line);z-index:12}
+  .barwrap{position:sticky;top:56px;height:2px;background:transparent;z-index:12}
   #bar{height:100%;width:0;background:linear-gradient(90deg,var(--brand2),var(--brand));transition:width .15s}
 
   .wrap{display:flex;gap:0;align-items:flex-start}
 
   /* 側欄 */
-  aside{width:300px;flex-shrink:0;height:calc(100vh - 55px);overflow:auto;
-    background:var(--sidebar);border-right:1px solid var(--line);position:sticky;top:55px;padding:14px 10px 40px}
+  aside{width:300px;flex-shrink:0;height:calc(100vh - 58px);overflow:auto;
+    background:var(--sidebar);border-right:1px solid var(--line);position:sticky;top:58px;padding:14px 10px 40px}
   .search{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
     margin-bottom:12px;font:inherit;background:var(--card);color:var(--ink);outline:none}
   .search:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(176,122,60,.14)}
@@ -169,7 +176,7 @@
 
   /* 法規頂列 */
   .lawbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px;
-    position:sticky;top:55px;background:var(--paper);padding:12px 0 10px;z-index:4;border-bottom:1px solid var(--line)}
+    position:sticky;top:58px;background:var(--paper);padding:12px 0 10px;z-index:4;border-bottom:1px solid var(--line)}
   .lawbar .t{font-size:21px;font-weight:800;color:var(--brand)}
   .lawbar .meta{font-size:12px;color:var(--sub)}
   .toggle{margin-left:auto;display:flex;gap:0;background:var(--btn);border-radius:11px;padding:3px}
@@ -223,8 +230,8 @@
     aside{position:fixed;left:-320px;top:0;bottom:0;width:300px;height:100%;z-index:30;
       padding-top:calc(16px + env(safe-area-inset-top));transition:left .25s;box-shadow:2px 0 16px rgba(0,0,0,.18)}
     aside.open{left:0}
-    .barwrap{top:calc(52px + env(safe-area-inset-top))}
-    .lawbar{top:calc(52px + env(safe-area-inset-top))}
+    .barwrap{top:calc(56px + env(safe-area-inset-top))}
+    .lawbar{top:calc(56px + env(safe-area-inset-top))}
     main{padding:18px 16px 80px}
     #scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:25;display:none}
     #scrim.on{display:block}
@@ -232,12 +239,14 @@
 .md .tblwrap{overflow-x:auto;margin:10px 0}.md .tblwrap table{margin:0}.md pre{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;font-size:13px;line-height:1.55;white-space:pre}.md h4{font-size:15px;margin:14px 0 6px;color:var(--h3)}.md hr{border:0;border-top:1px dashed var(--line);margin:16px 0}
 .md>div[style]{max-width:100%;overflow-x:auto;box-sizing:border-box}.md div[style]{box-sizing:border-box}.md{overflow-wrap:anywhere}
 #main{min-width:0;max-width:100%}.md{min-width:0;max-width:100%}.md pre{max-width:100%}
+@media (max-width:700px){header.top{gap:8px;padding:0 12px}header.top h1 small{display:none}header.top h1{font-size:15px;letter-spacing:.5px;gap:8px;white-space:nowrap}.logo{width:26px;height:26px;font-size:13px;border-radius:8px}#prog{font-size:11px;padding:4px 9px}}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
 </head>
 <body>
 <header class="top">
   <button class="topbtn" id="menuBtn" aria-label="目錄">☰</button>
-  <h1>📐 不動產估價師課本</h1><span class="sp"></span>
+  <h1><span class="logo">估</span>不動產估價師課本<small class="hsub">STUDY NOTES</small></h1><span class="sp"></span>
   <span id="prog"></span>
   <button class="topbtn" id="themeBtn" title="切換深色／淺色" aria-label="切換深色淺色">🌙</button>
 </header>
@@ -378,7 +387,7 @@
     if(($("search").value||"").trim()){ $("search").value=""; buildNav(""); renderLaw(nm); }
     const el = foot ? document.querySelector(".penfoot") : (document.querySelector(`.chaphead[data-from="${from}"]`)||document.querySelector(`.art[data-k="${nm}|${from}"]`));
     if(!el) return;
-    const bar=document.querySelector(".lawbar"); const off=60+(bar?bar.offsetHeight:0)+8;
+    const bar=document.querySelector(".lawbar"); const off=64+(bar?bar.offsetHeight:0)+8;
     window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - off); el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),1200);
   }
   function select(t,k){ cur={type:t,key:t=='note'?+k:k}; buildNav($("search").value); t=='note'?renderNote(cur.key):renderLaw(cur.key); window.scrollTo(0,0); onScroll();}
@@ -465,7 +474,7 @@
     $("main").querySelectorAll(".chk").forEach(el=>el.onclick=e=>{e.stopPropagation();const k=el.dataset.k;if(done[k])delete done[k];else done[k]=1;localStorage.setItem("estDone",JSON.stringify(done));renderLaw(nm);buildNav($("search").value);updateProg();});
     updateProg(); wireLinks();
   }
-  function updateProg(){ const tot=Object.values(LAWS).reduce((s,l)=>s+l.n,0); $("prog").textContent=`法條熟練 ${Object.keys(done).length}/${tot}`; }
+  function updateProg(){ const tot=Object.values(LAWS).reduce((s,l)=>s+l.n,0); $("prog").innerHTML=`熟練 <b>${Object.keys(done).length}</b> / ${tot}`; }
 
   $("search").oninput=e=>{ buildNav(e.target.value); if(cur.type=='law')renderLaw(cur.key); };
   buildNav(""); updateProg();
