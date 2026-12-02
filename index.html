@@ -259,6 +259,11 @@
 .jump{display:inline-block;margin:3px 4px 3px 0;padding:3px 10px;border-radius:20px;border:1px solid var(--brand2);background:var(--card);color:var(--brand);font-size:12px;font-weight:700;cursor:pointer}
 .jump:hover{background:var(--hover)}
 .sechead .md{margin-top:8px}
+.famhd{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:800;color:var(--sub);letter-spacing:.5px;margin:12px 6px 4px}
+.famhd .rk{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:6px;background:var(--brand);color:#fff;font-size:10.5px}
+.famhd .fw{margin-left:auto;font-size:10.5px;color:var(--kw);font-weight:700}
+.item.child{margin-left:16px;position:relative}
+.item.child::before{content:"└";position:absolute;left:-13px;top:9px;color:var(--line);font-size:12px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -361,11 +366,22 @@
   const SUBJECTS=[
     {key:"theory",  tab:"📐 估價理論", name:"不動產估價理論", sub:"價格原理 × 估價原則 × 三大方法", laws:["不動產估價技術規則"]},
     {key:"practice",tab:"🧮 估價實務", name:"不動產估價實務", sub:"估價報告書 × 計算 × 地價查估", laws:["不動產估價技術規則","地價調查估計規則","土地徵收補償市價查估辦法"]},
-    {key:"law",     tab:"📕 不動產法規", name:"民法物權與不動產法規", sub:"估價師法 × 民法物權 × 土地法 × 土地稅", laws:["民法（物權編）","土地法","土地稅法","平均地權條例","土地登記規則","不動產估價師法","土地法施行法","土地稅法施行細則","平均地權條例施行細則","不動產估價師法施行細則","不動產估價師估價經驗認定標準","地價調查估計規則","土地徵收補償市價查估辦法","公寓大廈管理條例","不動產經紀業管理條例"]},
+    {key:"law",     tab:"📕 不動產法規", name:"民法物權與不動產法規", sub:"估價師法 × 民法物權 × 土地法 × 土地稅",
+      fams:[ // 依 93～115 法規科考過條文星數總和排序（同族：本法→子法／細則）
+        {n:"民法物權",w:109,laws:["民法（物權編）"]},
+        {n:"土地法・登記",w:75,laws:["土地法","土地登記規則","土地法施行法"]},
+        {n:"土地稅法",w:51,laws:["土地稅法","土地稅法施行細則"]},
+        {n:"平均地權條例",w:43,laws:["平均地權條例","平均地權條例施行細則"]},
+        {n:"估價師法",w:34,laws:["不動產估價師法","不動產估價師法施行細則","不動產估價師估價經驗認定標準"]},
+        {n:"地價查估",w:11,laws:["地價調查估計規則","土地徵收補償市價查估辦法"]},
+        {n:"公寓大廈",w:4,laws:["公寓大廈管理條例"]},
+        {n:"經紀業",w:0,laws:["不動產經紀業管理條例"]}],
+      laws:[]},
     {key:"landuse", tab:"🗺️ 土地利用", name:"土地利用法規", sub:"都市計畫 × 區域／國土計畫 × 都更 × 徵收", laws:[]},
     {key:"invest",  tab:"💹 投資分析", name:"不動產投資分析", sub:"現金流量 × 財務指標 × 風險", laws:[]},
     {key:"econ",    tab:"📈 不動產經濟", name:"不動產經濟學", sub:"市場 × 景氣循環 × 政策", laws:[]},
   ];
+  SUBJECTS.forEach(x=>{ if(x.fams) x.laws=x.fams.flatMap(f=>f.laws); });
   function getSubj(){ let k=null; try{k=localStorage.getItem("estSubj");}catch(e){} return SUBJECTS.find(x=>x.key===k)||SUBJECTS[0]; }
   function setSubj(k){ try{localStorage.setItem("estSubj",k);}catch(e){} }
   function subjNotes(sb){ return NOTES.filter(n=>n.subj===sb.key); }
@@ -391,9 +407,12 @@
     const ls=subjLaws(sb);
     if(ls.length){ const [hd,c]=grpHead(sb.key+"|laws","📜 法規背誦","",false); h+=hd;
       if(!c){ h+='<div class="grpbody">';
+      let lastFam=null;
       ls.forEach(nm=>{ const law=LAWS[nm]; const dn=law.arts.filter(a=>done[nm+"|"+a.no]).length;
+        const fam=(sb.fams||[]).find(f=>f.laws.includes(nm)), isChild=fam&&fam.laws[0]!==nm;
+        if(fam&&fam!==lastFam){ const rk=sb.fams.indexOf(fam)+1; h+=`<div class="famhd"><span class="rk">${rk}</span>${fam.n}${fam.w?`<span class="fw" title="93～115 考過條文星數總和">★${fam.w}</span>`:'<span class="fw">未考</span>'}</div>`; lastFam=fam; }
         const ch=(window.CHAPTERS||{})[nm], on=cur.type=='law'&&cur.key==nm, cc=navCol["chap|"+nm];
-        h+=`<div class="item ${on?'on':''}" data-t="law" data-k="${nm}">${ch&&on?`<span class="ctog" data-ctog="${nm}">${cc?'▸':'▾'}</span>`:''}${nm}<br><small>${law.n}條 · 熟${dn}</small></div>`;
+        h+=`<div class="item ${on?'on':''} ${isChild?'child':''}" data-t="law" data-k="${nm}">${ch&&on?`<span class="ctog" data-ctog="${nm}">${cc?'▸':'▾'}</span>`:''}${nm}<br><small>${law.n}條 · 熟${dn}</small></div>`;
         if(ch && on && !cc){
           h+=`<div class="chaplist"><div class="chaptag">${ch.official?'官方章節':'自訂分類（本法未分章）'}</div>`+
             ch.list.map(c=>`<div class="chap lv${c.lv||1}" data-law="${nm}" ${c.foot?'data-foot="1"':`data-from="${c.from}"`}>${c.t}${c.from?`<span class="cfrom">§${c.from}</span>`:''}</div>`).join("")+`</div>`;
