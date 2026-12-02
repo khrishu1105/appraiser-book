@@ -256,6 +256,9 @@
 .nlbox h3:first-child{margin-top:0}
 .nlfoot{margin-top:18px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--sub)}
 .nlfoot .lk{color:var(--accent);cursor:pointer;text-decoration:underline}
+.jump{display:inline-block;margin:3px 4px 3px 0;padding:3px 10px;border-radius:20px;border:1px solid var(--brand2);background:var(--card);color:var(--brand);font-size:12px;font-weight:700;cursor:pointer}
+.jump:hover{background:var(--hover)}
+.sechead .md{margin-top:8px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -466,7 +469,10 @@
         chs.forEach((c,ci)=>{ const nt=ci?[]:(((window.NOTE_CHAP||{})[nm]||{})[c.from]||[]);
           h+=`<div class="chaphead lv${c.lv||1}" data-from="${c.from}">${c.t}${nt.map(t=>`<span class="chapnote" data-note="${t}">📘 ${t.split("：")[0]}</span>`).join("")}</div>`; }); }
       const sh=((window.SECTION_HEAD||{})[nm]||{})[a.no];
-      if(sh&&!f){ const sk=nm+'|'+a.no; h+=`<div class="secbox ${secOpen[sk]?'':'collapsed'}" data-sk="${sk}">${sh}</div>`; }
+      if(sh&&!f){ const sk=nm+'|'+a.no; const isObj=typeof sh==="object";
+        const opened=secOpen[sk]===undefined?!!(isObj&&sh.open):!!secOpen[sk];
+        const inner=isObj?`<div class="sechead"><div class="sh-title">${sh.title}</div>${sh.sub?`<div class="sh-sub">${sh.sub}</div>`:''}<div class="md">${md(sh.md)}</div></div>`:sh;
+        h+=`<div class="secbox ${opened?'':'collapsed'}" data-sk="${sk}">${inner}</div>`; }
       const g=(GIST[nm]||{})[a.no];
       const ptHtml = g&&g.k ? `<div class="pt">📝 <b>重點</b>：${g.k}</div>` : "";
       const extHtml = g&&g.ext ? `<div class="artext md">${md(g.ext)}</div>` : "";
@@ -499,7 +505,8 @@
     $("mKw").onclick=()=>{kwMode=true;renderLaw(nm);};
     $("mFull").onclick=()=>{kwMode=false;renderLaw(nm);};
     $("main").querySelectorAll(".reveal").forEach(el=>el.onclick=()=>{el.nextElementSibling.classList.toggle("hide");el.textContent=el.nextElementSibling.classList.contains("hide")?"👁 翻開全文對答":"🙈 收合全文";});
-    $("main").querySelectorAll(".secbox .sh-title").forEach(el=>el.onclick=()=>{const box=el.closest(".secbox");box.classList.toggle("collapsed");const k=box.dataset.sk;if(box.classList.contains("collapsed"))delete secOpen[k];else secOpen[k]=1;try{localStorage.setItem("estSecOpen",JSON.stringify(secOpen));}catch(e){}});
+    $("main").querySelectorAll(".secbox .sh-title").forEach(el=>el.onclick=()=>{const box=el.closest(".secbox");box.classList.toggle("collapsed");const k=box.dataset.sk;secOpen[k]=box.classList.contains("collapsed")?0:1;try{localStorage.setItem("estSecOpen",JSON.stringify(secOpen));}catch(e){}});
+    $("main").querySelectorAll(".jump").forEach(el=>el.onclick=e=>{e.stopPropagation();jumpChap(nm,el.dataset.jf);});
     $("main").querySelectorAll(".nlbtn").forEach(el=>el.onclick=e=>{e.stopPropagation();const no=el.dataset.nl;const it=NOTE_LINK[nm][no];
       const notes=[...new Set(it.map(x=>x.note))];
       openModal(artLabel(no)+"・重點整理",it.map(x=>`<div class="nlsrc">📗 ${x.src}</div><div class="nlbox">${md(x.md)}</div>`).join("")+
