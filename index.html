@@ -251,6 +251,25 @@
 .chaphead .chapnote:hover{filter:brightness(1.1)}
 .art .nlbtn{display:inline-block;margin-left:8px;font-size:12px;color:var(--brand);border:1px solid var(--brand2);background:var(--kwcard);border-radius:20px;padding:2px 10px;cursor:pointer;font-weight:700;vertical-align:middle}
 .art .nlbtn:hover{background:var(--hover)}
+.art .esbtn{display:inline-block;margin-left:8px;font-size:12px;color:#8a4b14;border:1px solid #e3c08f;background:#fff6ea;border-radius:20px;padding:2px 10px;cursor:pointer;font-weight:700;vertical-align:middle}
+body.dark .art .esbtn{color:#f0c38a;border-color:#6b5030;background:#2a2016}
+.eshead p{color:var(--sub);font-size:13.5px;line-height:1.8}
+.esq{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.esq .esmeta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.esq .esno{font-weight:800;color:var(--brand);font-size:13px}
+.esq .essrc{font-size:11.5px;font-weight:700;border-radius:20px;padding:1px 9px;background:var(--hover);color:var(--sub)}
+.esq .essrc.gj{background:#fdecd6;color:#8a4b14}.esq .essrc.base{background:#e5efe2;color:#3d6b34}
+body.dark .esq .essrc.gj{background:#3a2a17;color:#f0c38a} body.dark .esq .essrc.base{background:#1f2d1c;color:#9fd08f}
+.esq .estext{font-size:15.5px;line-height:1.85;white-space:pre-wrap;font-weight:600}
+.esq .esbar{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;margin-top:10px}
+.esq .esrev{border:1px solid var(--brand2);background:var(--kwcard);color:var(--brand);border-radius:20px;padding:3px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.esq .esans{margin-top:10px;padding:12px 14px;border-radius:10px;background:var(--kwcard);border-left:4px solid var(--kwline)}
+.esq .esans.hide{display:none}
+.esq .estip{font-weight:700;color:var(--kw);margin-bottom:6px}
+.esq .esrefs{margin-top:8px;font-size:12.5px;color:var(--sub)}
+.esq .esref{display:inline-block;margin:2px 4px 2px 0;padding:1px 8px;border-radius:12px;border:1px solid var(--line);cursor:pointer;color:var(--brand)}
+.esq .mynote{margin-top:0;flex:1 1 100%}
+.esq.flash{outline:3px solid var(--kwline)}
 .nlsrc{font-size:11.5px;color:var(--sub);margin:18px 0 6px;padding-top:12px;border-top:1px dashed var(--line)}
 .nlsrc:first-child{border-top:0;margin-top:0;padding-top:0}
 .nlbox h3:first-child{margin-top:0}
@@ -326,6 +345,7 @@ body.dark .mynote textarea{border-color:#8fb0ff}
 <script src="chapters.js"></script>
 <script src="notelink.js"></script>
 <script src="hl.js"></script>
+<script src="essay.js"></script>
 <script>
 (function(){
   const NOTES=window.NOTES||[], LAWS=window.LAWS||{}, GIST=window.GIST||{}, $=id=>document.getElementById(id);
@@ -449,6 +469,9 @@ body.dark .mynote textarea{border-color:#8fb0ff}
           h+=`<div class="chaplist"><div class="chaptag">${ch.official?'官方章節':'自訂分類（本法未分章）'}</div>`+
             ch.list.map(c=>`<div class="chap lv${c.lv||1}" data-law="${nm}" ${c.foot?'data-foot="1"':`data-from="${c.from}"`}>${c.t}${c.from?`<span class="cfrom">§${c.from}</span>`:''}</div>`).join("")+`</div>`;
         } }); h+='</div>'; } }
+    const esCh=((window.ESSAY_CH||{})[sb.key]||[]).map(c=>({...c,n:(window.ESSAY||[]).filter(q=>q.subj===sb.key&&q.ch===c.key).length})).filter(c=>c.n&&(!filter||c.t.includes(filter)||(window.ESSAY||[]).some(q=>q.ch===c.key&&q.subj===sb.key&&(q.q.includes(filter)))));
+    if(esCh.length){ const [hd,c]=grpHead(sb.key+"|essay","📝 申論範題","",false); h+=hd;
+      if(!c) esCh.forEach(x=>{ h+=`<div class="item ${cur.type=='essay'&&cur.key==x.key?'on':''}" data-t="essay" data-k="${x.key}">${x.t}<br><small>${x.n} 題${x.pending?' · 待補':''}</small></div>`; }); }
     const notesF=subjNotes(sb).filter(n=>!filter||n.title.includes(filter)||n.md.includes(filter));
     if(notesF.length){ const [hd,c]=grpHead(sb.key+"|notes","📘 核心議題","",false); h+=hd;
       if(!c){ let last=null,gc=false;
@@ -471,10 +494,45 @@ body.dark .mynote textarea{border-color:#8fb0ff}
     const bar=document.querySelector(".lawbar"); const off=64+(bar?bar.offsetHeight:0)+8;
     window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - off); el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),1200);
   }
-  function select(t,k){ cur={type:t,key:t=='note'?+k:k}; buildNav($("search").value); t=='note'?renderNote(cur.key):renderLaw(cur.key); window.scrollTo(0,0); onScroll();}
+  function select(t,k){ cur={type:t,key:t=='note'?+k:k}; buildNav($("search").value); t=='note'?renderNote(cur.key):t=='essay'?renderEssay(cur.key):renderLaw(cur.key); window.scrollTo(0,0); onScroll();}
+  // ---- 申論範題（essay.js）：題目→自己先寫（存我的筆記）→翻答題架構 ----
+  const ES_REF={}; (window.ESSAY||[]).forEach((q,i)=>(q.refs||[]).forEach(([l,n])=>{(ES_REF[l+"|"+n]=ES_REF[l+"|"+n]||[]).push(i);}));
+  const escH=t=>String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  const esSrcCls=s=>/^基礎/.test(s)?"base":/估價師/.test(s)?"gj":"";
+  function esCard(q,i,n){ const key="essay|"+q.id, mn=(myNotes[key]||{}).t||"";
+    return `<div class="esq" id="es-${q.id}"><div class="esmeta">${n?`<span class="esno">第 ${n} 題</span>`:""}<span class="essrc ${esSrcCls(q.src)}">${escH(q.src)}</span></div>
+      <div class="estext">${escH(q.q)}</div>
+      <div class="esbar"><button class="esrev" data-i="${i}">👁 看答題架構</button>
+      <div class="mynote ${mn.trim()?'has':''}" data-k="${key}"><button class="mybtn">${mn.trim()?'✏️ 我的作答':'✏️ 先自己寫'}</button>
+        ${mn.trim()?`<div class="myview">${escH(mn)}</div>`:''}
+        <div class="myedit hide"><textarea placeholder="先自己寫出答題架構或完整作答（自動儲存、會跟著雲端同步），寫完再翻參考架構對照">${escH(mn)}</textarea>
+        <div class="mymeta"><span class="mysaved"></span><button class="mydone">完成</button></div></div></div></div>
+      <div class="esans hide">${q.tip?`<div class="estip">🎯 ${escH(q.tip)}</div>`:""}<div class="md">${md(q.frame||"（待補）")}</div>
+      ${(q.refs||[]).length?`<div class="esrefs">📜 條文：${q.refs.map(([l,no])=>`<span class="esref" data-l="${l}" data-n="${no}">${(window.LAWS[l]||{}).short||l} §${no}</span>`).join("")}</div>`:""}</div></div>`; }
+  function wireEssay(root){
+    root.querySelectorAll(".esrev").forEach(b=>b.onclick=()=>{const a=b.closest(".esq").querySelector(".esans");a.classList.toggle("hide");b.textContent=a.classList.contains("hide")?"👁 看答題架構":"🙈 收合架構";});
+    root.querySelectorAll(".esref").forEach(el=>el.onclick=()=>{closeModal();const l=el.dataset.l;if(!getSubj().laws.includes(l)){const t=SUBJECTS.find(x=>x.laws.includes(l));if(t)setSubj(t.key);}select('law',l);setTimeout(()=>jumpChap(l,el.dataset.n),30);});
+    wireMyNotes(root); wireLinks(root);
+  }
+  function renderEssay(k){ const sb=getSubj(), ch=((window.ESSAY_CH||{})[sb.key]||[]).find(c=>c.key===k)||{t:k};
+    const qs=(window.ESSAY||[]).map((q,i)=>[q,i]).filter(([q])=>q.subj===sb.key&&q.ch===k);
+    $("main").innerHTML=`<div class="md eshead"><h1>📝 ${ch.t}</h1><p>${ch.sub||""}<br>用法：先看題目自己寫（按「✏️ 先自己寫」，會存進我的筆記並雲端同步），寫完再按「👁 看答題架構」對照。<span class="essrc base" style="font-size:11px;border-radius:20px;padding:1px 8px">基礎題</span> 為教科書經典題，<span class="essrc gj" style="font-size:11px;border-radius:20px;padding:1px 8px">估價師</span> 為歷屆真題，其餘為高考／地特地政題。答題架構為依現行條文自行整理，非官方解答。</p></div>`+
+      qs.map(([q,i],j)=>esCard(q,i,j+1)).join("");
+    wireEssay($("main"));
+  }
   function renderNote(i){ $("main").innerHTML=`<div class="md">${md(NOTES[i].md)}</div>`; wireLinks(); }
+  // 簡稱§條號 → 直接跳到該條（例：[[土稅§17]]、[[平均§47-1]]、[[土地法 第34-1條]]）
+  const ABBR={"土":"土地法","土地法":"土地法","土施":"土地法施行法","登":"土地登記規則","登記規則":"土地登記規則","平均":"平均地權條例","平權":"平均地權條例","平":"平均地權條例","平細":"平均地權條例施行細則","土稅":"土地稅法","土地稅法":"土地稅法","土稅細":"土地稅法施行細則","民":"民法（物權編）","民法":"民法（物權編）","估師":"不動產估價師法","估師細":"不動產估價師法施行細則","技":"不動產估價技術規則","查估":"地價調查估計規則","市價":"土地徵收補償市價查估辦法","公寓":"公寓大廈管理條例","經紀":"不動產經紀業管理條例","都計":"都市計畫法","都計細":"都市計畫法臺灣省施行細則","容移":"都市計畫容積移轉實施辦法","區計":"區域計畫法","區計細":"區域計畫法施行細則","非都":"非都市土地使用管制規則","國土":"國土計畫法","都更":"都市更新條例","權變":"都市更新權利變換實施辦法","危老":"都市危險及老舊建築物加速重建條例","土徵":"土地徵收條例","區徵":"區段徵收實施辦法"};
+  function gotoArt(text){
+    let m=text.match(/^(.+?)\s*§\s*(\d+(?:-\d+)?)/), law, no;
+    if(m){ law=ABBR[m[1]]||Object.keys(LAWS).find(nm=>nm===m[1]); no=m[2]; }
+    else { m=text.match(/^(.+?)\s*第\s*(\d+(?:-\d+)?)\s*條/); if(m){ law=Object.keys(LAWS).find(nm=>nm===m[1].trim()); no=m[2]; } }
+    if(!law||!LAWS[law]||!LAWS[law].arts.some(a=>a.no===no)) return false;
+    closeModal(); if(!getSubj().laws.includes(law)){ const t=SUBJECTS.find(x=>x.laws.includes(law)); if(t) setSubj(t.key);} select('law',law); setTimeout(()=>jumpChap(law,no),30); return true;
+  }
   function gotoLink(text){
     text=(text||"").trim(); if(!text) return;
+    if(gotoArt(text)) return;
     let ni=NOTES.findIndex(n=>n.title===text);
     if(ni<0) ni=NOTES.findIndex(n=>n.title.includes(text)||text.includes(n.title));
     if(ni>=0){ openModal(NOTES[ni].title, md(NOTES[ni].md)); return; }   // 彈窗開，看完關掉留在原處
@@ -610,6 +668,7 @@ body.dark .mynote textarea{border-color:#8fb0ff}
       if(pen) h+=`<span class="penbtn" data-pno="${a.no}">⚖️ ${pen.t}</span>`;
       const nl=((window.NOTE_LINK||{})[nm]||{})[a.no];
       if(nl) h+=`<span class="nlbtn" data-nl="${a.no}">📘 重點整理 ${nl.length}</span>`;
+      const esr=ES_REF[key]; if(esr) h+=`<span class="esbtn" data-es="${key}">📝 申論 ${esr.length}</span>`;
       if(st) h+=`<div class="staryr">📅 考過：${st.y}</div>`;
       if(kwMode){
         const prompt = g ? `<div class="gist">💭 <b>這條在講</b>：${g.q}<br><span class="gh">（先想想內容，再翻開對答）</span></div>`
@@ -642,14 +701,21 @@ body.dark .mynote textarea{border-color:#8fb0ff}
       const notes=[...new Set(it.map(x=>x.note))];
       openModal(artLabel(no)+"・重點整理",it.map(x=>`<div class="nlsrc">📗 ${x.src}</div><div class="nlbox">${md(x.md)}</div>`).join("")+
         `<div class="nlfoot">看整篇：${notes.map(t=>`<span class="lk" data-link="${t}">${t}</span>`).join("　")}</div>`);});
+    $("main").querySelectorAll(".esbtn").forEach(el=>el.onclick=e=>{e.stopPropagation();const ids=ES_REF[el.dataset.es];
+      openModal(artLabel(el.dataset.es.split("|")[1])+"・相關申論題",ids.map(i=>esCard(ESSAY[i],i,0)).join(""));wireEssay($("mBody"));});
     $("main").querySelectorAll(".chapnote").forEach(el=>el.onclick=e=>{e.stopPropagation();gotoLink(el.dataset.note);});
     $("main").querySelectorAll(".penbtn").forEach(el=>el.onclick=e=>{e.stopPropagation();const p=PEN[nm][el.dataset.pno];openModal(artLabel(el.dataset.pno)+"・"+p.t,md(p.md));});
     $("myExp").onclick=exportMy; $("myImp").onclick=importMy;
-    $("main").querySelectorAll(".mynote").forEach(box=>{
+    wireMyNotes($("main"));
+    $("main").querySelectorAll(".chk").forEach(el=>el.onclick=e=>{e.stopPropagation();const k=el.dataset.k;if(done[k])delete done[k];else done[k]=1;localStorage.setItem("estDone",JSON.stringify(done));renderLaw(nm);buildNav($("search").value);updateProg();});
+    updateProg(); wireLinks();
+  }
+  function wireMyNotes(root){
+    root.querySelectorAll(".mynote").forEach(box=>{
       const k=box.dataset.k, ed=box.querySelector(".myedit"), ta=box.querySelector("textarea"), st=box.querySelector(".mysaved");
       let tm=null;
       const open=()=>{ed.classList.remove("hide");const v=box.querySelector(".myview");if(v)v.classList.add("hide");ta.style.height="auto";ta.style.height=Math.max(90,ta.scrollHeight)+"px";ta.focus();};
-      const close=()=>{ const t=ta.value; box.classList.toggle("has",!!t.trim()); box.querySelector(".mybtn").textContent=t.trim()?'✏️ 我的筆記':'✏️ 寫筆記';
+      const close=()=>{ const t=ta.value; box.classList.toggle("has",!!t.trim()); const isE=k.startsWith("essay|"); box.querySelector(".mybtn").textContent=t.trim()?(isE?'✏️ 我的作答':'✏️ 我的筆記'):(isE?'✏️ 先自己寫':'✏️ 寫筆記');
         let v=box.querySelector(".myview"); if(t.trim()){ if(!v){v=document.createElement("div");v.className="myview";box.insertBefore(v,ed);} v.textContent=t; v.classList.remove("hide"); } else if(v) v.remove();
         ed.classList.add("hide"); const c=document.querySelector(".mytools .myc"); if(c) c.textContent=`✏️ 我的筆記 ${myCount()} 則`; };
       const save=()=>{ const t=ta.value; if(t.trim()) myNotes[k]={t,ts:Date.now()}; else if(myNotes[k]) myNotes[k]={t:"",ts:Date.now()}; saveMy(); cloudSoon(); st.textContent="已儲存 "+new Date().toLocaleTimeString().slice(0,-3); };
@@ -660,8 +726,6 @@ body.dark .mynote textarea{border-color:#8fb0ff}
       box.querySelector(".mydone").onclick=e=>{e.stopPropagation(); save(); close();};
       ta.onclick=e=>e.stopPropagation();
     });
-    $("main").querySelectorAll(".chk").forEach(el=>el.onclick=e=>{e.stopPropagation();const k=el.dataset.k;if(done[k])delete done[k];else done[k]=1;localStorage.setItem("estDone",JSON.stringify(done));renderLaw(nm);buildNav($("search").value);updateProg();});
-    updateProg(); wireLinks();
   }
   function updateProg(){ const tot=Object.values(LAWS).reduce((s,l)=>s+l.n,0); $("prog").innerHTML=`熟練 <b>${Object.keys(done).length}</b> / ${tot}`; }
 
