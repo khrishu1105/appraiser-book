@@ -259,6 +259,9 @@
 .supptag{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;color:var(--sub);border:1px dashed var(--sub);border-radius:20px;padding:0 8px;vertical-align:middle}
 .item.supp{opacity:.55}.item.supp small::after{content:" · 補充"}
 .chap.supp{opacity:.45}
+.lawintro{margin:10px 0 6px;padding:12px 16px;border-radius:12px;background:var(--kwcard);border:1.5px solid var(--kwline);font-size:14px;line-height:1.75}
+.lawintro .li-t{font-weight:800;color:var(--brand);margin-bottom:4px}
+.lawintro .md p{margin:4px 0}.lawintro .md ul{margin:4px 0}
 .suppbar{margin:8px 0 4px;padding:8px 12px;border-radius:10px;border:1px dashed var(--sub);color:var(--sub);font-size:13px}
 .art .esbtn{display:inline-block;margin-left:8px;font-size:12px;color:#8a4b14;border:1px solid #e3c08f;background:#fff6ea;border-radius:20px;padding:2px 10px;cursor:pointer;font-weight:700;vertical-align:middle}
 body.dark .art .esbtn{color:#f0c38a;border-color:#6b5030;background:#2a2016}
@@ -649,6 +652,15 @@ body.dark .mynote textarea{border-color:#8fb0ff}
     "公寓大廈管理條例":{all:1,why:"法規科命題大綱未列（考古題僅零星出現）"},
     "不動產經紀業管理條例":{all:1,why:"法規科命題大綱未列（93～115 未考）"},
     "不動產估價師估價經驗認定標準":{all:1,why:"命題大綱只列估價師法及其施行細則"}};
+  // 法規定位（母法／子法／特別法），顯示在各法開頭，避免答題時混淆位階
+  const LAW_INTRO={
+    "土地法":"**普通法・母法**。土地事項的基本法律（立法院制定）。\n- 特別法：**平均地權條例**（平均§1：本條例未規定者，才適用土地法）。\n- 子法：**土地登記規則**（依土§37Ⅱ授權）、**土地法施行法**（依土§9制定，屬法律）。\n- 第四編土地稅、第五編土地徵收已分別由**土地稅法**、**土地徵收條例**規範，且為大綱排除範圍。",
+    "土地法施行法":"**法律（施行法）**，依 **土§9**「本法之施行法，另定之」制定，由立法院通過，位階與土地法相同，用來補充土地法的施行細節。\n- ⚠ 和「施行細則」不同：施行細則是行政機關訂的**命令**；施行法是**法律**。",
+    "土地登記規則":"**子法（法規命令）**，不是特別法。\n- 授權依據：**土§37Ⅱ**「土地登記之內容、程序、規費、資料提供、應附文件及異議處理等事項之規則，由中央地政機關定之」→ 內政部訂定（登§1）。\n- 位階低於土地法：只能補充**程序細節**，**不得牴觸母法**；母法沒授權的事項不能自創權利義務。\n- 對應母法：主要是**土地法第二編地籍**（總登記、變更登記），也有 §34-1（第一編）及民法物權登記的程序。\n- ✍️ 答題順序：**先引母法**（例：土§34-1Ⅰ），**再補**「並依土地登記規則§95……」。不可只寫規則。",
+    "平均地權條例":"**特別法**（相對於土地法）。\n- **平均§1**：「平均地權之實施，依本條例之規定；本條例未規定者，適用土地法及其他有關法律之規定。」→ **特別法優先、普通法補充**。\n- 兩者都是立法院通過的**法律**，位階相同；特別法關係只存在於**同位階**法律之間（子法對母法不叫特別法）。\n- 實施手段：規定地價→照價徵稅→照價收買→漲價歸公（憲§142、§143）。\n- 與**土地稅法**：地價稅、土地增值稅兩法有大量相同條文，答題建議兩法條號並列（見核心議題「🗺️ 主題地圖」⇄）。\n- 子法：**平均地權條例施行細則**（依平均§86，由行政院定之）。",
+    "平均地權條例施行細則":"**子法（施行細則）**，依 **平均§86**「本條例施行細則，由行政院定之」訂定（細則§1）。位階低於平均地權條例，只能補充細節、不得牴觸母法。答題先引條例，再補細則。",
+    "土地稅法":"**法律**，規範地價稅、田賦、土地增值稅（土稅§1）。\n- 與土地法第四編：土地稅事項依土地稅法課徵（第四編為大綱排除範圍）。\n- 與**平均地權條例**：地價稅、增值稅多數條文內容相同，答題兩法條號並列（見「🗺️ 主題地圖」⇄）。\n- 子法：**土地稅法施行細則**（依土稅§58，由財政部定之）。",
+    "土地稅法施行細則":"**子法（施行細則）**，依 **土稅§58**「本法施行細則，由財政部定之」訂定（細則§1）。只能補充細節、不得牴觸土地稅法。"};
   function suppOf(nm,no){ const c=SUPP[nm]; if(!c) return null; if(c.all) return c.why; const n=parseInt(no,10); return n>=c.from&&n<=c.to?c.why:null; }
   function renderLaw(nm){
     const law=LAWS[nm]; const f=($("search").value||"").trim();
@@ -660,6 +672,7 @@ body.dark .mynote textarea{border-color:#8fb0ff}
         <button id="mFull" class="${!kwMode?'act':''}">全文對照</button>
       </span>
       <span class="mytools"><span class="myc">✏️ 我的筆記 ${myCount()} 則</span><button id="myExp" title="下載筆記備份檔">⬇ 備份</button><button id="myImp" title="從備份檔還原／合併">⬆ 還原</button></span></div>`;
+    if(LAW_INTRO[nm]&&!f) h+=`<div class="lawintro"><div class="li-t">📌 法規定位</div><div class="md">${md(LAW_INTRO[nm])}</div></div>`;
     if(SUPP[nm]) h+=`<div class="suppbar">📎 ${SUPP[nm].all?"整部":"§"+SUPP[nm].from+"～§"+SUPP[nm].to+" "}為補充：${SUPP[nm].why}。已調淡顯示，遇到相關題目再回來看。</div>`;
     arts.forEach(a=>{
       const key=nm+"|"+a.no, isDone=done[key];
