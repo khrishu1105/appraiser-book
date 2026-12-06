@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>不動產估價師課本</title>
-<meta name="theme-color" content="#8a5a2b">
+<meta name="theme-color" content="#fbf9f4">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
@@ -39,8 +39,8 @@
   header.top h1{font-family:"Noto Serif TC","Songti TC",serif;font-size:17px;margin:0;font-weight:700;letter-spacing:2px;display:flex;align-items:center;gap:10px;color:var(--ink)}
   header.top h1 small{font-family:-apple-system,"PingFang TC",sans-serif;font-size:11px;font-weight:600;letter-spacing:.5px;color:var(--sub);padding-left:10px;border-left:1px solid var(--line)}
   .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:0 0 auto;
-    background:linear-gradient(135deg,var(--brand2),var(--brand));color:#fff;font-size:15px;font-weight:800;letter-spacing:0;
-    box-shadow:0 2px 6px color-mix(in srgb,var(--brand) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.25)}
+    background:linear-gradient(160deg,#243e68,#11213f);color:#f0ce8c;font-family:"Noto Serif TC","Songti TC",serif;font-size:16px;font-weight:700;letter-spacing:0;
+    box-shadow:0 2px 6px rgba(17,33,64,.35),inset 0 1px 0 rgba(255,255,255,.18)}
   .sp{flex:1}
   #prog{font-size:12px;color:var(--sub);font-weight:600;white-space:nowrap;padding:5px 11px;border-radius:999px;
     background:var(--card);border:1px solid var(--line);font-variant-numeric:tabular-nums}
@@ -338,7 +338,7 @@ body.dark .mynote textarea{border-color:#8fb0ff}
     document.body.classList.toggle("dark", t==="dark");
     tbtn.textContent = t==="dark" ? "☀️" : "🌙";
     const m=document.querySelector('meta[name="theme-color"]');
-    if(m) m.setAttribute("content", t==="dark" ? "#14120d" : "#8a5a2b");
+    if(m) m.setAttribute("content", t==="dark" ? "#14120d" : "#fbf9f4");
   }
   applyTheme(localStorage.getItem(TKEY)||"light");
   tbtn.onclick=()=>{const n=document.body.classList.contains("dark")?"light":"dark";localStorage.setItem(TKEY,n);applyTheme(n);};
