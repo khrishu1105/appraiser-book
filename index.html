@@ -240,6 +240,7 @@
 .md>div[style]{max-width:100%;overflow-x:auto;box-sizing:border-box}.md div[style]{box-sizing:border-box}.md{overflow-wrap:anywhere}
 #main{min-width:0;max-width:100%}.md{min-width:0;max-width:100%}.md pre{max-width:100%}
 @media (max-width:700px){header.top{gap:8px;padding:0 12px}header.top h1 small{display:none}header.top h1{font-size:15px;letter-spacing:.5px;gap:8px;white-space:nowrap}.logo{width:26px;height:26px;font-size:13px;border-radius:8px}#prog{font-size:11px;padding:4px 9px}}
+@media (max-width:430px){header.top{gap:6px;padding:0 10px}header.top h1{font-size:14px;letter-spacing:0;min-width:0;overflow:hidden;text-overflow:ellipsis}.topbtn{width:32px;height:32px}.topbtn.sync{padding:0 7px}#prog{padding:3px 7px}#prog .pl{display:none}}
 .grp.tog{cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px;padding:6px 8px;margin:12px 0 4px;border-radius:8px}
 .grp.tog:hover{background:var(--hover)}
 .grp.tog .tw{width:12px;color:var(--brand);font-size:11px}
@@ -727,7 +728,7 @@ body.dark .mynote textarea{border-color:#8fb0ff}
       ta.onclick=e=>e.stopPropagation();
     });
   }
-  function updateProg(){ const tot=Object.values(LAWS).reduce((s,l)=>s+l.n,0); $("prog").innerHTML=`熟練 <b>${Object.keys(done).length}</b> / ${tot}`; }
+  function updateProg(){ const tot=Object.values(LAWS).reduce((s,l)=>s+l.n,0); $("prog").innerHTML=`<span class="pl">熟練 </span><b>${Object.keys(done).length}</b> / ${tot}`; }
 
   $("search").oninput=e=>{ buildNav(e.target.value); if(cur.type=='law')renderLaw(cur.key); };
   buildNav(""); updateProg();
