@@ -263,6 +263,7 @@
 .md .del{text-decoration:line-through;color:var(--sub)}.md .good{color:#2e7d46;font-weight:600}
 .md .mine{padding:10px 14px;border-radius:10px;border:1px dashed var(--line);background:var(--card);margin:8px 0}
 body.dark .md .fix,body.dark .md .fixb{color:#ff8a80}body.dark .md .fixb{border-left-color:#ff8a80;background:rgba(255,138,128,.08)}body.dark .md .good{color:#8fd19e}
+.md .figwrap{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow-x:auto}.md .figwrap svg{width:100%;max-width:640px;height:auto;display:block;margin:0 auto}.md .figcap{text-align:center;font-size:12.5px;color:var(--sub);margin-top:6px}
 .lawintro{margin:10px 0 6px;padding:12px 16px;border-radius:12px;background:var(--kwcard);border:1.5px solid var(--kwline);font-size:14px;line-height:1.75}
 .lawintro .li-t{font-weight:800;color:var(--brand);margin-bottom:4px}
 .lawintro .md p{margin:4px 0}.lawintro .md ul{margin:4px 0}
@@ -395,7 +396,7 @@ body.dark .mynote textarea{border-color:#8fb0ff}
   // ---- 迷你 Markdown ----
   function md(s){
     // 允許自家內容的少數 HTML 標籤（經紀人課本移入的卡片/強調），其餘 < 一律跳脫
-    const esc=t=>t.replace(/&(?![a-z]+;|#\d+;)/g,"&amp;").replace(/<(?!\/?(b|u|i|mark|br|span|div|small|sup|sub)\b)/g,"&lt;");
+    const esc=t=>t.replace(/&(?![a-z]+;|#\d+;)/g,"&amp;").replace(/<(?!\/?(b|u|i|mark|br|span|div|small|sup|sub|svg|path|line|polyline|polygon|text|tspan|g|rect|circle|defs|marker)\b)/g,"&lt;");
     const lines=s.split("\n"); let html="",i=0;
     function inline(t){return esc(t)
       .replace(/\{\{(.+?)\}\}/g,'<span class="key">$1</span>')
