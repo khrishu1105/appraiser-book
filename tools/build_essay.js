@@ -10,20 +10,23 @@ const CH={law:[
  {key:"ch06",t:"第六章 照價收買・區段徵收・市地重劃",sub:"平均地權條例：照價收買・區段徵收・市地重劃"},
  {key:"ch07",t:"第七章 地價稅",sub:"土地稅法・平均地權條例：稅率・自用住宅・特別稅率・空地稅・荒地稅・減免・田賦"},
  {key:"ch08",t:"第八章 土地增值稅",sub:"土地稅法・平均地權條例：課徵時機・免徵／不課徵／記存・減徵・自用住宅・重購退稅・信託"},
+],
+ theory:[
+ {key:"t01",t:"緒論：名詞定義練習",sub:"估價理論課本 Ch1：影響價格之因素、區域分析與個別分析、估價專有名詞、價格種類"},
 ]};
 const dir=path.join(__dirname,"essay"); let all=[],bad=[];
 for(const f of fs.readdirSync(dir).filter(f=>f.endsWith(".json")).sort()){
-  const subj=f.startsWith("landuse")?"landuse":"law";
+  const subj=f.startsWith("landuse")?"landuse":f.startsWith("theory")?"theory":"law";
   JSON.parse(fs.readFileSync(path.join(dir,f),"utf8")).forEach(q=>{
     (q.refs||[]).forEach(([l,n])=>{ if(!L[l]||!L[l].arts.some(a=>a.no===String(n))) bad.push(`${f} ${q.src} ${l}§${n}`); });
     q.refs=(q.refs||[]).filter(([l,n])=>L[l]&&L[l].arts.some(a=>a.no===String(n))).map(([l,n])=>[l,String(n)]);
     all.push({subj,...q});
   });
 }
-const order=c=>CH.law.findIndex(x=>x.key===c);
+const order=(sj,c)=>(CH[sj]||[]).findIndex(x=>x.key===c);
 const rank=s=>/^基礎/.test(s)?0:/估價師/.test(s)?1:2;
 const yr=s=>+(String(s).match(/\d+/)||[0])[0];
-all.sort((a,b)=>a.subj.localeCompare(b.subj)||order(a.ch)-order(b.ch)||rank(a.src)-rank(b.src)||yr(b.src)-yr(a.src));
+all.sort((a,b)=>a.subj.localeCompare(b.subj)||order(a.subj,a.ch)-order(b.subj,b.ch)||rank(a.src)-rank(b.src)||yr(b.src)-yr(a.src));
 // id 穩定（不隨排序變動）：使用者作答存在 myNotes["essay|"+id]
 const hash=t=>{let h=5381;for(const c of t)h=(h*33+c.codePointAt(0))>>>0;return h.toString(36);};
 const cnt={}, seen=new Set(); all.forEach(q=>{cnt[q.ch]=(cnt[q.ch]||0)+1; let id=q.subj+"-"+hash((q.src||"")+"|"+q.q.replace(/\s/g,"").slice(0,40)); while(seen.has(id)) id+="x"; seen.add(id); q.id=id;});
