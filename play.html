@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#05070a">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Bangers&display=swap" rel="stylesheet">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
 :root{
@@ -202,6 +202,77 @@ input.blank{font:inherit;font-size:16px;width:5.5em;text-align:center;color:#fff
 .tf .btn.r svg{color:var(--bad);filter:drop-shadow(0 0 8px var(--bad))}
 .pop,.combo,.tierup,.timer b,.res .big,.progress+.timer{font-family:"Orbitron",sans-serif}
 .tag .t{font-family:"Rajdhani","Noto Sans TC",sans-serif;font-weight:700;letter-spacing:.04em}
+.tile.wide{grid-column:span 2;aspect-ratio:auto;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:16px 18px}
+.tile.main{grid-column:span 3}
+.tile .cnt{font-family:"Rajdhani",sans-serif;font-weight:700;font-size:22px;margin-left:auto;color:var(--bad)}
+@media (max-width:700px){.tile.main,.tile.wide{grid-column:1/-1}}
+.wbk{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.wbk .wi b{display:block;margin:2px 0}
+/* ===== 漫畫風 ===== */
+body.comic{--paper:#16161d;--muted:#55556a;--line:#16161d;--good:#0f9d58;--bad:#e5294f;color:#16161d}
+body.comic .vign{display:none}
+body.comic #bgfx{background:radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--acc) 40%,transparent) 1.6px,transparent 2.3px) 0 0/16px 16px,linear-gradient(160deg,var(--bg1),var(--bg2));animation:none}
+body.comic #bgfx::after{inset:-60%;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.6) 0deg 5deg,transparent 5deg 14deg);animation:rays 80s linear infinite}
+body.comic.urgent #bgfx{animation:urgent 1s ease-in-out infinite}
+@keyframes rays{to{transform:rotate(360deg)}}
+body.comic .glass{background:#fff;border:3px solid #16161d;box-shadow:6px 6px 0 #16161d;backdrop-filter:none;-webkit-backdrop-filter:none}
+body.comic .glass::before{display:none}
+body.comic .tile{background:#fff}
+body.comic .tile.main{background:color-mix(in srgb,var(--acc) 38%,#fff)}
+body.comic .tile.wide{background:color-mix(in srgb,var(--acc2) 22%,#fff)}
+body.comic .tile:hover,body.comic .tile:focus-visible{transform:translate(-2px,-3px);box-shadow:9px 9px 0 #16161d;border-color:#16161d;background:color-mix(in srgb,var(--acc) 18%,#fff)}
+body.comic .tile.main:hover{background:color-mix(in srgb,var(--acc) 50%,#fff)}
+body.comic .tile small,body.comic .hero p,body.comic .note,body.comic .panel .note{color:#55556a}
+body.comic .ico{color:var(--acc);filter:drop-shadow(1.6px 1.6px 0 #16161d)}
+body.comic .mtext{background:none;-webkit-text-fill-color:currentColor;color:#16161d}
+body.comic .tile .lbl,body.comic .en,body.comic .sec,body.comic .panel .sec{font-family:"Bangers","Noto Sans TC",sans-serif;letter-spacing:.12em;font-size:14px;color:#16161d}
+body.comic .sec span{font-family:"Noto Sans TC",sans-serif;font-weight:900;font-size:12px}
+body.comic .stat{background:color-mix(in srgb,var(--acc) 16%,#fff);border:2px solid #16161d}
+body.comic .stat b{background:none;-webkit-text-fill-color:#16161d;color:#16161d;font-family:"Bangers",sans-serif!important;font-size:36px;letter-spacing:.04em}
+body.comic .stat small{color:#55556a}
+body.comic .back,body.comic .top h1,body.comic .pill,body.comic .chip{background:#fff;color:#16161d;border:2px solid #16161d;box-shadow:3px 3px 0 #16161d;backdrop-filter:none;-webkit-backdrop-filter:none}
+body.comic .top h1 em{color:#16161d;background:var(--acc);padding:0 4px;border-radius:4px}
+body.comic .pill{font-family:"Bangers",sans-serif;letter-spacing:.1em;font-size:14px;font-weight:400}
+body.comic .pill b{color:#16161d;font-family:"Bangers",sans-serif!important;font-size:18px}
+body.comic .chip.on{background:var(--acc);color:#16161d;box-shadow:3px 3px 0 #16161d}
+body.comic .chip svg{color:#16161d}
+body.comic .hero .big span{background:var(--acc);-webkit-background-clip:border-box;background-clip:border-box;color:#16161d;padding:0 6px;border-radius:6px;box-shadow:3px 3px 0 #16161d}
+body.comic .btn{background:#fff;color:#16161d;border:3px solid #16161d;box-shadow:4px 4px 0 #16161d}
+body.comic .btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 #16161d}
+body.comic .btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #16161d}
+body.comic .btn.pri{background:var(--acc);color:#16161d;border:3px solid #16161d}
+body.comic .oi{background:#fff;border:2px solid #16161d;color:#16161d}
+body.comic .oi:hover{background:color-mix(in srgb,var(--acc) 15%,#fff)}
+body.comic .oi .n{background:var(--acc);color:#16161d;border:1.5px solid #16161d}
+body.comic .oi.ok{background:#d9fbe8;border-color:#0f9d58;box-shadow:3px 3px 0 #0f9d58}
+body.comic .oi.ng{background:#ffe1e8;border-color:#e5294f}
+body.comic .ans{background:#fffbe3;border:2px dashed #16161d;color:#16161d}
+body.comic .ans .lb{color:#55556a}
+body.comic input.blank{color:#16161d;background:#fff6c2;border-bottom:3px solid #16161d}
+body.comic .numchip{color:#16161d;background:color-mix(in srgb,var(--acc) 28%,#fff);border:2px solid #16161d}
+body.comic .numchip.right{background:#0f9d58;color:#fff}
+body.comic .numchip.wrong{background:#e5294f;color:#fff}
+body.comic .blankbox{color:#16161d;background:#fff6c2;border-bottom:3px solid #16161d}
+body.comic .progress{background:#fff;border:2px solid #16161d;height:12px;border-radius:8px}
+body.comic .progress i{background:var(--acc)}
+body.comic .timer,body.comic .qwrap>.timer{color:#16161d;font-weight:800;text-shadow:none;background:#fff;border:2px solid #16161d;border-radius:10px;padding:4px 10px;box-shadow:2px 2px 0 #16161d}
+body.comic .timer b{color:#e5294f}
+body.comic .tag .t{border:2px solid #16161d;color:#16161d;background:color-mix(in srgb,var(--acc) 25%,#fff)}
+body.comic .tag .st{color:#f5a400;-webkit-text-stroke:.6px #16161d}
+body.comic .card.good{box-shadow:6px 6px 0 #0f9d58;border-color:#0f9d58}
+body.comic .card.bad{box-shadow:6px 6px 0 #e5294f;border-color:#e5294f}
+body.comic .pop{font-family:"Bangers",sans-serif!important;font-size:38px;color:#ffd400;-webkit-text-stroke:2px #16161d;text-shadow:3px 3px 0 #16161d;letter-spacing:.05em}
+body.comic .combo{font-family:"Bangers",sans-serif!important;font-size:clamp(44px,11vw,72px);background:none;-webkit-text-fill-color:#ffd400;color:#ffd400;-webkit-text-stroke:3px #16161d;text-shadow:6px 6px 0 #16161d;z-index:21}
+body.comic .tierup{font-family:"Bangers",sans-serif;font-size:46px;color:#fff;-webkit-text-stroke:2.5px #16161d;text-shadow:5px 5px 0 #16161d}
+body.comic .wi{background:#ffe9ee;border:2px solid #16161d;color:#16161d}
+body.comic .wi small{color:#55556a}
+body.comic .res .big{background:none;-webkit-text-fill-color:var(--acc);color:var(--acc);-webkit-text-stroke:3px #16161d;font-family:"Bangers",sans-serif!important;font-size:84px;text-shadow:5px 5px 0 #16161d}
+body.comic .tf .btn svg{filter:none}
+.res .big.cn,body.comic .res .big.cn{font-family:"Noto Sans TC",sans-serif!important;font-weight:900;-webkit-text-stroke:0;-webkit-text-fill-color:var(--paper);color:var(--paper);background:none;text-shadow:3px 3px 0 var(--acc)}
+body.comic .note[style]{background:#fff;border:2px solid #16161d;border-radius:8px;padding:2px 8px;display:inline-block}
+.boom{position:fixed;left:50%;top:22%;width:340px;height:240px;z-index:20;pointer-events:none;background:repeating-conic-gradient(from 0deg,#ffd400 0 9deg,#ff5a7a 9deg 18deg);
+  clip-path:polygon(50% 0,60% 30%,92% 8%,74% 42%,100% 52%,70% 64%,86% 100%,52% 74%,30% 100%,32% 66%,0 66%,26% 46%,6% 14%,40% 30%);animation:boom .95s ease-out forwards}
+@keyframes boom{0%{transform:translate(-50%,-50%) scale(.2) rotate(-25deg);opacity:1}30%{transform:translate(-50%,-50%) scale(1.12) rotate(4deg)}100%{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:0}}
 .stat b,.pill b,.res .big,.pop,.combo,.timer b,.timer span{font-family:"Rajdhani","Noto Sans TC",sans-serif!important;font-weight:700}
 .stat b{font-size:30px;line-height:1}
 .pill b{font-size:16px}
@@ -218,7 +289,7 @@ input.blank{font:inherit;font-size:16px;width:5.5em;text-align:center;color:#fff
 
 <div class="app">
   <div class="top">
-    <a class="back" href="index.html">← 課本</a>
+    <a class="back" id="backBtn" href="index.html">← 課本</a>
     <h1>每日<em>練習</em></h1>
     <div class="hud">
       <span class="pill">SCORE <b id="hScore">0</b></span>
@@ -276,13 +347,15 @@ const KEY="appraiser-play-v1";
 const today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)};
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
 S.srs=S.srs||{}; S.groups=S.groups||["thy","law","apr"]; if(!S.thyV1){if(!S.groups.includes("thy"))S.groups.unshift("thy");S.thyV1=1;} S.starOnly=!!S.starOnly; S.xp=S.xp||0; S.best=S.best||0;
-S.streak=S.streak||{last:0,n:0};
+S.streak=S.streak||{last:0,n:0}; S.wrong=S.wrong||{}; S.style=S.style||"comic";
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const IV=[0,1,3,7,14,30,60];
 function grade(id,ok,soft){ // ok:true/false；soft=模糊
   const r=S.srs[id]||{b:0,d:0};
   if(ok&&!soft) r.b=Math.min(r.b+1,IV.length-1); else if(soft) r.b=Math.max(1,r.b); else r.b=0;
-  r.d=today()+(ok&&!soft?IV[r.b]:soft?1:0); S.srs[id]=r; save();
+  r.d=today()+(ok&&!soft?IV[r.b]:soft?1:0); S.srs[id]=r;
+  const w=S.wrong[id]; if(ok&&!soft&&w){w.ok=(w.ok||0)+1; if(w.ok>=2)delete S.wrong[id];}   // 錯題答對 2 次才移出錯題本
+  save();
 }
 const streakShown=()=>{const s=S.streak;return (s.last>=today()-1)?s.n:0};
 function bumpStreak(){const t=today(),s=S.streak; if(s.last===t)return; s.n=(s.last===t-1)?s.n+1:1; s.last=t; save();}
@@ -375,6 +448,12 @@ function weighted(list){ // ★多、到期、新卡優先
   return list.map(c=>{const r=S.srs[c.id];let w=1+c.st*1.5; if(r){w*= r.d<=t?4:0.25} return {c,w:w*Math.random()}}).sort((a,b)=>b.w-a.w).map(x=>x.c);
 }
 function buildSession(mode){
+  if(mode==="wrong"){const g0=S.groups,s0=S.starOnly;S.groups=GROUPS.map(g=>g.k);S.starOnly=false;
+    const all=[...cards(),...procs(),...mcqs()];S.groups=g0;S.starOnly=s0;cards();
+    const by=new Map(all.map(x=>[x.id,x])),out=[];
+    for(const [id] of Object.entries(S.wrong).sort((a,b)=>b[1].n-a[1].n)){if(out.length>=15)break;const c=by.get(id);if(!c)continue;
+      let q=c.mq?gen("mcq",c):c.items?gen("order",c):(numTokens(c.k).length?gen("cloze",c):null)||gen("choice",c);if(q)out.push(q)}
+    return out;}
   const C=cards(), P=procs(), M=mcqs(), Q=[];
   const num=C.filter(c=>numTokens(c.k).length), num2=C.filter(c=>numTokens(c.k).length>=2);
   const take=(type,src,n)=>{for(const c of weighted(src)){if(Q.length>=n)break; const q=gen(type,c); if(q)Q.push(q)}};
@@ -398,7 +477,7 @@ function buildSession(mode){
 
 /* ---------- 分數／特效 ---------- */
 const TIERS=[{at:0,n:"LV1 起步"},{at:60,n:"LV2 漸入佳境"},{at:150,n:"LV3 手感來了"},{at:280,n:"LV4 火力全開"},{at:450,n:"LV5 估價之神"}];
-const THEMES={home:["#48f7dd","#4f8bff"],daily:["#48f7dd","#9b7bff"],cloze:["#4fb3ff","#6b7bff"],spot:["#c06bff","#ff5a9e"],
+const THEMES={wrong:["#ff4f6d","#ffb020"],home:["#48f7dd","#4f8bff"],daily:["#48f7dd","#9b7bff"],cloze:["#4fb3ff","#6b7bff"],spot:["#c06bff","#ff5a9e"],
   tf:["#ff6a4f","#ffb35a"],order:["#ffc94a","#ff8a3d"],choice:["#3ee08f","#2fd4ff"]};
 let G={score:0,combo:0,maxCombo:0,ok:0,n:0,wrong:[],tier:0};
 function tierOf(s){let t=0;TIERS.forEach((x,i)=>{if(s>=x.at)t=i});return t}
@@ -411,16 +490,25 @@ const LOBBY=[ // 大廳輪播：[名稱, 主色, 副色, 背景亮處, 背景暗
   ["薄荷","#14b8a6","#3b82f6","#e3f6f3","#a9d4dc","rgba(40,90,110,.32)"],
   ["莓果","#ff4f8b","#ffb35a","#8a3a7e","#3c1640","rgba(40,14,44,.38)"],
   ["天空","#2f8cff","#ffb35a","#cfe6ff","#8fb8e8","rgba(40,70,120,.3)"]];
-let lobbyTimer=null,lobbyI=Math.floor(Math.random()*LOBBY.length);
+const LOBBY_C=[ // 漫畫風（淺色）：[名稱, 主色, 副色, 背景亮處, 背景暗處]
+  ["檸檬汽水","#ffc400","#ff4f8b","#fffbe0","#ffe38a"],["薄荷蘇打","#10b9a0","#3b82f6","#ecfffa","#b3eee1"],
+  ["櫻花","#ff4f87","#7c5cff","#fff1f6","#ffc6da"],["晴空","#1e88ff","#ffb020","#ecf6ff","#b7dbff"],
+  ["蜜桃","#ff6a2b","#ff2f6d","#fff4ec","#ffcfb3"],["葡萄","#8b5cf6","#22c55e","#f6f0ff","#d6c6ff"]];
+const mixHex=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=p(a),y=p(b);return "#"+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,"0")).join("")};
+const comic=()=>S.style==="comic";
+function applyStyle(){document.body.classList.toggle("comic",comic());window.__style=S.style;window.FX&&FX.setStyle(S.style)}
+let lobbyTimer=null,lobbyI=Math.floor(Math.random()*12);
 function setBg(a,b,b1,b2,v){const r=document.documentElement.style;r.setProperty("--acc",a);r.setProperty("--acc2",b);r.setProperty("--bg1",b1);r.setProperty("--bg2",b2);r.setProperty("--vig",v);
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=b2;}
-function lobbyStep(){const L=LOBBY[lobbyI%LOBBY.length];setBg(L[1],L[2],L[3],L[4],L[5]);window.__lastTheme=["home",L[1],L[2],L[4]];window.FX&&FX.setTheme(...window.__lastTheme);lobbyI++;}
+function lobbyStep(){const LS=comic()?LOBBY_C:LOBBY,L=LS[lobbyI%LS.length];setBg(L[1],L[2],L[3],L[4],L[5]||"rgba(0,0,0,0)");window.__lastTheme=["home",L[1],L[2],L[4]];window.FX&&FX.setTheme(...window.__lastTheme);lobbyI++;}
 window.__lobbyStep=lobbyStep;
 function lobbyStart(){clearInterval(lobbyTimer);lobbyStep();lobbyTimer=setInterval(lobbyStep,12000)}
 function applyTheme(k){clearInterval(lobbyTimer);document.body.classList.remove("urgent");window.FX&&FX.setUrgency(0);
   if(k==="home"){lobbyStart();return}
-  const [a,b]=THEMES[k]||THEMES.home;setBg(a,b,"#24425e","#0f1d2e","rgba(8,14,24,.45)");
-  window.__lastTheme=[k,a,b,"#0f1d2e"];window.FX&&FX.setTheme(k,a,b,"#0f1d2e"); document.body.classList.remove("urgent"); window.FX&&FX.setUrgency(0);}
+  const [a,b]=THEMES[k]||THEMES.home;
+  const b1=comic()?mixHex(a,"#ffffff",.88):"#24425e", b2=comic()?mixHex(b,"#ffffff",.7):"#0f1d2e";
+  setBg(a,b,b1,b2,comic()?"rgba(0,0,0,0)":"rgba(8,14,24,.45)");
+  window.__lastTheme=[k,a,b,b2];window.FX&&FX.setTheme(k,a,b,b2); document.body.classList.remove("urgent"); window.FX&&FX.setUrgency(0);}
 function applyTier(t,announce){window.FX&&FX.setTier(t);
   if(announce){const d=document.createElement("div");d.className="tierup";d.textContent=TIERS[t].n;document.body.appendChild(d);setTimeout(()=>d.remove(),1700)}}
 function hud(){$("#hScore").textContent=G.score;$("#hCombo").textContent=G.combo;$("#hStreak").textContent=streakShown()}
@@ -436,15 +524,19 @@ function result(ok,el,pts,soft){
   G.n++; const card=$(".card");
   if(ok){G.ok++;G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);const gain=Math.round(pts*(1+Math.min(G.combo-1,8)*.15));G.score+=gain;
     card&&card.classList.add("good");popAt(el||card,"+"+gain);flash("#3ee08f");window.FX&&FX.pulse(1);
+    if(G.combo>=3&&!soft&&comic()){const bm=document.createElement("div");bm.className="boom";document.body.appendChild(bm);setTimeout(()=>bm.remove(),950)}
     if(G.combo>=3&&!soft){const c=document.createElement("div");c.className="combo";c.textContent="COMBO ×"+G.combo;document.body.appendChild(c);setTimeout(()=>c.remove(),1100);confetti(card,10+G.combo*2)}
-  } else {G.combo=0;card&&card.classList.add("bad");flash("#ff5a7a");window.FX&&FX.pulse(-1)}
+  } else {G.combo=0;card&&card.classList.add("bad");flash("#ff5a7a");window.FX&&FX.pulse(-1);if(comic())popAt(el||card,"OOPS!")}
   const t=tierOf(G.score); if(t!==G.tier){G.tier=t;applyTier(t,true)}
   hud();
 }
 
 /* ---------- 畫面 ---------- */
 let Q=[],qi=0,mode="";
+function setBack(inQuiz){const b=$("#backBtn");if(inQuiz){b.textContent="← 大廳";b.href="#";b.onclick=e=>{e.preventDefault();home()}}else{b.textContent="← 課本";b.href="index.html";b.onclick=null}}
+function stopRound(){if(window.__stopRound){window.__stopRound();window.__stopRound=null}}
 function home(){
+  stopRound();setBack(false);
   G={score:0,combo:0,maxCombo:0,ok:0,n:0,wrong:[],tier:0};applyTheme("home");applyTier(0,false);hud();
   const C=cards(),t=today(),due=Object.values(S.srs).filter(r=>r.d<=t).length,learned=Object.values(S.srs).filter(r=>r.b>=2).length;
   view.innerHTML=`
@@ -455,6 +547,7 @@ function home(){
   </section>
   <div class="tiles">
     <button class="glass tile main" data-m="daily">${ICON.daily}<span><span class="lbl mtext">DAILY · 10</span><b>今日練習</b><small>到期的題目優先、題型混合；考過的條文出現機率較高</small></span></button>
+    <button class="glass tile wide" data-m="wrong">${ICON.spot}<span><span class="lbl mtext">REVIEW</span><b>錯題本</b><small>答錯的都在這，答對 2 次才移出</small></span><span class="cnt">${Object.keys(S.wrong).length}</span></button>
     <button class="glass tile" data-m="cloze">${ICON.cloze}<span><span class="lbl mtext">CLOZE</span><b>數字填空</b><small>期限、比例、稅率</small></span></button>
     <button class="glass tile" data-m="spot">${ICON.spot}<span><span class="lbl mtext">SPOT</span><b>找錯</b><small>一個數字被動了手腳</small></span></button>
     <button class="glass tile" data-m="tf">${ICON.tf}<span><span class="lbl mtext">RAPID 60</span><b>60 秒是非</b><small>限時連答拚連擊</small></span></button>
@@ -465,14 +558,31 @@ function home(){
     <div class="sec">SCOPE<span>出題範圍</span></div>
     <div class="chips" id="grp">${GROUPS.map(g=>`<button class="chip ${S.groups.includes(g.k)?"on":""}" data-g="${g.k}">${ICON[g.k]}${g.n}</button>`).join("")}
       <button class="chip ${S.starOnly?"on":""}" id="star">${ICON.star}只出考過的</button></div>
+    <div class="sec" style="margin-top:14px">STYLE<span>畫面風格</span></div>
+    <div class="chips"><button class="chip ${comic()?"on":""}" data-st="comic">💥 漫畫</button><button class="chip ${!comic()?"on":""}" data-st="tech">✦ 科技</button></div>
     <p class="note">目前題庫 <b>${C.length}</b> 題（來自課本各條的「重點」）＋程序題 <b>${procs().length}</b> 題＋理論選擇題 <b>${mcqs().length}</b> 題。紀錄只存在這台裝置。</p>
   </section>`;
-  view.querySelectorAll(".tile").forEach(b=>b.onclick=()=>start(b.dataset.m));
+  view.querySelectorAll(".tile").forEach(b=>b.onclick=()=>b.dataset.m==="wrong"?wrongBook():start(b.dataset.m));
+  view.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{S.style=b.dataset.st;save();applyStyle();home()});
   view.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const k=b.dataset.g;S.groups=S.groups.includes(k)?S.groups.filter(x=>x!==k):[...S.groups,k];if(!S.groups.length)S.groups=[k];save();home()});
   $("#star").onclick=()=>{S.starOnly=!S.starOnly;save();home()};
   window.scrollTo(0,0);
 }
+function wrongBook(){
+  stopRound();setBack(true);applyTheme("wrong");
+  const W=Object.entries(S.wrong).sort((a,b)=>b[1].n-a[1].n||b[1].t-a[1].t);
+  view.innerHTML=`<div class="qwrap" style="justify-content:flex-start;padding-top:8px"><section class="glass res">
+    <div class="lbl en mtext" style="font-size:12px;letter-spacing:.3em">REVIEW</div><div class="big cn" style="font-size:40px">錯題本 ${W.length}</div>
+    <p class="note" style="margin:0">答錯的題目會留在這裡；之後同一題答對 2 次才移出。</p>
+    <div class="btns"><button class="btn pri" id="wgo" ${W.length?"":"disabled"}>錯題重練（${Math.min(W.length,15)} 題）</button><button class="btn" id="whm">回大廳</button></div>
+    <div class="wbk">${W.length?W.map(([id,w])=>`<div class="wi"><small>${w.thy?"理論 "+esc(w.no):esc(sname(w.law))+"§"+esc(w.no)}　錯 ${w.n} 次${w.ok?"　已答對 "+w.ok+" 次":""}</small><b>${esc(w.q)}</b>${esc(w.a)}</div>`).join(""):`<p>目前沒有錯題，太強了！</p>`}</div>
+    ${W.length?`<div class="btns"><button class="btn" id="wclr">清空錯題本</button></div>`:""}
+  </section></div>`;
+  $("#whm").onclick=home; if(W.length){$("#wgo").onclick=()=>start("wrong");$("#wclr").onclick=()=>{if(confirm("確定清空錯題本？")){S.wrong={};save();wrongBook()}}}
+  window.scrollTo(0,0);
+}
 function start(m){
+  stopRound();setBack(true);
   mode=m; G={score:0,combo:0,maxCombo:0,ok:0,n:0,wrong:[],tier:0};applyTheme(m);applyTier(0,false);hud();
   if(m==="tf"){return tfRound()}
   Q=buildSession(m); qi=0;
@@ -485,7 +595,8 @@ function frame(inner,extra){const pct=Math.round(qi/Q.length*100);
   requestAnimationFrame(()=>{const i=view.querySelector(".progress i");if(i)i.style.width=Math.round((qi+1)/Q.length*100)+"%"});}
 function nextBtn(){return `<div class="btns"><button class="btn pri" id="nx">${qi+1<Q.length?"下一題 →":"看結果"}</button></div>`}
 function wireNext(){const b=$("#nx");if(!b)return;b.focus();b.onclick=()=>{qi++;qi<Q.length?show():finish()}}
-function wrongLog(c,ans){G.wrong.push({c,ans})}
+function wrongLog(c,ans){G.wrong.push({c,ans});const p=S.wrong[c.id]||{n:0};
+  S.wrong[c.id]={q:c.q||("依序排出："+(c.head||"")),a:ans,law:c.law,no:c.no,thy:!!c.thy,n:p.n+1,ok:0,t:Date.now()};save();}
 function show(){
   const q=Q[qi],c=q.c;
   if(q.type==="cloze"){
@@ -586,6 +697,7 @@ function tfRound(){
     const go=$("#go");go.focus();go.onclick=()=>{paused=false;nextQ()};};
   const key=e=>{if(paused){if(e.key==="Enter"||e.key===" "){e.preventDefault();$("#go")&&$("#go").click()}return}if(e.key==="ArrowLeft")answer(true);if(e.key==="ArrowRight")answer(false)};
   document.addEventListener("keydown",key);
+  window.__stopRound=()=>{clearInterval(timer);document.removeEventListener("keydown",key);document.body.classList.remove("urgent");window.FX&&FX.setUrgency(0)};
   timer=setInterval(()=>{if(paused)return;left--;const t=$("#tl");if(t)t.textContent=left;const p=view.querySelector(".progress i");if(p)p.style.width=left/60*100+"%";
     if(left<=15){document.body.classList.add("urgent");window.FX&&FX.setUrgency(1-left/15)}
     if(left<=0){clearInterval(timer);document.removeEventListener("keydown",key);document.body.classList.remove("urgent");window.FX&&FX.setUrgency(0);finish()}},1000);
@@ -602,7 +714,7 @@ function finish(){
   $("#hm").onclick=home;$("#ag").onclick=()=>start(mode);
   if(G.score>0)confetti($(".res"),24);window.scrollTo(0,0);
 }
-hud();home();
+applyStyle();hud();home();
 })();
 </script>
 
@@ -626,8 +738,17 @@ const p2=new THREE.PointLight(0x4f8bff,200,46,1.6);scene.add(p2);
 // 少量大方塊
 const COUNT=mobile?150:240,size=mobile?1.05:.95;
 const mat=new THREE.MeshStandardMaterial({roughness:.28,metalness:.55,emissive:0x000000});
-const mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(size,size,size),mat,COUNT);
+const geo=new THREE.BoxGeometry(size,size,size);
+const mesh=new THREE.InstancedMesh(geo,mat,COUNT);
 mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(mesh);
+// 漫畫風：三階卡通上色＋黑色描邊（背面放大）
+const gm=new THREE.DataTexture(new Uint8Array([90,90,90,255,175,175,175,255,255,255,255,255]),3,1);gm.minFilter=gm.magFilter=THREE.NearestFilter;gm.needsUpdate=true;
+const toon=new THREE.MeshToonMaterial({gradientMap:gm});
+const omesh=new THREE.InstancedMesh(geo,new THREE.MeshBasicMaterial({color:0x16161d,side:THREE.BackSide}),COUNT);
+omesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);omesh.visible=false;scene.add(omesh);
+let style='tech';
+function setStyle(st){style=st;const c=st==='comic';mesh.material=c?toon:mat;omesh.visible=c;
+  renderer.toneMapping=c?THREE.NoToneMapping:THREE.ACESFilmicToneMapping;mat.needsUpdate=toon.needsUpdate=true;paint()}
 const rand=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 const spin=[...Array(COUNT)].map((_,i)=>[rand(i)*2-1,rand(i+9)*2-1]);
 const sparkle=[...Array(COUNT)].map((_,i)=>rand(i+77)<.12);
@@ -646,14 +767,16 @@ let form='home',SPEED=1,tier=0,urg=0,energy=0;
 const cA=new THREE.Color(0x48f7dd),cB=new THREE.Color(0x4f8bff),tA=cA.clone(),tB=cB.clone(),white=new THREE.Color(0xffffff),col=new THREE.Color(),red=new THREE.Color(0xff2a3a);
 function paint(){for(let i=0;i<COUNT;i++){col.copy(cA).lerp(cB,rand(i+21));if(sparkle[i])col.lerp(white,.7);if(urg>0)col.lerp(red,urg*.6);mesh.setColorAt(i,col)}
   mesh.instanceColor.needsUpdate=true;p1.color.copy(cA);p2.color.copy(cB);if(urg>0){p1.color.lerp(red,urg);p2.color.lerp(red,urg*.7)}
-  mat.emissive.copy(cA).multiplyScalar(.14+tier*.04+urg*.15)}
+  mat.emissive.copy(cA).multiplyScalar(.14+tier*.04+urg*.15);toon.emissive.copy(cA).multiplyScalar(.05+tier*.03+urg*.12)}
 paint();
 window.FX={
   setTheme(k,a,b,fog){form=F[k]?k:'home';tA.set(a);tB.set(b);if(fog)fogT.set(fog);recolor=1},
   setTier(t){tier=t;paint()},
   setUrgency(u){urg=u;paint()},
-  pulse(s){energy=s}
+  pulse(s){energy=s},
+  setStyle
 };
+if(window.__style)setStyle(window.__style);
 let recolor=0;
 if(window.__lastTheme)window.FX.setTheme(...window.__lastTheme);
 const cur=new Float32Array(COUNT*3);for(let i=0;i<COUNT;i++){cur[i*3]=(rand(i)-.5)*60;cur[i*3+1]=(rand(i+1)-.5)*40;cur[i*3+2]=(rand(i+2)-.5)*40}
@@ -675,8 +798,9 @@ function frame(){
     dummy.position.set(cur[i*3],cur[i*3+1],cur[i*3+2]);
     dummy.rotation.set(t*.4*spin[i][0]+i,t*.5*spin[i][1]+i*.5,0);
     dummy.scale.setScalar(sparkle[i]?.8:1+Math.max(e,0)*.25);
-    dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix)}
-  mesh.instanceMatrix.needsUpdate=true;
+    dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
+    if(style==='comic'){dummy.scale.multiplyScalar(1.13);dummy.updateMatrix();omesh.setMatrixAt(i,dummy.matrix)}}
+  mesh.instanceMatrix.needsUpdate=true;if(style==='comic')omesh.instanceMatrix.needsUpdate=true;
   // 光源繞場 → 明暗流動
   p1.position.set(Math.cos(t*.45)*16,Math.sin(t*.3)*9,Math.sin(t*.45)*14);
   p2.position.set(Math.cos(t*.33+3)*15,Math.cos(t*.4)*8,Math.sin(t*.33+3)*13);
