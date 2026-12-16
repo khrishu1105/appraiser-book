@@ -23,7 +23,11 @@ body{overflow-x:hidden}
 #bgfx{position:fixed;inset:0;z-index:0;
   background:radial-gradient(1200px 700px at 20% 10%,color-mix(in srgb,var(--acc) 18%,transparent),transparent 60%),
              radial-gradient(900px 600px at 90% 90%,color-mix(in srgb,var(--acc2) 18%,transparent),transparent 60%),var(--ink);
-  transition:background 1.2s}
+  transition:background 1.2s;background-size:160% 160%;animation:bgdrift 18s ease-in-out infinite alternate}
+@keyframes bgdrift{0%{background-position:0% 0%}100%{background-position:100% 100%}}
+#bgfx::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,10,0) 0%,rgba(5,7,10,.55) 70%,rgba(5,7,10,.85) 100%)}
+body.urgent #bgfx{animation:urgent 1s ease-in-out infinite}
+@keyframes urgent{50%{filter:brightness(1.5) saturate(1.4)}}
 #scene{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;display:block}
 .vign{position:fixed;inset:0;z-index:2;pointer-events:none;
   background:radial-gradient(ellipse at center,transparent 35%,rgba(5,7,10,.72) 100%)}
@@ -371,12 +375,15 @@ function buildSession(mode){
 }
 
 /* ---------- 分數／特效 ---------- */
-const TIERS=[{at:0,c:"#48f7dd",c2:"#4f8bff",n:"LV1 起步"},{at:60,c:"#4fb3ff",c2:"#8f6bff",n:"LV2 漸入佳境"},
-  {at:150,c:"#9b7bff",c2:"#ff5a9e",n:"LV3 手感來了"},{at:280,c:"#ff5a9e",c2:"#ffb35a",n:"LV4 火力全開"},{at:450,c:"#ffd36a",c2:"#ffffff",n:"LV5 估價之神"}];
+const TIERS=[{at:0,n:"LV1 起步"},{at:60,n:"LV2 漸入佳境"},{at:150,n:"LV3 手感來了"},{at:280,n:"LV4 火力全開"},{at:450,n:"LV5 估價之神"}];
+const THEMES={home:["#48f7dd","#4f8bff"],daily:["#48f7dd","#9b7bff"],cloze:["#4fb3ff","#6b7bff"],spot:["#c06bff","#ff5a9e"],
+  tf:["#ff6a4f","#ffb35a"],order:["#ffc94a","#ff8a3d"],choice:["#3ee08f","#2fd4ff"]};
 let G={score:0,combo:0,maxCombo:0,ok:0,n:0,wrong:[],tier:0};
 function tierOf(s){let t=0;TIERS.forEach((x,i)=>{if(s>=x.at)t=i});return t}
-function applyTier(t,announce){const T=TIERS[t];document.documentElement.style.setProperty("--acc",T.c);document.documentElement.style.setProperty("--acc2",T.c2);
-  window.FX&&FX.setTier(t,T.c,T.c2); if(announce){const d=document.createElement("div");d.className="tierup";d.textContent=T.n;document.body.appendChild(d);setTimeout(()=>d.remove(),1700)}}
+function applyTheme(k){const [a,b]=THEMES[k]||THEMES.home;const r=document.documentElement.style;r.setProperty("--acc",a);r.setProperty("--acc2",b);
+  window.FX&&FX.setTheme(k,a,b); document.body.classList.remove("urgent"); window.FX&&FX.setUrgency(0);}
+function applyTier(t,announce){window.FX&&FX.setTier(t);
+  if(announce){const d=document.createElement("div");d.className="tierup";d.textContent=TIERS[t].n;document.body.appendChild(d);setTimeout(()=>d.remove(),1700)}}
 function hud(){$("#hScore").textContent=G.score;$("#hCombo").textContent=G.combo;$("#hStreak").textContent=streakShown()}
 function popAt(el,txt){const r=(el||view).getBoundingClientRect();const p=document.createElement("div");p.className="pop";p.textContent=txt;
   p.style.left=(r.left+r.width/2)+"px";p.style.top=(r.top+20)+"px";document.body.appendChild(p);setTimeout(()=>p.remove(),1000)}
@@ -399,7 +406,7 @@ function result(ok,el,pts,soft){
 /* ---------- 畫面 ---------- */
 let Q=[],qi=0,mode="";
 function home(){
-  G={score:0,combo:0,maxCombo:0,ok:0,n:0,wrong:[],tier:0};applyTier(0,false);hud();
+  G={score:0,combo:0,maxCombo:0,ok:0,n:0,wrong:[],tier:0};applyTheme("home");applyTier(0,false);hud();
   const C=cards(),t=today(),due=Object.values(S.srs).filter(r=>r.d<=t).length,learned=Object.values(S.srs).filter(r=>r.b>=2).length;
   view.innerHTML=`
   <section class="glass hero">
@@ -427,7 +434,7 @@ function home(){
   window.scrollTo(0,0);
 }
 function start(m){
-  mode=m; G={score:0,combo:0,maxCombo:0,ok:0,n:0,wrong:[],tier:0};applyTier(0,false);hud();
+  mode=m; G={score:0,combo:0,maxCombo:0,ok:0,n:0,wrong:[],tier:0};applyTheme(m);applyTier(0,false);hud();
   if(m==="tf"){return tfRound()}
   Q=buildSession(m); qi=0;
   if(!Q.length){view.innerHTML=`<div class="qwrap"><div class="glass card"><p class="qt">這個範圍目前沒有可出的題目</p><div class="btns"><button class="btn pri" id="hm">回首頁</button></div></div></div>`;$("#hm").onclick=home;return}
@@ -524,7 +531,8 @@ function tfRound(){
   const key=e=>{if(e.key==="ArrowLeft")answer(true);if(e.key==="ArrowRight")answer(false)};
   document.addEventListener("keydown",key);
   timer=setInterval(()=>{left--;const t=$("#tl");if(t)t.textContent=left;const p=view.querySelector(".progress i");if(p)p.style.width=left/60*100+"%";
-    if(left<=0){clearInterval(timer);document.removeEventListener("keydown",key);finish()}},1000);
+    if(left<=15){document.body.classList.add("urgent");window.FX&&FX.setUrgency(1-left/15)}
+    if(left<=0){clearInterval(timer);document.removeEventListener("keydown",key);document.body.classList.remove("urgent");window.FX&&FX.setUrgency(0);finish()}},1000);
   nextQ();
 }
 function finish(){
@@ -550,42 +558,74 @@ const canvas=document.getElementById('scene');
 const mobile=Math.min(innerWidth,innerHeight)<700;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.5:2));renderer.setSize(innerWidth,innerHeight);
-const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x05070a,26,78);
-const cam=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,.1,200);
-cam.position.set(0,15,30);cam.lookAt(0,0,0);
-scene.add(new THREE.AmbientLight(0xc4d0d6,.9));
-const hemi=new THREE.HemisphereLight(0x5ff3e0,0x121c20,1.1);scene.add(hemi);
-const key=new THREE.DirectionalLight(0xffffff,3.2);key.position.set(5,12,8);scene.add(key);
-const rim=new THREE.DirectionalLight(0x48f7dd,3);rim.position.set(-9,-2,4);scene.add(rim);
-const N=mobile?30:48,COUNT=N*N,SP=1.05,size=mobile?.78:.6;
-const mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(size,size,size),
-  new THREE.MeshStandardMaterial({roughness:.25,metalness:.38,emissive:0x0f3c37,emissiveIntensity:1}),COUNT);
+renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.6:2));renderer.setSize(innerWidth,innerHeight);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x05070a,22,62);
+const cam=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,200);cam.position.set(0,3,30);
+// 燈光：一盞會繞場的彩色點光 → 明暗、景深
+scene.add(new THREE.AmbientLight(0x9fb0bc,.35));
+const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(6,10,12);scene.add(key);
+const p1=new THREE.PointLight(0x48f7dd,260,46,1.6);scene.add(p1);
+const p2=new THREE.PointLight(0x4f8bff,200,46,1.6);scene.add(p2);
+// 少量大方塊
+const COUNT=mobile?150:240,size=mobile?1.05:.95;
+const mat=new THREE.MeshStandardMaterial({roughness:.22,metalness:.72,emissive:0x000000});
+const mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(size,size,size),mat,COUNT);
 mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(mesh);
-const gray=new THREE.Color(0x9aa6b0),col=new THREE.Color(),tA=new THREE.Color(0x48f7dd),tB=new THREE.Color(0x4f8bff);
-const curA=tA.clone(),curB=tB.clone();
-function paint(){for(let i=0;i<COUNT;i++){const u=(i%N)/(N-1),v=Math.floor(i/N)/(N-1);
-  col.copy(gray).lerp(curA,.25+.55*u).lerp(curB,.45*v);mesh.setColorAt(i,col)}mesh.instanceColor.needsUpdate=true;
-  rim.color.copy(curA);hemi.color.copy(curA);mesh.material.emissive.copy(curA).multiplyScalar(.22)}
+const rand=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const spin=[...Array(COUNT)].map((_,i)=>[rand(i)*2-1,rand(i+9)*2-1]);
+const sparkle=[...Array(COUNT)].map((_,i)=>rand(i+77)<.12);
+// 隊形
+const TAU=Math.PI*2;
+const F={
+  home(i,t){const k=i/COUNT,s=i%2?1:-1,a=k*TAU*4+t*.25*s;const r=6+Math.sin(k*TAU*2+t*.4)*1.2;return [Math.cos(a)*r*s,(k-.5)*26,Math.sin(a)*r]},     // 雙螺旋
+  daily(i,t){const k=i/COUNT,a=k*TAU+t*.18,b=k*TAU*12+t*.5;const R=10,r=3.2;return [(R+r*Math.cos(b))*Math.cos(a),r*Math.sin(b)+Math.sin(a*2+t)*1.5,(R+r*Math.cos(b))*Math.sin(a)]}, // 環
+  cloze(i,t){const n=Math.ceil(Math.sqrt(COUNT)),gx=i%n,gz=Math.floor(i/n),x=(gx-n/2)*2.1,z=(gz-n/2)*2.1;return [x,Math.sin(x*.3+t*1.1)*2.2+Math.cos(z*.28+t*.8)*2.2-4,z]}, // 波浪平原
+  spot(i,t){const k=(i+.5)/COUNT,ph=Math.acos(1-2*k),th=Math.PI*(1+Math.sqrt(5))*i+t*.2,r=10+Math.sin(t*1.5+i)*.25;return [r*Math.sin(ph)*Math.cos(th),r*Math.cos(ph),r*Math.sin(ph)*Math.sin(th)]}, // 掃描球
+  tf(i,t){const ring=i%14,j=Math.floor(i/14),rings=Math.ceil(COUNT/14),L=rings*4.2;let z=((j*4.2+t*SPEED*9)%L)-L+18;const a=ring/14*TAU+j*.3+t*.4,r=8;return [Math.cos(a)*r,Math.sin(a)*r,z]}, // 隧道衝刺
+  order(i,t){const s=i%16,k=Math.floor(i/16);return [(s-8)*2.3,-11+s*1.5+Math.sin(t*1.2-s*.4)*.35,(k-7)*2.3]}, // 上升階梯
+  choice(i,t){const r=6+rand(i)*9,a=rand(i+3)*TAU+t*.08*(rand(i+5)>.5?1:-1),y=(rand(i+11)-.5)*20+Math.sin(t*.5+i)*1.2;return [Math.cos(a)*r,y,Math.sin(a)*r]} // 漂浮雲
+};
+let form='home',SPEED=1,tier=0,urg=0,energy=0;
+const cA=new THREE.Color(0x48f7dd),cB=new THREE.Color(0x4f8bff),tA=cA.clone(),tB=cB.clone(),white=new THREE.Color(0xffffff),col=new THREE.Color(),red=new THREE.Color(0xff2a3a);
+function paint(){for(let i=0;i<COUNT;i++){col.copy(cA).lerp(cB,rand(i+21));if(sparkle[i])col.lerp(white,.7);if(urg>0)col.lerp(red,urg*.6);mesh.setColorAt(i,col)}
+  mesh.instanceColor.needsUpdate=true;p1.color.copy(cA);p2.color.copy(cB);if(urg>0){p1.color.lerp(red,urg);p2.color.lerp(red,urg*.7)}
+  mat.emissive.copy(cA).multiplyScalar(.05+tier*.035+urg*.15)}
 paint();
-let tier=0,energy=0,amp=2.2,ampT=2.2,speed=.55,speedT=.55,colorT=0;
-window.FX={setTier(t,a,b){tier=t;tA.set(a);tB.set(b);colorT=1;ampT=2.2+t*.7;speedT=.55+t*.18},pulse(s){energy=s}};
+window.FX={
+  setTheme(k,a,b){form=F[k]?k:'home';tA.set(a);tB.set(b);recolor=1},
+  setTier(t){tier=t;paint()},
+  setUrgency(u){urg=u;paint()},
+  pulse(s){energy=s}
+};
+let recolor=0;
+const cur=new Float32Array(COUNT*3);for(let i=0;i<COUNT;i++){cur[i*3]=(rand(i)-.5)*60;cur[i*3+1]=(rand(i+1)-.5)*40;cur[i*3+2]=(rand(i+2)-.5)*40}
 const mouse={x:0,y:0,tx:0,ty:0};addEventListener('pointermove',e=>{mouse.tx=e.clientX/innerWidth*2-1;mouse.ty=e.clientY/innerHeight*2-1});
+let CD=innerWidth<700?44:30;addEventListener('resize',()=>{CD=innerWidth<700?44:30});
 const dummy=new THREE.Object3D(),clock=new THREE.Clock();
 function frame(){
-  const t=clock.getElapsedTime()*(reduce?.25:1);
-  amp+=(ampT-amp)*.03;speed+=(speedT-speed)*.03;energy*=.93;
-  if(colorT>0){curA.lerp(tA,.06);curB.lerp(tB,.06);colorT-=.02;paint()}
-  const e=energy;
-  for(let i=0;i<COUNT;i++){const gx=i%N,gz=Math.floor(i/N),x=(gx-N/2)*SP,z=(gz-N/2)*SP,d=Math.hypot(x,z);
-    let y=(Math.sin(x*.22+t*speed*2)+Math.cos(z*.19+t*speed*1.6))*amp*.5;
-    y+=Math.max(e,0)*Math.sin(d*.5-t*8)*2.2*Math.exp(-d*.04);   // 答對：波紋擴散
-    y+=Math.min(e,0)*Math.exp(-d*.08)*3;                         // 答錯：中心下陷
-    dummy.position.set(x,y,z);const s=1+Math.max(e,0)*.35*Math.exp(-d*.05);dummy.scale.setScalar(s);
-    dummy.rotation.set(y*.08,t*.05+gx*.01,0);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix)}
+  const dt=Math.min(clock.getDelta(),.05);const t=clock.elapsedTime*(reduce?.3:1);
+  SPEED+=((1+tier*.18+urg*1.6)-SPEED)*.05;energy*=.92;
+  if(recolor>0){cA.lerp(tA,.07);cB.lerp(tB,.07);recolor-=.015;paint()}
+  const fn=F[form],ease=form==='tf'?.12:.045,e=energy;
+  for(let i=0;i<COUNT;i++){
+    let [x,y,z]=fn(i,t*SPEED);
+    const sc=1+Math.max(e,0)*.18;x*=sc;y*=sc;z*=sc;
+    if(e<0){x+=(rand(i+t)-.5)*-e*1.6;y+=(rand(i+t+1)-.5)*-e*1.6}
+    if(form==='tf'&&Math.abs(z-cur[i*3+2])>20)cur[i*3+2]=z; // 隧道循環時直接跳回，不拖尾
+    cur[i*3]+=(x-cur[i*3])*ease;cur[i*3+1]+=(y-cur[i*3+1])*ease;cur[i*3+2]+=(z-cur[i*3+2])*ease;
+    dummy.position.set(cur[i*3],cur[i*3+1],cur[i*3+2]);
+    dummy.rotation.set(t*.4*spin[i][0]+i,t*.5*spin[i][1]+i*.5,0);
+    dummy.scale.setScalar(sparkle[i]?.8:1+Math.max(e,0)*.25);
+    dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix)}
   mesh.instanceMatrix.needsUpdate=true;
+  // 光源繞場 → 明暗流動
+  p1.position.set(Math.cos(t*.45)*16,Math.sin(t*.3)*9,Math.sin(t*.45)*14);
+  p2.position.set(Math.cos(t*.33+3)*15,Math.cos(t*.4)*8,Math.sin(t*.33+3)*13);
+  p1.intensity=260+tier*60+Math.max(e,0)*500+urg*300*(0.5+0.5*Math.sin(t*12));
+  // 鏡頭慢慢環繞＋滑鼠視差
   mouse.x+=(mouse.tx-mouse.x)*.04;mouse.y+=(mouse.ty-mouse.y)*.04;
-  mesh.rotation.y=t*.03+mouse.x*.25;cam.position.y=15-mouse.y*3;cam.lookAt(0,0,0);
+  const ca=t*.06+mouse.x*.35;cam.position.set(Math.sin(ca)*CD,3+Math.sin(t*.1)*3-mouse.y*4,Math.cos(ca)*CD);cam.lookAt(0,0,0);
   renderer.render(scene,cam);requestAnimationFrame(frame)}
 frame();
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
