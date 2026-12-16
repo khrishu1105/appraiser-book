@@ -31,7 +31,7 @@ body{overflow-x:hidden}
              radial-gradient(900px 600px at 90% 90%,color-mix(in srgb,var(--acc2) 26%,transparent),transparent 60%),
              linear-gradient(160deg,var(--bg1),var(--bg2));background-size:160% 160%;animation:bgdrift 18s ease-in-out infinite alternate}
 @keyframes bgdrift{0%{background-position:0% 0%}100%{background-position:100% 100%}}
-#bgfx::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--bg2) 55%,transparent) 75%,color-mix(in srgb,var(--bg2) 85%,transparent) 100%)}
+#bgfx::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 0%,transparent 60%,color-mix(in srgb,var(--bg2) 45%,transparent) 100%)}
 body.urgent #bgfx{animation:urgent 1s ease-in-out infinite}
 @keyframes urgent{50%{filter:brightness(1.5) saturate(1.4)}}
 #scene{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;display:block}
@@ -232,6 +232,7 @@ input.blank{font:inherit;font-size:16px;width:5.5em;text-align:center;color:#fff
 <script src="laws.js"></script>
 <script src="gist.js"></script>
 <script src="stars.js"></script>
+<script src="theory.js"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s), view=$("#view");
@@ -253,6 +254,7 @@ const ICON={
   tf:SV('<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M10 2.5h4M12 2.5V6M19 6.5l1.5-1.5"/>'),
   order:SV('<rect x="8" y="3.5" width="13" height="4" rx="1.5"/><rect x="8" y="10" width="13" height="4" rx="1.5"/><rect x="8" y="16.5" width="13" height="4" rx="1.5"/><path d="M3.5 5.5v13M1.8 16.5l1.7 2 1.7-2"/>'),
   flash:SV('<rect x="6" y="3" width="13" height="16" rx="2.5" transform="rotate(8 12 11)"/><rect x="4" y="5" width="13" height="16" rx="2.5"/><path d="M8.5 10.5a2 2 0 1 1 2.6 1.9c-.6.2-.6.7-.6 1.2M10.5 16.5v.1"/>'),
+  thy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 5.5C6 4 9 4 12 6c3-2 6-2 9-.5V19c-3-1.5-6-1.5-9 .5-3-2-6-2-9-.5z"/><path d="M12 6v13.5"/></svg>',
   law:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M5 21h14M6 7h12M6 7l-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/></svg>',
   apr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 21L21 3l-.5 6M3 21h18M7 21v-3M11 21v-2M15 21v-3"/></svg>',
   use:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7.5" height="7.5" rx="1"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1"/></svg>',
@@ -262,6 +264,7 @@ const ICON={
   x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg>'
 };
 const GROUPS=[
+  {k:"thy",n:"估價理論",laws:[]},
   {k:"law",n:"法規科",laws:["民法（物權編）","土地法","土地法施行法","平均地權條例","平均地權條例施行細則","土地稅法","土地稅法施行細則","土地登記規則","不動產估價師法","不動產估價師法施行細則"]},
   {k:"apr",n:"估價規則",laws:["不動產估價技術規則","地價調查估計規則","土地徵收補償市價查估辦法"]},
   {k:"use",n:"土地利用",laws:["都市計畫法","區域計畫法","國土計畫法","都市更新條例","都市更新權利變換實施辦法","土地徵收條例","土地徵收條例施行細則","區段徵收實施辦法","非都市土地使用管制規則"]},
@@ -272,7 +275,7 @@ const GROUPS=[
 const KEY="appraiser-play-v1";
 const today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)};
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
-S.srs=S.srs||{}; S.groups=S.groups||["law","apr"]; S.starOnly=!!S.starOnly; S.xp=S.xp||0; S.best=S.best||0;
+S.srs=S.srs||{}; S.groups=S.groups||["thy","law","apr"]; if(!S.thyV1){if(!S.groups.includes("thy"))S.groups.unshift("thy");S.thyV1=1;} S.starOnly=!!S.starOnly; S.xp=S.xp||0; S.best=S.best||0;
 S.streak=S.streak||{last:0,n:0};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const IV=[0,1,3,7,14,30,60];
@@ -293,13 +296,19 @@ function cards(){
   for(const l of activeLaws()){const g=GIST[l]; if(!g)continue;
     for(const no in g){const c=g[no]; if(!c||!c.q||!c.k)continue; const st=starOf(l,no);
       if(S.starOnly&&!st)continue; out.push({id:"g|"+l+"|"+no,law:l,no,q:c.q,k:String(c.k),st});}}
+  if(S.groups.includes("thy")&&window.THEORY&&!S.starOnly) THEORY.cards.forEach((c,i)=>out.push({id:"t|c"+i,law:"估價理論",no:c.u,q:c.q,k:c.k,st:2,thy:1}));
   ALLC=out;return out;
 }
+function mcqs(){ if(!S.groups.includes("thy")||!window.THEORY)return [];
+  return THEORY.mcq.map((m,i)=>({id:"t|m"+i,law:"估價理論",no:m.u,q:m.q,mq:m,st:2,thy:1,k:m.a+"。"+(m.exp||"")}));}
 // 數字 token：排除條號（§59、第3條）、款項符號
 const NUMRE=/\d+(?:\.\d+)?(?:\s*\/\s*\d+)?/g;
 function numTokens(s){const t=[];let m;NUMRE.lastIndex=0;
   while((m=NUMRE.exec(s))){const pre=s[m.index-1]||"",post=s.slice(m.index+m[0].length,m.index+m[0].length+1);
     if(m[0]==="375")continue; // 三七五減租是法規名稱，不是數量
+    const pre2=s.slice(Math.max(0,m.index-4),m.index), post2=s.slice(m.index+m[0].length,m.index+m[0].length+3);
+    if(pre==="-"||post==="-"||/§[\d-]*$/.test(pre2))continue;           // 條號尾碼（§39-2）
+    if(post==="月"||(post==="日"&&/月$/.test(pre2))||(post==="年"&&/^年\d/.test(post2)))continue; // 日期（X月X日、X年X月）
     if(pre==="§"||/[條項款號]/.test(post)||/釋字\s*$/.test(s.slice(Math.max(0,m.index-3),m.index)))continue;
     if(/^\d{2,3}$/.test(m[0])&&post==="年"&&+m[0]>=80)continue; // 民國年份不考
     t.push({s:m[0],i:m.index});}
@@ -329,6 +338,8 @@ function procs(){
 
 /* ---------- 出題 ---------- */
 function gen(type,c){
+  if(type==="mcq"){const m=c.mq;let opts=m.opts?m.opts.slice():[m.a,...shuffle(m.pool.filter(x=>x!==m.a)).slice(0,3)];
+    return {type,c,opts:shuffle(opts),ans:m.a,exp:m.exp||""}}
   if(type==="cloze"){const t=numTokens(c.k); if(!t.length)return null; const x=pick(t);
     return {type,c,ans:x.s.replace(/\s/g,""),pre:c.k.slice(0,x.i),post:c.k.slice(x.i+x.s.length)}}
   if(type==="spot"){const t=numTokens(c.k); if(t.length<2)return null; const wi=rnd(t.length); const bad=mutate(t[wi].s);
@@ -364,20 +375,21 @@ function weighted(list){ // ★多、到期、新卡優先
   return list.map(c=>{const r=S.srs[c.id];let w=1+c.st*1.5; if(r){w*= r.d<=t?4:0.25} return {c,w:w*Math.random()}}).sort((a,b)=>b.w-a.w).map(x=>x.c);
 }
 function buildSession(mode){
-  const C=cards(), P=procs(), Q=[];
+  const C=cards(), P=procs(), M=mcqs(), Q=[];
   const num=C.filter(c=>numTokens(c.k).length), num2=C.filter(c=>numTokens(c.k).length>=2);
   const take=(type,src,n)=>{for(const c of weighted(src)){if(Q.length>=n)break; const q=gen(type,c); if(q)Q.push(q)}};
   if(mode==="daily"){
     const t=today(), due=new Set(Object.keys(S.srs).filter(id=>S.srs[id].d<=t));
-    const pool=weighted([...C,...P]).slice(0,60); const want=10;
+    const pool=weighted([...C,...P,...M]).slice(0,60); const want=10;
     const order=[...pool.filter(c=>due.has(c.id)),...pool.filter(c=>!due.has(c.id))];
     for(const c of order){ if(Q.length>=want)break; let q=null;
       if(c.items){ if(Q.filter(x=>x.type==="order").length<2) q=gen("order",c); }
+      else if(c.mq){ q=gen("mcq",c); }
       else { const nt=numTokens(c.k).length; const types=nt>=2?["cloze","spot","choice","tf"]:nt?["cloze","choice","tf"]:["choice"]; q=gen(pick(types),c)||gen("choice",c); }
       if(q)Q.push(q);}
     return Q;
   }
-  if(mode==="choice")take("choice",C,12);
+  if(mode==="choice"){take("mcq",M,M.length?5:0);take("choice",C,12);Q.splice(0,Q.length,...shuffle(Q))}
   if(mode==="cloze")take("cloze",num,12);
   if(mode==="spot")take("spot",num2,10);
   if(mode==="order")take("order",P,6);
@@ -391,13 +403,14 @@ const THEMES={home:["#48f7dd","#4f8bff"],daily:["#48f7dd","#9b7bff"],cloze:["#4f
 let G={score:0,combo:0,maxCombo:0,ok:0,n:0,wrong:[],tier:0};
 function tierOf(s){let t=0;TIERS.forEach((x,i)=>{if(s>=x.at)t=i});return t}
 const LOBBY=[ // 大廳輪播：[名稱, 主色, 副色, 背景亮處, 背景暗處, 暈影]
-  ["深海","#48f7dd","#4f8bff","#0c2236","#05070a","rgba(5,7,10,.72)"],
-  ["夕陽","#ff9a5c","#ff5a9e","#4a1838","#1a0716","rgba(26,7,22,.7)"],
-  ["極光","#9bff6a","#9b7bff","#0f3a34","#0b0d24","rgba(8,10,30,.7)"],
-  ["琥珀","#ffd36a","#ff7a3d","#3d2a10","#140c04","rgba(20,12,4,.7)"],
+  ["深海","#48f7dd","#4f8bff","#2b6f93","#173a5c","rgba(10,30,50,.4)"],
+  ["夕陽","#ffb36b","#ff5a9e","#b0507a","#5a2450","rgba(60,20,50,.35)"],
+  ["極光","#9bff6a","#9b7bff","#2f8a78","#2b3577","rgba(20,30,70,.35)"],
+  ["琥珀","#ffd36a","#ff7a3d","#a06a2a","#4f3014","rgba(50,30,10,.35)"],
   ["晨霧","#ff7ab8","#7b6bff","#efe6fb","#c4d0f0","rgba(120,110,170,.35)"],
   ["薄荷","#14b8a6","#3b82f6","#e3f6f3","#a9d4dc","rgba(40,90,110,.32)"],
-  ["莓果","#ff4f8b","#ffb35a","#2a0f2e","#0e0614","rgba(14,6,20,.72)"]];
+  ["莓果","#ff4f8b","#ffb35a","#8a3a7e","#3c1640","rgba(40,14,44,.38)"],
+  ["天空","#2f8cff","#ffb35a","#cfe6ff","#8fb8e8","rgba(40,70,120,.3)"]];
 let lobbyTimer=null,lobbyI=Math.floor(Math.random()*LOBBY.length);
 function setBg(a,b,b1,b2,v){const r=document.documentElement.style;r.setProperty("--acc",a);r.setProperty("--acc2",b);r.setProperty("--bg1",b1);r.setProperty("--bg2",b2);r.setProperty("--vig",v);
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=b2;}
@@ -406,8 +419,8 @@ window.__lobbyStep=lobbyStep;
 function lobbyStart(){clearInterval(lobbyTimer);lobbyStep();lobbyTimer=setInterval(lobbyStep,12000)}
 function applyTheme(k){clearInterval(lobbyTimer);document.body.classList.remove("urgent");window.FX&&FX.setUrgency(0);
   if(k==="home"){lobbyStart();return}
-  const [a,b]=THEMES[k]||THEMES.home;setBg(a,b,"#0c1622","#05070a","rgba(5,7,10,.72)");
-  window.__lastTheme=[k,a,b,"#05070a"];window.FX&&FX.setTheme(k,a,b,"#05070a"); document.body.classList.remove("urgent"); window.FX&&FX.setUrgency(0);}
+  const [a,b]=THEMES[k]||THEMES.home;setBg(a,b,"#24425e","#0f1d2e","rgba(8,14,24,.45)");
+  window.__lastTheme=[k,a,b,"#0f1d2e"];window.FX&&FX.setTheme(k,a,b,"#0f1d2e"); document.body.classList.remove("urgent"); window.FX&&FX.setUrgency(0);}
 function applyTier(t,announce){window.FX&&FX.setTier(t);
   if(announce){const d=document.createElement("div");d.className="tierup";d.textContent=TIERS[t].n;document.body.appendChild(d);setTimeout(()=>d.remove(),1700)}}
 function hud(){$("#hScore").textContent=G.score;$("#hCombo").textContent=G.combo;$("#hStreak").textContent=streakShown()}
@@ -452,7 +465,7 @@ function home(){
     <div class="sec">SCOPE<span>出題範圍</span></div>
     <div class="chips" id="grp">${GROUPS.map(g=>`<button class="chip ${S.groups.includes(g.k)?"on":""}" data-g="${g.k}">${ICON[g.k]}${g.n}</button>`).join("")}
       <button class="chip ${S.starOnly?"on":""}" id="star">${ICON.star}只出考過的</button></div>
-    <p class="note">目前題庫 <b>${C.length}</b> 題（來自課本各條的「重點」）＋程序題 <b>${procs().length}</b> 題。紀錄只存在這台裝置。</p>
+    <p class="note">目前題庫 <b>${C.length}</b> 題（來自課本各條的「重點」）＋程序題 <b>${procs().length}</b> 題＋理論選擇題 <b>${mcqs().length}</b> 題。紀錄只存在這台裝置。</p>
   </section>`;
   view.querySelectorAll(".tile").forEach(b=>b.onclick=()=>start(b.dataset.m));
   view.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const k=b.dataset.g;S.groups=S.groups.includes(k)?S.groups.filter(x=>x!==k):[...S.groups,k];if(!S.groups.length)S.groups=[k];save();home()});
@@ -466,7 +479,7 @@ function start(m){
   if(!Q.length){view.innerHTML=`<div class="qwrap"><div class="glass card"><p class="qt">這個範圍目前沒有可出的題目</p><div class="btns"><button class="btn pri" id="hm">回首頁</button></div></div></div>`;$("#hm").onclick=home;return}
   show();
 }
-function tagHtml(c){return `<div class="tag"><span class="t">${esc(sname(c.law))}§${esc(c.no)}</span>${c.st?`<span class="st">${"★".repeat(c.st)}</span>`:""}</div>`}
+function tagHtml(c){return `<div class="tag"><span class="t">${c.thy?"理論 "+esc(c.no):esc(sname(c.law))+"§"+esc(c.no)}</span>${c.st?`<span class="st">${"★".repeat(c.st)}</span>`:""}</div>`}
 function frame(inner,extra){const pct=Math.round(qi/Q.length*100);
   view.innerHTML=`<div class="qwrap"><div class="progress"><i style="width:${pct}%"></i></div><div class="timer"><span>${qi+1} / ${Q.length}</span>${extra||""}</div><div class="glass card">${inner}</div></div>`;
   requestAnimationFrame(()=>{const i=view.querySelector(".progress i");if(i)i.style.width=Math.round((qi+1)/Q.length*100)+"%"});}
@@ -500,6 +513,15 @@ function show(){
     view.querySelectorAll(".tf .btn").forEach(b=>b.onclick=()=>{const ok=(b.dataset.v==="1")===q.truth;view.querySelectorAll(".tf .btn").forEach(x=>x.disabled=true);
       grade(c.id,ok);result(ok,b,8);if(!ok)wrongLog(c,c.k);
       $("#fb").innerHTML=(ok?`<span class="ok">✓ 正確</span>`:`<span class="ng">✗ 答錯</span>`)+(q.truth?" 這句是原文。":` 原文是「${esc(q.orig)}」，被改成「${esc(q.bad)}」。`);
+      $("#fb").insertAdjacentHTML("afterend",nextBtn());wireNext();});
+  }
+  else if(q.type==="mcq"){
+    const L="ABCD";
+    frame(`${tagHtml(c)}<p class="qt">${esc(c.q)}</p><div class="ord" style="margin-top:12px">${q.opts.map((o,i)=>`<button class="oi" data-o="${i}"><span class="n">${L[i]}</span><span>${esc(o)}</span></button>`).join("")}</div><div class="fb" id="fb"></div>`);
+    view.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const o=q.opts[+b.dataset.o],ok=o===q.ans;
+      view.querySelectorAll("[data-o]").forEach(x=>{x.disabled=true;if(q.opts[+x.dataset.o]===q.ans)x.classList.add("ok")});
+      if(!ok)b.classList.add("ng");grade(c.id,ok);result(ok,b,10);if(!ok)wrongLog(c,q.ans+"："+q.exp);
+      $("#fb").innerHTML=(ok?`<span class="ok">✓ 正確</span>`:`<span class="ng">✗ 答錯，正確是「${esc(q.ans)}」</span>`)+`<div class="ans" style="margin-top:8px"><span class="lb">說明</span>${esc(q.exp)}</div>`;
       $("#fb").insertAdjacentHTML("afterend",nextBtn());wireNext();});
   }
   else if(q.type==="choice"){
@@ -552,11 +574,19 @@ function tfRound(){
       <div class="tf"><button class="btn g" data-v="1">${ICON.o}</button><button class="btn r" data-v="0">${ICON.x}</button></div></div>
       <p class="note" style="text-align:center">鍵盤：← 對　→ 錯</p></div>`;
     view.querySelectorAll(".tf .btn").forEach(b=>b.onclick=()=>answer(b.dataset.v==="1",b));};
-  const answer=(v,el)=>{if(!cur||left<=0)return;const ok=v===cur.truth;grade(cur.c.id,ok);result(ok,el||$(".card"),6);
-    if(!ok)wrongLog(cur.c,cur.truth?"（原文正確）":`原文 ${cur.orig}，被改成 ${cur.bad}`);setTimeout(nextQ,ok?220:650);cur=null};
-  const key=e=>{if(e.key==="ArrowLeft")answer(true);if(e.key==="ArrowRight")answer(false)};
+  let paused=false;
+  const answer=(v,el)=>{if(!cur||left<=0||paused)return;const ok=v===cur.truth,q=cur;grade(q.c.id,ok);result(ok,el||$(".card"),6);cur=null;
+    if(ok){setTimeout(nextQ,260);return}
+    wrongLog(q.c,q.truth?"（這句是原文，正確）":`原文 ${q.orig}，被改成 ${q.bad}`);
+    paused=true; view.querySelectorAll(".tf .btn").forEach(x=>x.disabled=true);
+    const body=view.querySelector(".card .body");
+    if(q.truth){body.insertAdjacentHTML("afterend",`<div class="fb"><span class="ng">✗ 這句是對的（原文）</span></div>`)}
+    else{body.innerHTML=esc(q.c.k);body.insertAdjacentHTML("afterend",`<div class="fb"><span class="ng">✗ 這句被改過：</span>「${esc(q.bad)}」應為「<b style="color:var(--good)">${esc(q.orig)}</b>」，上面已換回原文</div>`)}
+    view.querySelector(".tf").insertAdjacentHTML("afterend",`<div class="btns"><button class="btn pri" id="go">看懂了，繼續 →</button></div>`);
+    const go=$("#go");go.focus();go.onclick=()=>{paused=false;nextQ()};};
+  const key=e=>{if(paused){if(e.key==="Enter"||e.key===" "){e.preventDefault();$("#go")&&$("#go").click()}return}if(e.key==="ArrowLeft")answer(true);if(e.key==="ArrowRight")answer(false)};
   document.addEventListener("keydown",key);
-  timer=setInterval(()=>{left--;const t=$("#tl");if(t)t.textContent=left;const p=view.querySelector(".progress i");if(p)p.style.width=left/60*100+"%";
+  timer=setInterval(()=>{if(paused)return;left--;const t=$("#tl");if(t)t.textContent=left;const p=view.querySelector(".progress i");if(p)p.style.width=left/60*100+"%";
     if(left<=15){document.body.classList.add("urgent");window.FX&&FX.setUrgency(1-left/15)}
     if(left<=0){clearInterval(timer);document.removeEventListener("keydown",key);document.body.classList.remove("urgent");window.FX&&FX.setUrgency(0);finish()}},1000);
   nextQ();
@@ -585,17 +615,17 @@ const mobile=Math.min(innerWidth,innerHeight)<700;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.6:2));renderer.setSize(innerWidth,innerHeight);
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
-const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x05070a,22,62);const fogT=new THREE.Color(0x05070a);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.45;
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x05070a,30,90);const fogT=new THREE.Color(0x05070a);
 const cam=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,200);cam.position.set(0,3,30);
 // 燈光：一盞會繞場的彩色點光 → 明暗、景深
-scene.add(new THREE.AmbientLight(0x9fb0bc,.35));
-const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(6,10,12);scene.add(key);
+scene.add(new THREE.AmbientLight(0xc8d4dc,1.1));scene.add(new THREE.HemisphereLight(0xffffff,0x334455,1.2));
+const key=new THREE.DirectionalLight(0xffffff,3.4);key.position.set(6,10,12);scene.add(key);
 const p1=new THREE.PointLight(0x48f7dd,260,46,1.6);scene.add(p1);
 const p2=new THREE.PointLight(0x4f8bff,200,46,1.6);scene.add(p2);
 // 少量大方塊
 const COUNT=mobile?150:240,size=mobile?1.05:.95;
-const mat=new THREE.MeshStandardMaterial({roughness:.22,metalness:.72,emissive:0x000000});
+const mat=new THREE.MeshStandardMaterial({roughness:.28,metalness:.55,emissive:0x000000});
 const mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(size,size,size),mat,COUNT);
 mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(mesh);
 const rand=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
@@ -616,7 +646,7 @@ let form='home',SPEED=1,tier=0,urg=0,energy=0;
 const cA=new THREE.Color(0x48f7dd),cB=new THREE.Color(0x4f8bff),tA=cA.clone(),tB=cB.clone(),white=new THREE.Color(0xffffff),col=new THREE.Color(),red=new THREE.Color(0xff2a3a);
 function paint(){for(let i=0;i<COUNT;i++){col.copy(cA).lerp(cB,rand(i+21));if(sparkle[i])col.lerp(white,.7);if(urg>0)col.lerp(red,urg*.6);mesh.setColorAt(i,col)}
   mesh.instanceColor.needsUpdate=true;p1.color.copy(cA);p2.color.copy(cB);if(urg>0){p1.color.lerp(red,urg);p2.color.lerp(red,urg*.7)}
-  mat.emissive.copy(cA).multiplyScalar(.05+tier*.035+urg*.15)}
+  mat.emissive.copy(cA).multiplyScalar(.14+tier*.04+urg*.15)}
 paint();
 window.FX={
   setTheme(k,a,b,fog){form=F[k]?k:'home';tA.set(a);tB.set(b);if(fog)fogT.set(fog);recolor=1},
