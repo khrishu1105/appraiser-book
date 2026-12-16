@@ -377,7 +377,9 @@ function mcqs(){ if(!S.groups.includes("thy")||!window.THEORY)return [];
 // 數字 token：排除條號（§59、第3條）、款項符號
 const NUMRE=/\d+(?:\.\d+)?(?:\s*\/\s*\d+)?/g;
 function numTokens(s){const t=[];let m;NUMRE.lastIndex=0;
+  const dates=[...s.matchAll(/\d{2,3}\.\d{1,2}\.\d{1,2}/g)].map(d=>[d.index,d.index+d[0].length]); // 107.12.28 這種日期
   while((m=NUMRE.exec(s))){const pre=s[m.index-1]||"",post=s.slice(m.index+m[0].length,m.index+m[0].length+1);
+    if(dates.some(([a,b])=>m.index>=a&&m.index<b))continue;
     if(m[0]==="375")continue; // 三七五減租是法規名稱，不是數量
     const pre2=s.slice(Math.max(0,m.index-4),m.index), post2=s.slice(m.index+m[0].length,m.index+m[0].length+3);
     if(pre==="-"||post==="-"||/§[\d-]*$/.test(pre2))continue;           // 條號尾碼（§39-2）
@@ -413,13 +415,22 @@ function procs(){
 function gen(type,c){
   if(type==="mcq"){const m=c.mq;let opts=m.opts?m.opts.slice():[m.a,...shuffle(m.pool.filter(x=>x!==m.a)).slice(0,3)];
     return {type,c,opts:shuffle(opts),ans:m.a,exp:m.exp||""}}
-  if(type==="cloze"){const t=numTokens(c.k); if(!t.length)return null; const x=pick(t);
-    return {type,c,ans:x.s.replace(/\s/g,""),pre:c.k.slice(0,x.i),post:c.k.slice(x.i+x.s.length)}}
-  if(type==="spot"){const t=numTokens(c.k); if(t.length<2)return null; const wi=rnd(t.length); const bad=mutate(t[wi].s);
-    return {type,c,toks:t,wi,bad}}
-  if(type==="tf"){const t=numTokens(c.k); if(!t.length)return null; const truth=Math.random()<.5;
-    if(truth)return {type,c,truth,text:c.k};
-    const x=pick(t),b=mutate(x.s); return {type,c,truth,text:c.k.slice(0,x.i)+b+c.k.slice(x.i+x.s.length),orig:x.s,bad:b}}
+  if(type==="cloze"||type==="spot"||type==="tf"){
+    const all=numTokens(c.k); if(!all.length)return null;
+    // 重點太長時只出「那一句」（以；或Ⅰ Ⅱ…分句），題目才聚焦
+    const cls=[];let st=0;for(let i=0;i<=c.k.length;i++){const ch=c.k[i];
+      if(i===c.k.length||ch==="；"||ch===";"||(i>0&&/[ⅠⅡⅢⅣⅤⅥⅦ]/.test(ch))){if(i>st)cls.push([st,i]);st=(ch==="；"||ch===";")?i+1:i}}
+    const longK=c.k.length>90;
+    const span=(need)=>{if(!longK)return [0,c.k.length];const ok=cls.filter(([a,b])=>all.filter(x=>x.i>=a&&x.i<b).length>=need);return ok.length?pick(ok):null};
+    const sp=span(type==="spot"?2:1); if(!sp)return null; const [a,b]=sp;
+    const src=c.k.slice(a,b), pfx=a>0?"…":"", sfx=b<c.k.length?"…":"";
+    const t=all.filter(x=>x.i>=a&&x.i<b).map(x=>({s:x.s,i:x.i-a}));
+    if(type==="cloze"){const x=pick(t);return {type,c,ans:x.s.replace(/\s/g,""),pre:pfx+src.slice(0,x.i),post:src.slice(x.i+x.s.length)+sfx}}
+    if(type==="spot"){if(t.length<2)return null;const wi=rnd(t.length);return {type,c,src,pfx,sfx,toks:t,wi,bad:mutate(t[wi].s)}}
+    const truth=Math.random()<.5,full=pfx+src+sfx;
+    if(truth)return {type,c,truth,text:full,full};
+    const x=pick(t),bd=mutate(x.s);return {type,c,truth,text:pfx+src.slice(0,x.i)+bd+src.slice(x.i+x.s.length)+sfx,full,orig:x.s,bad:bd};
+  }
   if(type==="flash")return {type,c};
   if(type==="choice"){
     const bal=t=>((t.match(/[（(]/g)||[]).length===(t.match(/[）)]/g)||[]).length);
@@ -610,7 +621,7 @@ function show(){
     $("#ok").onclick=go;inp.onkeydown=e=>{if(e.key==="Enter")go()};
   }
   else if(q.type==="spot"){
-    let h="",last=0;q.toks.forEach((t,i)=>{h+=esc(c.k.slice(last,t.i))+`<button class="numchip" data-i="${i}">${esc(i===q.wi?q.bad:t.s)}</button>`;last=t.i+t.s.length});h+=esc(c.k.slice(last));
+    let h=esc(q.pfx),last=0;q.toks.forEach((t,i)=>{h+=esc(q.src.slice(last,t.i))+`<button class="numchip" data-i="${i}">${esc(i===q.wi?q.bad:t.s)}</button>`;last=t.i+t.s.length});h+=esc(q.src.slice(last))+esc(q.sfx);
     frame(`${tagHtml(c)}<p class="qt">${esc(c.q)}</p><p style="margin:-6px 0 10px;color:var(--muted);font-size:13px">下面有一個數字被改錯了，點它。</p><div class="body">${h}</div><div class="fb" id="fb"></div>`);
     view.querySelectorAll(".numchip").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,ok=i===q.wi;
       view.querySelectorAll(".numchip").forEach(x=>x.disabled=true);
@@ -692,7 +703,7 @@ function tfRound(){
     paused=true; view.querySelectorAll(".tf .btn").forEach(x=>x.disabled=true);
     const body=view.querySelector(".card .body");
     if(q.truth){body.insertAdjacentHTML("afterend",`<div class="fb"><span class="ng">✗ 這句是對的（原文）</span></div>`)}
-    else{body.innerHTML=esc(q.c.k);body.insertAdjacentHTML("afterend",`<div class="fb"><span class="ng">✗ 這句被改過：</span>「${esc(q.bad)}」應為「<b style="color:var(--good)">${esc(q.orig)}</b>」，上面已換回原文</div>`)}
+    else{body.innerHTML=esc(q.full);body.insertAdjacentHTML("afterend",`<div class="fb"><span class="ng">✗ 這句被改過：</span>「${esc(q.bad)}」應為「<b style="color:var(--good)">${esc(q.orig)}</b>」，上面已換回原文</div>`)}
     view.querySelector(".tf").insertAdjacentHTML("afterend",`<div class="btns"><button class="btn pri" id="go">看懂了，繼續 →</button></div>`);
     const go=$("#go");go.focus();go.onclick=()=>{paused=false;nextQ()};};
   const key=e=>{if(paused){if(e.key==="Enter"||e.key===" "){e.preventDefault();$("#go")&&$("#go").click()}return}if(e.key==="ArrowLeft")answer(true);if(e.key==="ArrowRight")answer(false)};
