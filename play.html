@@ -6,6 +6,8 @@
 <title>每日練習｜估價師課本</title>
 <meta name="theme-color" content="#05070a">
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
 :root{
@@ -15,7 +17,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%;background:var(--ink);color:var(--paper);
-  font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+  font-family:"Noto Sans TC",-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif}
 body{overflow-x:hidden}
 /* 背景：Three.js 方塊海＋備援漸層 */
 #bgfx{position:fixed;inset:0;z-index:0;
@@ -112,7 +114,10 @@ input.blank{font:inherit;font-size:16px;width:5.5em;text-align:center;color:#fff
 .oi:hover{border-color:var(--acc)}
 .oi .n{flex:0 0 24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:12px;font-weight:800;
   background:color-mix(in srgb,var(--acc) 25%,transparent);color:#fff}
-.oi.ok{border-color:var(--good)} .oi.ng{border-color:var(--bad)}
+.oi.ok{border-color:var(--good);box-shadow:0 0 14px color-mix(in srgb,var(--good) 40%,transparent)} .oi.ng{border-color:var(--bad)}
+.blankbox{display:inline-block;min-width:4.5em;text-align:center;margin:0 4px;padding:0 8px;border-bottom:2px solid var(--acc);
+  color:var(--acc);font-weight:800;border-radius:6px 6px 0 0;background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.blankbox.bok{color:var(--good);border-color:var(--good)} .blankbox.bng{color:#fff;border-color:var(--bad);background:rgba(255,90,122,.2)}
 .olab{font-size:11.5px;color:var(--muted);letter-spacing:.1em;margin:12px 0 4px}
 .fb{margin-top:12px;font-size:14px;line-height:1.75}
 .fb .ok{color:var(--good);font-weight:800} .fb .ng{color:var(--bad);font-weight:800}
@@ -141,6 +146,55 @@ input.blank{font:inherit;font-size:16px;width:5.5em;text-align:center;color:#fff
 @media (max-width:430px){.qt{font-size:16.5px}.body{font-size:15px}
   .top h1{font-size:15px}.hud .pill:nth-child(3){display:none}}
 @media (prefers-reduced-motion:reduce){.card.bad{animation:none}}
+/* ===== v2：字體、金屬、發光 ===== */
+:root{--metal:linear-gradient(135deg,#f6f9fb 0%,#9aa6b0 20%,#ffffff 36%,#76828c 54%,#e8eef2 72%,#8d98a1 100%)}
+.en{font-family:"Orbitron","Rajdhani",sans-serif;letter-spacing:.12em}
+.mtext{background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent}
+.glass{position:relative;background:rgba(8,12,18,.5)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(140deg,rgba(255,255,255,.65),rgba(255,255,255,.06) 28%,rgba(255,255,255,0) 55%,rgba(255,255,255,.08) 75%,rgba(255,255,255,.5));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.ico{width:30px;height:30px;color:var(--acc);filter:drop-shadow(0 0 6px color-mix(in srgb,var(--acc) 70%,transparent));transition:color 1s,filter .3s}
+.tile{background:linear-gradient(160deg,rgba(14,20,30,.72),rgba(6,9,14,.62))}
+.tile .lbl{display:block;font-family:"Orbitron",sans-serif;font-size:10px;letter-spacing:.22em;margin-bottom:4px}
+.tile b{font-weight:900;font-size:16px;letter-spacing:.06em}
+.tile small{color:rgba(232,237,240,.78)}
+.tile:hover,.tile:focus-visible{box-shadow:0 0 0 1px var(--acc),0 0 26px color-mix(in srgb,var(--acc) 45%,transparent),inset 0 0 22px color-mix(in srgb,var(--acc) 14%,transparent)}
+.tile:hover .ico{filter:drop-shadow(0 0 12px var(--acc))}
+.tile.main{background:linear-gradient(120deg,color-mix(in srgb,var(--acc) 30%,rgba(6,9,14,.7)),color-mix(in srgb,var(--acc2) 22%,rgba(6,9,14,.7)))}
+.tile.main .ico{width:40px;height:40px}
+.tile.main b{font-size:19px}
+.panel{padding:14px 16px;margin-top:14px}
+.panel .sec{margin:0 0 10px;color:rgba(232,237,240,.85)}
+.panel .note{color:rgba(232,237,240,.78);margin:12px 0 0}
+.sec{font-family:"Orbitron",sans-serif;font-size:11px;letter-spacing:.24em}
+.sec span{font-family:"Noto Sans TC",sans-serif;letter-spacing:.14em;margin-left:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-weight:600;background:rgba(10,14,20,.55)}
+.chip svg{width:15px;height:15px}
+.chip.on{box-shadow:0 0 14px color-mix(in srgb,var(--acc) 50%,transparent)}
+.hero .big{font-weight:900}
+.stat b{font-family:"Orbitron",sans-serif;font-weight:900;background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:24px}
+.pill{font-family:"Rajdhani",sans-serif;font-weight:700;letter-spacing:.08em;display:inline-flex;align-items:center;gap:5px}
+.pill b{font-family:"Orbitron",sans-serif}
+.pill svg{width:14px;height:14px;color:#ffb35a;filter:drop-shadow(0 0 4px #ff8a3d)}
+.top h1{font-weight:900}
+.btn{font-weight:800;letter-spacing:.06em}
+.btn.pri{position:relative;overflow:hidden;box-shadow:0 0 18px color-mix(in srgb,var(--acc) 55%,transparent),0 6px 20px rgba(0,0,0,.35)}
+.btn.pri::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;transform:skewX(-20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:sheen 3.2s ease-in-out infinite}
+@keyframes sheen{0%,60%{left:-60%}100%{left:130%}}
+.btn:hover{box-shadow:0 0 16px color-mix(in srgb,var(--acc) 45%,transparent)}
+.tf .btn svg{width:34px;height:34px}
+.tf .btn.g svg{color:var(--good);filter:drop-shadow(0 0 8px var(--good))}
+.tf .btn.r svg{color:var(--bad);filter:drop-shadow(0 0 8px var(--bad))}
+.pop,.combo,.tierup,.timer b,.res .big,.progress+.timer{font-family:"Orbitron",sans-serif}
+.tag .t{font-family:"Rajdhani","Noto Sans TC",sans-serif;font-weight:700;letter-spacing:.04em}
+.stat b,.pill b,.res .big,.pop,.combo,.timer b,.timer span{font-family:"Rajdhani","Noto Sans TC",sans-serif!important;font-weight:700}
+.stat b{font-size:30px;line-height:1}
+.pill b{font-size:16px}
+.res .big{font-size:58px}
+.combo{letter-spacing:.04em}
+.tile.main{justify-content:flex-start}
 </style>
 </head>
 <body>
@@ -154,9 +208,9 @@ input.blank{font:inherit;font-size:16px;width:5.5em;text-align:center;color:#fff
     <a class="back" href="index.html">← 課本</a>
     <h1>每日<em>練習</em></h1>
     <div class="hud">
-      <span class="pill">分數 <b id="hScore">0</b></span>
-      <span class="pill">連擊 <b id="hCombo">0</b></span>
-      <span class="pill">🔥 <b id="hStreak">0</b> 天</span>
+      <span class="pill">SCORE <b id="hScore">0</b></span>
+      <span class="pill">COMBO <b id="hCombo">0</b></span>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4-3 5-3 9a3 3 0 0 0 6 0c0-1-.5-2-1-3 3 1 5 4 5 7a7 7 0 0 1-14 0c0-6 7-8 7-13z"/></svg><b id="hStreak">0</b> DAYS</span>
     </div>
   </div>
   <main id="view"></main>
@@ -178,11 +232,27 @@ const SHORT={"民法（物權編）":"民","土地法":"土","土地法施行法
 const sname=l=>SHORT[l]||l;
 
 /* ---------- 範圍 ---------- */
+const SV=(d,fill)=>`<svg class="ico" viewBox="0 0 24 24" fill="${fill?"currentColor":"none"}" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICON={
+  daily:SV('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 13l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z"/>'),
+  cloze:SV('<rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 15h4M14 9.5l1.5-1v6.5M7.5 10.5c0-1 .8-1.5 1.6-1.5s1.5.5 1.5 1.4c0 1.4-3 2.2-3 3.6"/>'),
+  spot:SV('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M8.3 8.3l4.4 4.4M12.7 8.3l-4.4 4.4"/>'),
+  tf:SV('<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M10 2.5h4M12 2.5V6M19 6.5l1.5-1.5"/>'),
+  order:SV('<rect x="8" y="3.5" width="13" height="4" rx="1.5"/><rect x="8" y="10" width="13" height="4" rx="1.5"/><rect x="8" y="16.5" width="13" height="4" rx="1.5"/><path d="M3.5 5.5v13M1.8 16.5l1.7 2 1.7-2"/>'),
+  flash:SV('<rect x="6" y="3" width="13" height="16" rx="2.5" transform="rotate(8 12 11)"/><rect x="4" y="5" width="13" height="16" rx="2.5"/><path d="M8.5 10.5a2 2 0 1 1 2.6 1.9c-.6.2-.6.7-.6 1.2M10.5 16.5v.1"/>'),
+  law:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M5 21h14M6 7h12M6 7l-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/></svg>',
+  apr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 21L21 3l-.5 6M3 21h18M7 21v-3M11 21v-2M15 21v-3"/></svg>',
+  use:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7.5" height="7.5" rx="1"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1"/></svg>',
+  oth:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></svg>',
+  star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>',
+  o:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="12" r="8"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg>'
+};
 const GROUPS=[
-  {k:"law",n:"📜 法規科",laws:["民法（物權編）","土地法","土地法施行法","平均地權條例","平均地權條例施行細則","土地稅法","土地稅法施行細則","土地登記規則","不動產估價師法","不動產估價師法施行細則"]},
-  {k:"apr",n:"📐 估價規則",laws:["不動產估價技術規則","地價調查估計規則","土地徵收補償市價查估辦法"]},
-  {k:"use",n:"🏙 土地利用",laws:["都市計畫法","區域計畫法","國土計畫法","都市更新條例","都市更新權利變換實施辦法","土地徵收條例","土地徵收條例施行細則","區段徵收實施辦法","非都市土地使用管制規則"]},
-  {k:"oth",n:"🏢 其他",laws:["公寓大廈管理條例","不動產經紀業管理條例"]}
+  {k:"law",n:"法規科",laws:["民法（物權編）","土地法","土地法施行法","平均地權條例","平均地權條例施行細則","土地稅法","土地稅法施行細則","土地登記規則","不動產估價師法","不動產估價師法施行細則"]},
+  {k:"apr",n:"估價規則",laws:["不動產估價技術規則","地價調查估計規則","土地徵收補償市價查估辦法"]},
+  {k:"use",n:"土地利用",laws:["都市計畫法","區域計畫法","國土計畫法","都市更新條例","都市更新權利變換實施辦法","土地徵收條例","土地徵收條例施行細則","區段徵收實施辦法","非都市土地使用管制規則"]},
+  {k:"oth",n:"其他",laws:["公寓大廈管理條例","不動產經紀業管理條例"]}
 ];
 
 /* ---------- 存檔（只存在這台裝置） ---------- */
@@ -204,12 +274,13 @@ function bumpStreak(){const t=today(),s=S.streak; if(s.last===t)return; s.n=(s.l
 /* ---------- 題庫 ---------- */
 function activeLaws(){return GROUPS.filter(g=>S.groups.includes(g.k)).flatMap(g=>g.laws)}
 function starOf(l,no){const s=(STARS[l]||{})[no];return s?s.s:0}
+let ALLC=[];
 function cards(){
   const out=[];
   for(const l of activeLaws()){const g=GIST[l]; if(!g)continue;
     for(const no in g){const c=g[no]; if(!c||!c.q||!c.k)continue; const st=starOf(l,no);
       if(S.starOnly&&!st)continue; out.push({id:"g|"+l+"|"+no,law:l,no,q:c.q,k:String(c.k),st});}}
-  return out;
+  ALLC=out;return out;
 }
 // 數字 token：排除條號（§59、第3條）、款項符號
 const NUMRE=/\d+(?:\.\d+)?(?:\s*\/\s*\d+)?/g;
@@ -252,6 +323,26 @@ function gen(type,c){
     if(truth)return {type,c,truth,text:c.k};
     const x=pick(t),b=mutate(x.s); return {type,c,truth,text:c.k.slice(0,x.i)+b+c.k.slice(x.i+x.s.length),orig:x.s,bad:b}}
   if(type==="flash")return {type,c};
+  if(type==="choice"){
+    const bal=t=>((t.match(/[（(]/g)||[]).length===(t.match(/[）)]/g)||[]).length);
+    const segs=k=>k.split(/[；;。，,、]|→|＝|=|：/).map(x=>x.trim().replace(/^[①-⑳\d.()（）]+/,"")).filter(x=>x.length>=2&&x.length<=22&&bal(x)&&!/§|Ⅰ|Ⅱ|Ⅲ/.test(x)&&!/^[\d\s%‰/.]+$/.test(x));
+    const mine=segs(c.k), others=ALLC.filter(x=>x.id!==c.id);
+    const same=others.filter(x=>x.law===c.law), pool=same.length>20?same:others;
+    const okBlank=mine.filter(a=>{const i=c.k.indexOf(a);return i>=0&&bal(c.k.slice(0,i))});
+    if(okBlank.length&&Math.random()<.7){
+      const ans=pick(okBlank), L=ans.length, dis=[];
+      const add=sg=>{if(dis.length<3&&sg!==ans&&!dis.includes(sg)&&Math.abs(sg.length-L)<=Math.max(3,L*.7))dis.push(sg)};
+      const bg=t=>{const o=new Set();for(let i=0;i<t.length-1;i++)o.add(t.slice(i,i+2));return o};
+      const qb=bg(c.q+c.k), near=pool.map(o=>{let n=0;for(const b of bg(o.q))if(qb.has(b))n++;return {o,n}}).sort((a,b)=>b.n-a.n).slice(0,25).map(x=>x.o);
+      for(const o of shuffle(near)){for(const sg of segs(o.k))if(!c.k.includes(sg))add(sg); if(dis.length>=3)break}
+      if(dis.length>=3){const i=c.k.indexOf(ans);
+        return {type,c,mode:"blank",pre:c.k.slice(0,i),post:c.k.slice(i+ans.length),opts:shuffle([ans,...dis]),ans}}
+    }
+    const cut=t=>t.length>78?t.slice(0,76)+"…":t, dis=[];
+    for(const o of shuffle(pool)){if(dis.length>=3)break;const t=cut(o.k);if(t!==cut(c.k)&&!dis.includes(t))dis.push(t)}
+    if(dis.length<3)return null; const ans=cut(c.k);
+    return {type,c,mode:"which",opts:shuffle([ans,...dis]),ans};
+  }
   if(type==="order")return {type,c,sh:shuffle(c.items.map((t,i)=>({t,i})))};
 }
 function weighted(list){ // ★多、到期、新卡優先
@@ -268,11 +359,11 @@ function buildSession(mode){
     const order=[...pool.filter(c=>due.has(c.id)),...pool.filter(c=>!due.has(c.id))];
     for(const c of order){ if(Q.length>=want)break; let q=null;
       if(c.items){ if(Q.filter(x=>x.type==="order").length<2) q=gen("order",c); }
-      else { const nt=numTokens(c.k).length; const types=nt>=2?["cloze","spot","flash","tf"]:nt?["cloze","flash","tf"]:["flash"]; q=gen(pick(types),c)||gen("flash",c); }
+      else { const nt=numTokens(c.k).length; const types=nt>=2?["cloze","spot","choice","tf"]:nt?["cloze","choice","tf"]:["choice"]; q=gen(pick(types),c)||gen("choice",c); }
       if(q)Q.push(q);}
     return Q;
   }
-  if(mode==="flash")take("flash",C,12);
+  if(mode==="choice")take("choice",C,12);
   if(mode==="cloze")take("cloze",num,12);
   if(mode==="spot")take("spot",num2,10);
   if(mode==="order")take("order",P,6);
@@ -312,22 +403,24 @@ function home(){
   const C=cards(),t=today(),due=Object.values(S.srs).filter(r=>r.d<=t).length,learned=Object.values(S.srs).filter(r=>r.b>=2).length;
   view.innerHTML=`
   <section class="glass hero">
-    <div class="big">今天也<span>練一下</span></div>
+    <div class="lbl en mtext" style="font-size:11px;letter-spacing:.3em">APPRAISER · DAILY DRILL</div><div class="big">今天也<span>練一下</span></div>
     <p>不考選擇題，所以這裡練的是申論最容易失分的<b>數字、要件、程序</b>。答錯的題隔 1、3、7 天會再出現。</p>
     <div class="stats"><div class="stat"><b>${due}</b><small>今日到期</small></div><div class="stat"><b>${learned}</b><small>已記住</small></div><div class="stat"><b>${S.best}</b><small>最高分</small></div></div>
   </section>
   <div class="tiles">
-    <button class="glass tile main" data-m="daily"><span class="ic">📅</span><span><b>今日練習 · 10 題</b><small>到期的題目優先，題型混合；★ 考過的條文出現機率較高</small></span></button>
-    <button class="glass tile" data-m="cloze"><span class="ic">🔢</span><span><b>數字填空</b><small>期限、比例、稅率</small></span></button>
-    <button class="glass tile" data-m="spot"><span class="ic">🕵️</span><span><b>找錯</b><small>一個數字被動了手腳</small></span></button>
-    <button class="glass tile" data-m="tf"><span class="ic">⚡</span><span><b>60 秒是非</b><small>限時連答拚連擊</small></span></button>
-    <button class="glass tile" data-m="order"><span class="ic">🧩</span><span><b>程序排序</b><small>估價程序、徵收程序</small></span></button>
-    <button class="glass tile" data-m="flash"><span class="ic">🧠</span><span><b>快問快答</b><small>先想再翻，自己評分</small></span></button>
+    <button class="glass tile main" data-m="daily">${ICON.daily}<span><span class="lbl mtext">DAILY · 10</span><b>今日練習</b><small>到期的題目優先、題型混合；考過的條文出現機率較高</small></span></button>
+    <button class="glass tile" data-m="cloze">${ICON.cloze}<span><span class="lbl mtext">CLOZE</span><b>數字填空</b><small>期限、比例、稅率</small></span></button>
+    <button class="glass tile" data-m="spot">${ICON.spot}<span><span class="lbl mtext">SPOT</span><b>找錯</b><small>一個數字被動了手腳</small></span></button>
+    <button class="glass tile" data-m="tf">${ICON.tf}<span><span class="lbl mtext">RAPID 60</span><b>60 秒是非</b><small>限時連答拚連擊</small></span></button>
+    <button class="glass tile" data-m="order">${ICON.order}<span><span class="lbl mtext">ORDER</span><b>程序排序</b><small>估價程序、徵收程序</small></span></button>
+    <button class="glass tile" data-m="choice">${ICON.flash}<span><span class="lbl mtext">CHOICE</span><b>選擇填空</b><small>關鍵詞挖空，四選一</small></span></button>
   </div>
-  <div class="sec">出題範圍</div>
-  <div class="chips" id="grp">${GROUPS.map(g=>`<button class="chip ${S.groups.includes(g.k)?"on":""}" data-g="${g.k}">${g.n}</button>`).join("")}
-    <button class="chip ${S.starOnly?"on":""}" id="star">★ 只出考過的</button></div>
-  <p class="note">目前題庫 ${C.length} 題（來自課本各條的「重點」）＋程序題 ${procs().length} 題。紀錄只存在這台裝置。</p>`;
+  <section class="glass panel">
+    <div class="sec">SCOPE<span>出題範圍</span></div>
+    <div class="chips" id="grp">${GROUPS.map(g=>`<button class="chip ${S.groups.includes(g.k)?"on":""}" data-g="${g.k}">${ICON[g.k]}${g.n}</button>`).join("")}
+      <button class="chip ${S.starOnly?"on":""}" id="star">${ICON.star}只出考過的</button></div>
+    <p class="note">目前題庫 <b>${C.length}</b> 題（來自課本各條的「重點」）＋程序題 <b>${procs().length}</b> 題。紀錄只存在這台裝置。</p>
+  </section>`;
   view.querySelectorAll(".tile").forEach(b=>b.onclick=()=>start(b.dataset.m));
   view.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const k=b.dataset.g;S.groups=S.groups.includes(k)?S.groups.filter(x=>x!==k):[...S.groups,k];if(!S.groups.length)S.groups=[k];save();home()});
   $("#star").onclick=()=>{S.starOnly=!S.starOnly;save();home()};
@@ -370,10 +463,21 @@ function show(){
       $("#fb").insertAdjacentHTML("afterend",nextBtn());wireNext();});
   }
   else if(q.type==="tf"){
-    frame(`${tagHtml(c)}<p class="qt">${esc(c.q)}</p><div class="body">${esc(q.text)}</div><div class="tf"><button class="btn g" data-v="1">⭕</button><button class="btn r" data-v="0">❌</button></div><div class="fb" id="fb"></div>`);
+    frame(`${tagHtml(c)}<p class="qt">${esc(c.q)}</p><div class="body">${esc(q.text)}</div><div class="tf"><button class="btn g" data-v="1">${ICON.o}</button><button class="btn r" data-v="0">${ICON.x}</button></div><div class="fb" id="fb"></div>`);
     view.querySelectorAll(".tf .btn").forEach(b=>b.onclick=()=>{const ok=(b.dataset.v==="1")===q.truth;view.querySelectorAll(".tf .btn").forEach(x=>x.disabled=true);
       grade(c.id,ok);result(ok,b,8);if(!ok)wrongLog(c,c.k);
       $("#fb").innerHTML=(ok?`<span class="ok">✓ 正確</span>`:`<span class="ng">✗ 答錯</span>`)+(q.truth?" 這句是原文。":` 原文是「${esc(q.orig)}」，被改成「${esc(q.bad)}」。`);
+      $("#fb").insertAdjacentHTML("afterend",nextBtn());wireNext();});
+  }
+  else if(q.type==="choice"){
+    const L="ABCD";
+    const stem=q.mode==="blank"?`<div class="body">${esc(q.pre)}<span class="blankbox">？</span>${esc(q.post)}</div>`:`<p style="margin:-6px 0 6px;color:var(--muted);font-size:13px">選出這題正確的重點</p>`;
+    frame(`${tagHtml(c)}<p class="qt">${esc(c.q)}</p>${stem}<div class="ord" style="margin-top:12px">${q.opts.map((o,i)=>`<button class="oi" data-o="${i}"><span class="n">${L[i]}</span><span>${esc(o)}</span></button>`).join("")}</div><div class="fb" id="fb"></div>`);
+    view.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const o=q.opts[+b.dataset.o],ok=o===q.ans;
+      view.querySelectorAll("[data-o]").forEach(x=>{x.disabled=true;if(q.opts[+x.dataset.o]===q.ans)x.classList.add("ok")});
+      if(!ok)b.classList.add("ng");grade(c.id,ok);result(ok,b,10);if(!ok)wrongLog(c,c.k);
+      const bb=view.querySelector(".blankbox");if(bb){bb.textContent=q.ans;bb.classList.add(ok?"bok":"bng")}
+      $("#fb").innerHTML=(ok?`<span class="ok">✓ 正確</span>`:`<span class="ng">✗ 答錯</span>`)+`<div class="ans" style="margin-top:8px"><span class="lb">完整重點</span>${esc(c.k)}</div>`;
       $("#fb").insertAdjacentHTML("afterend",nextBtn());wireNext();});
   }
   else if(q.type==="flash"){
@@ -381,7 +485,7 @@ function show(){
       <div class="btns"><button class="btn pri" id="rv">翻答案</button></div>`);
     $("#rv").focus();
     $("#rv").onclick=()=>{$("#rv").parentElement.outerHTML=`<div class="ans"><span class="lb">重點</span>${esc(c.k)}</div>
-      <div class="btns"><button class="btn r" data-s="0">😵 忘了</button><button class="btn y" data-s="1">🤔 模糊</button><button class="btn g" data-s="2">😎 會</button></div>`;
+      <div class="btns"><button class="btn r" data-s="0">忘了</button><button class="btn y" data-s="1">模糊</button><button class="btn g" data-s="2">會</button></div>`;
       view.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const s=+b.dataset.s;view.querySelectorAll("[data-s]").forEach(x=>x.disabled=true);
         grade(c.id,s>0,s===1);result(s>0,b,s===2?8:3,s===1);if(s===0)wrongLog(c,c.k);
         b.parentElement.insertAdjacentHTML("afterend",nextBtn());wireNext();});};
@@ -412,8 +516,8 @@ function tfRound(){
     view.innerHTML=`<div class="qwrap"><div class="timer"><span>答對 ${G.ok} / ${G.n}</span><span>剩 <b id="tl">${left}</b> 秒</span></div>
       <div class="progress"><i style="width:${left/60*100}%"></i></div>
       <div class="glass card">${tagHtml(cur.c)}<p class="qt">${esc(cur.c.q)}</p><div class="body">${esc(cur.text)}</div>
-      <div class="tf"><button class="btn g" data-v="1">⭕</button><button class="btn r" data-v="0">❌</button></div></div>
-      <p class="note" style="text-align:center">鍵盤：← ⭕　→ ❌</p></div>`;
+      <div class="tf"><button class="btn g" data-v="1">${ICON.o}</button><button class="btn r" data-v="0">${ICON.x}</button></div></div>
+      <p class="note" style="text-align:center">鍵盤：← 對　→ 錯</p></div>`;
     view.querySelectorAll(".tf .btn").forEach(b=>b.onclick=()=>answer(b.dataset.v==="1",b));};
   const answer=(v,el)=>{if(!cur||left<=0)return;const ok=v===cur.truth;grade(cur.c.id,ok);result(ok,el||$(".card"),6);
     if(!ok)wrongLog(cur.c,cur.truth?"（原文正確）":`原文 ${cur.orig}，被改成 ${cur.bad}`);setTimeout(nextQ,ok?220:650);cur=null};
@@ -427,9 +531,9 @@ function finish(){
   S.xp+=G.score;S.best=Math.max(S.best,G.score);bumpStreak();save();hud();
   const acc=G.n?Math.round(G.ok/G.n*100):0;
   view.innerHTML=`<div class="qwrap"><div class="glass res">
-    <div style="color:var(--muted);font-size:13px">本輪得分</div><div class="big">${G.score}</div>
+    <div class="en mtext" style="font-size:12px;letter-spacing:.3em">FINAL SCORE</div><div class="big">${G.score}</div>
     <div class="stats"><div class="stat"><b>${acc}%</b><small>正確率</small></div><div class="stat"><b>${G.maxCombo}</b><small>最高連擊</small></div><div class="stat"><b>${streakShown()}</b><small>連續天數</small></div></div>
-    ${G.wrong.length?`<div class="sec">答錯的（明天會再出現）</div><div class="wl">${G.wrong.map(w=>`<div class="wi"><small>${esc(sname(w.c.law))}§${esc(w.c.no)}　${esc(w.c.q||w.c.head||"")}</small><br>${esc(w.ans)}</div>`).join("")}</div>`:`<p style="margin-top:14px">全對，太強了 🎉</p>`}
+    ${G.wrong.length?`<div class="sec">答錯的（明天會再出現）</div><div class="wl">${G.wrong.map(w=>`<div class="wi"><small>${esc(sname(w.c.law))}§${esc(w.c.no)}　${esc(w.c.q||w.c.head||"")}</small><br>${esc(w.ans)}</div>`).join("")}</div>`:`<p style="margin-top:14px">全對，太強了！</p>`}
     <div class="btns"><button class="btn" id="hm">回首頁</button><button class="btn pri" id="ag">再來一輪</button></div></div></div>`;
   $("#hm").onclick=home;$("#ag").onclick=()=>start(mode);
   if(G.score>0)confetti($(".res"),24);window.scrollTo(0,0);
