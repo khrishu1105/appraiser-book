@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>每日練習｜估價師課本</title>
+<meta name="theme-color" content="#05070a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{
+  --ink:#05070a; --paper:#e8edf0; --muted:rgba(232,237,240,.62);
+  --acc:#48f7dd; --acc2:#4f8bff; --good:#3ee08f; --bad:#ff5a7a;
+  --glass:rgba(255,255,255,.055); --glass2:rgba(255,255,255,.09); --line:rgba(255,255,255,.16);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--ink);color:var(--paper);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+body{overflow-x:hidden}
+/* 背景：Three.js 方塊海＋備援漸層 */
+#bgfx{position:fixed;inset:0;z-index:0;
+  background:radial-gradient(1200px 700px at 20% 10%,color-mix(in srgb,var(--acc) 18%,transparent),transparent 60%),
+             radial-gradient(900px 600px at 90% 90%,color-mix(in srgb,var(--acc2) 18%,transparent),transparent 60%),var(--ink);
+  transition:background 1.2s}
+#scene{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;display:block}
+.vign{position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 35%,rgba(5,7,10,.72) 100%)}
+#flash{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .35s}
+.app{position:relative;z-index:5;max-width:760px;margin:0 auto;padding:0 16px 60px}
+
+/* 頂列 */
+.top{display:flex;align-items:center;gap:10px;padding:14px 0 10px;position:sticky;top:0;z-index:6}
+.back{color:var(--paper);text-decoration:none;font-size:14px;padding:8px 12px;border:1px solid var(--line);
+  border-radius:12px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.top h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.04em;flex:1;white-space:nowrap}
+.top h1 em{font-style:normal;color:var(--acc);transition:color 1s}
+.hud{display:flex;gap:6px}
+.pill{font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--glass);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);white-space:nowrap}
+.pill b{color:var(--acc);font-size:14px;transition:color 1s}
+
+/* 玻璃卡 */
+.glass{background:rgba(8,12,18,.42);border:1px solid var(--line);border-radius:18px;
+  backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);
+  box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)}
+
+/* 首頁 */
+.hero{padding:18px 18px 16px;margin:6px 0 14px}
+.hero .big{font-size:26px;font-weight:800;margin:2px 0 4px;letter-spacing:.02em}
+.hero .big span{background:linear-gradient(100deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.7}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat{padding:10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);text-align:center}
+.stat b{display:block;font-size:20px;color:var(--acc)}
+.stat small{color:var(--muted);font-size:11.5px}
+.sec{font-size:12px;letter-spacing:.14em;color:var(--muted);margin:18px 2px 8px}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.tile{aspect-ratio:1/1;padding:12px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;
+  transition:transform .18s,border-color .25s,background .25s;text-align:left;color:var(--paper);font:inherit}
+.tile:hover,.tile:focus-visible{transform:translateY(-3px);border-color:var(--acc);background:var(--glass2);outline:none}
+.tile .ic{font-size:28px}
+.tile b{font-size:14.5px;display:block}
+.tile small{color:var(--muted);font-size:11.5px;line-height:1.45;display:block;margin-top:2px}
+.tile.main{grid-column:1/-1;aspect-ratio:auto;flex-direction:row;align-items:center;gap:14px;padding:16px 18px;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--acc) 22%,transparent),color-mix(in srgb,var(--acc2) 14%,transparent))}
+.tile.main .ic{font-size:34px}
+.tile.main b{font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:13px;color:var(--paper);padding:7px 12px;border-radius:999px;border:1px solid var(--line);
+  background:var(--glass);cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:.2s}
+.chip.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,transparent);color:#fff}
+.note{color:var(--muted);font-size:12px;line-height:1.7;margin-top:14px}
+
+/* 題目 */
+.qwrap{min-height:calc(100vh - 90px);display:flex;flex-direction:column;justify-content:center;padding-bottom:30px}
+.progress{height:4px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin:4px 0 12px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .4s}
+.card{padding:22px 20px 18px;position:relative;transition:border-color .3s,box-shadow .3s,transform .3s}
+.card.good{border-color:var(--good);box-shadow:0 0 0 1px var(--good),0 0 40px color-mix(in srgb,var(--good) 35%,transparent)}
+.card.bad{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad),0 0 34px color-mix(in srgb,var(--bad) 30%,transparent);animation:shake .42s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.tag{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:11.5px;color:var(--muted);margin-bottom:10px}
+.tag .t{padding:3px 8px;border-radius:999px;border:1px solid var(--line)}
+.tag .st{color:#ffd36a}
+.qt{font-size:18px;line-height:1.65;font-weight:700;margin:0 0 14px}
+.body{font-size:15.5px;line-height:1.95}
+.ans{margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.2);
+  font-size:15px;line-height:1.85}
+.ans .lb{font-size:11.5px;color:var(--muted);letter-spacing:.1em;display:block;margin-bottom:4px}
+input.blank{font:inherit;font-size:16px;width:5.5em;text-align:center;color:#fff;background:rgba(255,255,255,.08);
+  border:none;border-bottom:2px solid var(--acc);border-radius:6px 6px 0 0;padding:2px 4px;margin:0 3px;outline:none}
+.numchip{font:inherit;font-size:15px;padding:1px 8px;margin:0 2px;border-radius:8px;border:1px solid color-mix(in srgb,var(--acc) 60%,transparent);
+  background:color-mix(in srgb,var(--acc) 14%,transparent);color:#fff;cursor:pointer;transition:.15s}
+.numchip:hover{background:color-mix(in srgb,var(--acc) 30%,transparent)}
+.numchip.right{background:var(--good);border-color:var(--good);color:#04130b}
+.numchip.wrong{background:var(--bad);border-color:var(--bad)}
+.btns{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.btn{font:inherit;font-size:15px;font-weight:700;padding:12px 16px;border-radius:14px;border:1px solid var(--line);
+  background:var(--glass2);color:var(--paper);cursor:pointer;flex:1;min-width:90px;transition:.18s}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:linear-gradient(100deg,var(--acc),var(--acc2));color:#04121a;border:none}
+.btn.g{border-color:color-mix(in srgb,var(--good) 60%,transparent)}
+.btn.y{border-color:rgba(255,211,106,.6)}
+.btn.r{border-color:color-mix(in srgb,var(--bad) 60%,transparent)}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.tf .btn{font-size:30px;padding:16px}
+.timer{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:6px}
+.timer b{color:var(--acc);font-size:18px}
+.ord{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.oi{font:inherit;text-align:left;font-size:14.5px;line-height:1.55;padding:10px 12px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(255,255,255,.05);color:var(--paper);cursor:pointer;display:flex;gap:10px;align-items:flex-start;transition:.15s}
+.oi:hover{border-color:var(--acc)}
+.oi .n{flex:0 0 24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:12px;font-weight:800;
+  background:color-mix(in srgb,var(--acc) 25%,transparent);color:#fff}
+.oi.ok{border-color:var(--good)} .oi.ng{border-color:var(--bad)}
+.olab{font-size:11.5px;color:var(--muted);letter-spacing:.1em;margin:12px 0 4px}
+.fb{margin-top:12px;font-size:14px;line-height:1.75}
+.fb .ok{color:var(--good);font-weight:800} .fb .ng{color:var(--bad);font-weight:800}
+
+/* 特效 */
+.pop{position:fixed;z-index:20;pointer-events:none;font-weight:900;font-size:22px;color:#fff;
+  text-shadow:0 0 18px var(--acc),0 2px 8px rgba(0,0,0,.6);animation:pop 1s ease-out forwards}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,0) scale(.6)}15%{opacity:1;transform:translate(-50%,-8px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-70px) scale(1)}}
+.combo{position:fixed;left:50%;top:18%;z-index:20;pointer-events:none;white-space:nowrap;font-size:clamp(26px,8vw,38px);font-weight:900;letter-spacing:.06em;
+  background:linear-gradient(100deg,var(--acc),#fff,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:combo 1.1s ease-out forwards}
+@keyframes combo{0%{opacity:0;transform:translateX(-50%) scale(.4) rotate(-6deg)}20%{opacity:1;transform:translateX(-50%) scale(1.15) rotate(2deg)}100%{opacity:0;transform:translateX(-50%) scale(1) translateY(-30px)}}
+.cf{position:fixed;z-index:19;width:10px;height:10px;pointer-events:none;border-radius:2px;animation:cf 1s ease-out forwards}
+@keyframes cf{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.tierup{position:fixed;inset:0;z-index:18;pointer-events:none;display:grid;place-items:center;font-size:20px;font-weight:800;letter-spacing:.3em;
+  color:#fff;text-shadow:0 0 30px var(--acc);animation:tier 1.6s ease-out forwards}
+@keyframes tier{0%{opacity:0;letter-spacing:1em}30%{opacity:1;letter-spacing:.3em}100%{opacity:0}}
+
+/* 結算 */
+.res{padding:22px 20px}
+.res .big{font-size:44px;font-weight:900;margin:4px 0;background:linear-gradient(100deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.wl{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.wi{padding:10px 12px;border-radius:12px;background:rgba(255,90,122,.07);border:1px solid rgba(255,90,122,.28);font-size:13.5px;line-height:1.7}
+.wi small{color:var(--muted)}
+@media (max-width:700px){.tiles{grid-template-columns:repeat(3,1fr)}.tile .ic{font-size:24px}.tile b{font-size:13.5px}.tile small{display:none}}
+@media (max-width:430px){.qt{font-size:16.5px}.body{font-size:15px}
+  .top h1{font-size:15px}.hud .pill:nth-child(3){display:none}}
+@media (prefers-reduced-motion:reduce){.card.bad{animation:none}}
+</style>
+</head>
+<body>
+<div id="bgfx"></div>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="vign"></div>
+<div id="flash"></div>
+
+<div class="app">
+  <div class="top">
+    <a class="back" href="index.html">← 課本</a>
+    <h1>每日<em>練習</em></h1>
+    <div class="hud">
+      <span class="pill">分數 <b id="hScore">0</b></span>
+      <span class="pill">連擊 <b id="hCombo">0</b></span>
+      <span class="pill">🔥 <b id="hStreak">0</b> 天</span>
+    </div>
+  </div>
+  <main id="view"></main>
+</div>
+
+<script src="laws.js"></script>
+<script src="gist.js"></script>
+<script src="stars.js"></script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s), view=$("#view");
+const LAWS=window.LAWS||{}, GIST=window.GIST||{}, STARS=window.EXAM_STARS||{};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const SHORT={"民法（物權編）":"民","土地法":"土","土地法施行法":"土施","平均地權條例":"平均","平均地權條例施行細則":"平細","土地稅法":"土稅",
+  "土地稅法施行細則":"土稅細","土地登記規則":"登","不動產估價技術規則":"技規","不動產估價師法":"估師法","不動產估價師法施行細則":"估師細",
+  "地價調查估計規則":"地調","土地徵收補償市價查估辦法":"查估辦法","公寓大廈管理條例":"公寓","不動產經紀業管理條例":"經紀"};
+const sname=l=>SHORT[l]||l;
+
+/* ---------- 範圍 ---------- */
+const GROUPS=[
+  {k:"law",n:"📜 法規科",laws:["民法（物權編）","土地法","土地法施行法","平均地權條例","平均地權條例施行細則","土地稅法","土地稅法施行細則","土地登記規則","不動產估價師法","不動產估價師法施行細則"]},
+  {k:"apr",n:"📐 估價規則",laws:["不動產估價技術規則","地價調查估計規則","土地徵收補償市價查估辦法"]},
+  {k:"use",n:"🏙 土地利用",laws:["都市計畫法","區域計畫法","國土計畫法","都市更新條例","都市更新權利變換實施辦法","土地徵收條例","土地徵收條例施行細則","區段徵收實施辦法","非都市土地使用管制規則"]},
+  {k:"oth",n:"🏢 其他",laws:["公寓大廈管理條例","不動產經紀業管理條例"]}
+];
+
+/* ---------- 存檔（只存在這台裝置） ---------- */
+const KEY="appraiser-play-v1";
+const today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)};
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+S.srs=S.srs||{}; S.groups=S.groups||["law","apr"]; S.starOnly=!!S.starOnly; S.xp=S.xp||0; S.best=S.best||0;
+S.streak=S.streak||{last:0,n:0};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const IV=[0,1,3,7,14,30,60];
+function grade(id,ok,soft){ // ok:true/false；soft=模糊
+  const r=S.srs[id]||{b:0,d:0};
+  if(ok&&!soft) r.b=Math.min(r.b+1,IV.length-1); else if(soft) r.b=Math.max(1,r.b); else r.b=0;
+  r.d=today()+(ok&&!soft?IV[r.b]:soft?1:0); S.srs[id]=r; save();
+}
+const streakShown=()=>{const s=S.streak;return (s.last>=today()-1)?s.n:0};
+function bumpStreak(){const t=today(),s=S.streak; if(s.last===t)return; s.n=(s.last===t-1)?s.n+1:1; s.last=t; save();}
+
+/* ---------- 題庫 ---------- */
+function activeLaws(){return GROUPS.filter(g=>S.groups.includes(g.k)).flatMap(g=>g.laws)}
+function starOf(l,no){const s=(STARS[l]||{})[no];return s?s.s:0}
+function cards(){
+  const out=[];
+  for(const l of activeLaws()){const g=GIST[l]; if(!g)continue;
+    for(const no in g){const c=g[no]; if(!c||!c.q||!c.k)continue; const st=starOf(l,no);
+      if(S.starOnly&&!st)continue; out.push({id:"g|"+l+"|"+no,law:l,no,q:c.q,k:String(c.k),st});}}
+  return out;
+}
+// 數字 token：排除條號（§59、第3條）、款項符號
+const NUMRE=/\d+(?:\.\d+)?(?:\s*\/\s*\d+)?/g;
+function numTokens(s){const t=[];let m;NUMRE.lastIndex=0;
+  while((m=NUMRE.exec(s))){const pre=s[m.index-1]||"",post=s.slice(m.index+m[0].length,m.index+m[0].length+1);
+    if(pre==="§"||/[條項款號]/.test(post)||/釋字\s*$/.test(s.slice(Math.max(0,m.index-3),m.index)))continue;
+    if(/^\d{2,3}$/.test(m[0])&&post==="年"&&+m[0]>=80)continue; // 民國年份不考
+    t.push({s:m[0],i:m.index});}
+  return t;}
+const FAM=[1,2,3,4,5,6,7,10,12,15,20,25,30,40,45,50,60,70,80,90,100,120,150,180,200,300,365,500,1000];
+const FR=["1/2","1/3","2/3","1/4","3/4","1/5","2/5","4/5","1/10"];
+function mutate(s){
+  const n0=s.replace(/\s/g,"");
+  if(n0.includes("/")){return pick(FR.filter(f=>f!==n0))}
+  if(n0.includes(".")){const n=parseFloat(n0);const d=pick([-1,-.5,.5,1]);return String(Math.max(.1,Math.round((n+d)*10)/10))}
+  const n=parseInt(n0,10),i=FAM.indexOf(n);
+  if(i>=0){const c=[FAM[i-1],FAM[i+1],FAM[i+2],FAM[i-2]].filter(x=>x&&x!==n);return String(pick(c))}
+  const c=[n+1,n-1,n*2,Math.round(n/2),n+5,n+10].filter(x=>x>0&&x!==n);return String(pick(c));
+}
+// 程序排序：從條文抓「…如下：一、二、三」
+function procs(){
+  const out=[];
+  for(const l of activeLaws()){const L=LAWS[l]; if(!L)continue;
+    for(const a of L.arts){ if(!/程序如下|步驟如下|依下列程序|依下列順序|作業程序/.test(a.text))continue;
+      const lines=a.text.split(/\n/); let head="",items=[],on=false;
+      for(const ln of lines){const m=ln.match(/^\s*([一二三四五六七八九十]+)、(.+)$/);
+        if(m){on=true;items.push(m[2].replace(/[。；;，,]$/,""))} else if(on)break; else head=ln;}
+      if(items.length>=3&&items.length<=10) out.push({id:"p|"+l+"|"+a.no,law:l,no:a.no,head:head.replace(/^Ⅰ\s*/,""),items,st:starOf(l,a.no)});
+    }}
+  return out;
+}
+
+/* ---------- 出題 ---------- */
+function gen(type,c){
+  if(type==="cloze"){const t=numTokens(c.k); if(!t.length)return null; const x=pick(t);
+    return {type,c,ans:x.s.replace(/\s/g,""),pre:c.k.slice(0,x.i),post:c.k.slice(x.i+x.s.length)}}
+  if(type==="spot"){const t=numTokens(c.k); if(t.length<2)return null; const wi=rnd(t.length); const bad=mutate(t[wi].s);
+    return {type,c,toks:t,wi,bad}}
+  if(type==="tf"){const t=numTokens(c.k); if(!t.length)return null; const truth=Math.random()<.5;
+    if(truth)return {type,c,truth,text:c.k};
+    const x=pick(t),b=mutate(x.s); return {type,c,truth,text:c.k.slice(0,x.i)+b+c.k.slice(x.i+x.s.length),orig:x.s,bad:b}}
+  if(type==="flash")return {type,c};
+  if(type==="order")return {type,c,sh:shuffle(c.items.map((t,i)=>({t,i})))};
+}
+function weighted(list){ // ★多、到期、新卡優先
+  const t=today();
+  return list.map(c=>{const r=S.srs[c.id];let w=1+c.st*1.5; if(r){w*= r.d<=t?4:0.25} return {c,w:w*Math.random()}}).sort((a,b)=>b.w-a.w).map(x=>x.c);
+}
+function buildSession(mode){
+  const C=cards(), P=procs(), Q=[];
+  const num=C.filter(c=>numTokens(c.k).length), num2=C.filter(c=>numTokens(c.k).length>=2);
+  const take=(type,src,n)=>{for(const c of weighted(src)){if(Q.length>=n)break; const q=gen(type,c); if(q)Q.push(q)}};
+  if(mode==="daily"){
+    const t=today(), due=new Set(Object.keys(S.srs).filter(id=>S.srs[id].d<=t));
+    const pool=weighted([...C,...P]).slice(0,60); const want=10;
+    const order=[...pool.filter(c=>due.has(c.id)),...pool.filter(c=>!due.has(c.id))];
+    for(const c of order){ if(Q.length>=want)break; let q=null;
+      if(c.items){ if(Q.filter(x=>x.type==="order").length<2) q=gen("order",c); }
+      else { const nt=numTokens(c.k).length; const types=nt>=2?["cloze","spot","flash","tf"]:nt?["cloze","flash","tf"]:["flash"]; q=gen(pick(types),c)||gen("flash",c); }
+      if(q)Q.push(q);}
+    return Q;
+  }
+  if(mode==="flash")take("flash",C,12);
+  if(mode==="cloze")take("cloze",num,12);
+  if(mode==="spot")take("spot",num2,10);
+  if(mode==="order")take("order",P,6);
+  return Q;
+}
+
+/* ---------- 分數／特效 ---------- */
+const TIERS=[{at:0,c:"#48f7dd",c2:"#4f8bff",n:"LV1 起步"},{at:60,c:"#4fb3ff",c2:"#8f6bff",n:"LV2 漸入佳境"},
+  {at:150,c:"#9b7bff",c2:"#ff5a9e",n:"LV3 手感來了"},{at:280,c:"#ff5a9e",c2:"#ffb35a",n:"LV4 火力全開"},{at:450,c:"#ffd36a",c2:"#ffffff",n:"LV5 估價之神"}];
+let G={score:0,combo:0,maxCombo:0,ok:0,n:0,wrong:[],tier:0};
+function tierOf(s){let t=0;TIERS.forEach((x,i)=>{if(s>=x.at)t=i});return t}
+function applyTier(t,announce){const T=TIERS[t];document.documentElement.style.setProperty("--acc",T.c);document.documentElement.style.setProperty("--acc2",T.c2);
+  window.FX&&FX.setTier(t,T.c,T.c2); if(announce){const d=document.createElement("div");d.className="tierup";d.textContent=T.n;document.body.appendChild(d);setTimeout(()=>d.remove(),1700)}}
+function hud(){$("#hScore").textContent=G.score;$("#hCombo").textContent=G.combo;$("#hStreak").textContent=streakShown()}
+function popAt(el,txt){const r=(el||view).getBoundingClientRect();const p=document.createElement("div");p.className="pop";p.textContent=txt;
+  p.style.left=(r.left+r.width/2)+"px";p.style.top=(r.top+20)+"px";document.body.appendChild(p);setTimeout(()=>p.remove(),1000)}
+function confetti(el,n){const r=el.getBoundingClientRect();const cs=getComputedStyle(document.documentElement);
+  const cols=[cs.getPropertyValue("--acc"),cs.getPropertyValue("--acc2"),"#fff"];
+  for(let i=0;i<n;i++){const d=document.createElement("div");d.className="cf";d.style.left=(r.left+r.width/2)+"px";d.style.top=(r.top+r.height/2)+"px";
+    d.style.background=pick(cols);d.style.setProperty("--dx",(Math.random()-.5)*520+"px");d.style.setProperty("--dy",(Math.random()-.7)*420+"px");
+    d.style.setProperty("--r",rnd(720)+"deg");document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}}
+function flash(col){const f=$("#flash");f.style.background=`radial-gradient(circle at center,${col}33,transparent 70%)`;f.style.opacity=1;setTimeout(()=>f.style.opacity=0,180)}
+function result(ok,el,pts,soft){
+  G.n++; const card=$(".card");
+  if(ok){G.ok++;G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);const gain=Math.round(pts*(1+Math.min(G.combo-1,8)*.15));G.score+=gain;
+    card&&card.classList.add("good");popAt(el||card,"+"+gain);flash("#3ee08f");window.FX&&FX.pulse(1);
+    if(G.combo>=3&&!soft){const c=document.createElement("div");c.className="combo";c.textContent="COMBO ×"+G.combo;document.body.appendChild(c);setTimeout(()=>c.remove(),1100);confetti(card,10+G.combo*2)}
+  } else {G.combo=0;card&&card.classList.add("bad");flash("#ff5a7a");window.FX&&FX.pulse(-1)}
+  const t=tierOf(G.score); if(t!==G.tier){G.tier=t;applyTier(t,true)}
+  hud();
+}
+
+/* ---------- 畫面 ---------- */
+let Q=[],qi=0,mode="";
+function home(){
+  G={score:0,combo:0,maxCombo:0,ok:0,n:0,wrong:[],tier:0};applyTier(0,false);hud();
+  const C=cards(),t=today(),due=Object.values(S.srs).filter(r=>r.d<=t).length,learned=Object.values(S.srs).filter(r=>r.b>=2).length;
+  view.innerHTML=`
+  <section class="glass hero">
+    <div class="big">今天也<span>練一下</span></div>
+    <p>不考選擇題，所以這裡練的是申論最容易失分的<b>數字、要件、程序</b>。答錯的題隔 1、3、7 天會再出現。</p>
+    <div class="stats"><div class="stat"><b>${due}</b><small>今日到期</small></div><div class="stat"><b>${learned}</b><small>已記住</small></div><div class="stat"><b>${S.best}</b><small>最高分</small></div></div>
+  </section>
+  <div class="tiles">
+    <button class="glass tile main" data-m="daily"><span class="ic">📅</span><span><b>今日練習 · 10 題</b><small>到期的題目優先，題型混合；★ 考過的條文出現機率較高</small></span></button>
+    <button class="glass tile" data-m="cloze"><span class="ic">🔢</span><span><b>數字填空</b><small>期限、比例、稅率</small></span></button>
+    <button class="glass tile" data-m="spot"><span class="ic">🕵️</span><span><b>找錯</b><small>一個數字被動了手腳</small></span></button>
+    <button class="glass tile" data-m="tf"><span class="ic">⚡</span><span><b>60 秒是非</b><small>限時連答拚連擊</small></span></button>
+    <button class="glass tile" data-m="order"><span class="ic">🧩</span><span><b>程序排序</b><small>估價程序、徵收程序</small></span></button>
+    <button class="glass tile" data-m="flash"><span class="ic">🧠</span><span><b>快問快答</b><small>先想再翻，自己評分</small></span></button>
+  </div>
+  <div class="sec">出題範圍</div>
+  <div class="chips" id="grp">${GROUPS.map(g=>`<button class="chip ${S.groups.includes(g.k)?"on":""}" data-g="${g.k}">${g.n}</button>`).join("")}
+    <button class="chip ${S.starOnly?"on":""}" id="star">★ 只出考過的</button></div>
+  <p class="note">目前題庫 ${C.length} 題（來自課本各條的「重點」）＋程序題 ${procs().length} 題。紀錄只存在這台裝置。</p>`;
+  view.querySelectorAll(".tile").forEach(b=>b.onclick=()=>start(b.dataset.m));
+  view.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const k=b.dataset.g;S.groups=S.groups.includes(k)?S.groups.filter(x=>x!==k):[...S.groups,k];if(!S.groups.length)S.groups=[k];save();home()});
+  $("#star").onclick=()=>{S.starOnly=!S.starOnly;save();home()};
+  window.scrollTo(0,0);
+}
+function start(m){
+  mode=m; G={score:0,combo:0,maxCombo:0,ok:0,n:0,wrong:[],tier:0};applyTier(0,false);hud();
+  if(m==="tf"){return tfRound()}
+  Q=buildSession(m); qi=0;
+  if(!Q.length){view.innerHTML=`<div class="qwrap"><div class="glass card"><p class="qt">這個範圍目前沒有可出的題目</p><div class="btns"><button class="btn pri" id="hm">回首頁</button></div></div></div>`;$("#hm").onclick=home;return}
+  show();
+}
+function tagHtml(c){return `<div class="tag"><span class="t">${esc(sname(c.law))}§${esc(c.no)}</span>${c.st?`<span class="st">${"★".repeat(c.st)}</span>`:""}</div>`}
+function frame(inner,extra){const pct=Math.round(qi/Q.length*100);
+  view.innerHTML=`<div class="qwrap"><div class="progress"><i style="width:${pct}%"></i></div><div class="timer"><span>${qi+1} / ${Q.length}</span>${extra||""}</div><div class="glass card">${inner}</div></div>`;
+  requestAnimationFrame(()=>{const i=view.querySelector(".progress i");if(i)i.style.width=Math.round((qi+1)/Q.length*100)+"%"});}
+function nextBtn(){return `<div class="btns"><button class="btn pri" id="nx">${qi+1<Q.length?"下一題 →":"看結果"}</button></div>`}
+function wireNext(){const b=$("#nx");if(!b)return;b.focus();b.onclick=()=>{qi++;qi<Q.length?show():finish()}}
+function wrongLog(c,ans){G.wrong.push({c,ans})}
+function show(){
+  const q=Q[qi],c=q.c;
+  if(q.type==="cloze"){
+    frame(`${tagHtml(c)}<p class="qt">${esc(c.q)}</p><div class="body">${esc(q.pre)}<input class="blank" id="bl" inputmode="decimal" autocomplete="off">${esc(q.post)}</div>
+      <div class="fb" id="fb"></div><div class="btns"><button class="btn pri" id="ok">確定</button></div>`);
+    const inp=$("#bl");inp.focus();
+    const go=()=>{const v=inp.value.replace(/\s/g,"").replace(/[／]/g,"/");if(!v)return;const ok=v===q.ans;inp.disabled=true;
+      grade(c.id,ok);result(ok,inp,10);if(!ok)wrongLog(c,c.k);
+      $("#fb").innerHTML=ok?`<span class="ok">✓ 正確</span>`:`<span class="ng">✗ 正確答案是 ${esc(q.ans)}</span>`;
+      $("#ok").parentElement.outerHTML=nextBtn();wireNext();};
+    $("#ok").onclick=go;inp.onkeydown=e=>{if(e.key==="Enter")go()};
+  }
+  else if(q.type==="spot"){
+    let h="",last=0;q.toks.forEach((t,i)=>{h+=esc(c.k.slice(last,t.i))+`<button class="numchip" data-i="${i}">${esc(i===q.wi?q.bad:t.s)}</button>`;last=t.i+t.s.length});h+=esc(c.k.slice(last));
+    frame(`${tagHtml(c)}<p class="qt">${esc(c.q)}</p><p style="margin:-6px 0 10px;color:var(--muted);font-size:13px">下面有一個數字被改錯了，點它。</p><div class="body">${h}</div><div class="fb" id="fb"></div>`);
+    view.querySelectorAll(".numchip").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,ok=i===q.wi;
+      view.querySelectorAll(".numchip").forEach(x=>x.disabled=true);
+      const w=view.querySelector(`.numchip[data-i="${q.wi}"]`);w.classList.add("right");w.textContent=q.toks[q.wi].s;
+      if(!ok)b.classList.add("wrong");grade(c.id,ok);result(ok,b,12);if(!ok)wrongLog(c,c.k);
+      $("#fb").innerHTML=ok?`<span class="ok">✓ 抓到了！</span>原文是 ${esc(q.toks[q.wi].s)}，題目改成 ${esc(q.bad)}`:`<span class="ng">✗ 錯的是這個：</span>原文 ${esc(q.toks[q.wi].s)}，被改成 ${esc(q.bad)}`;
+      $("#fb").insertAdjacentHTML("afterend",nextBtn());wireNext();});
+  }
+  else if(q.type==="tf"){
+    frame(`${tagHtml(c)}<p class="qt">${esc(c.q)}</p><div class="body">${esc(q.text)}</div><div class="tf"><button class="btn g" data-v="1">⭕</button><button class="btn r" data-v="0">❌</button></div><div class="fb" id="fb"></div>`);
+    view.querySelectorAll(".tf .btn").forEach(b=>b.onclick=()=>{const ok=(b.dataset.v==="1")===q.truth;view.querySelectorAll(".tf .btn").forEach(x=>x.disabled=true);
+      grade(c.id,ok);result(ok,b,8);if(!ok)wrongLog(c,c.k);
+      $("#fb").innerHTML=(ok?`<span class="ok">✓ 正確</span>`:`<span class="ng">✗ 答錯</span>`)+(q.truth?" 這句是原文。":` 原文是「${esc(q.orig)}」，被改成「${esc(q.bad)}」。`);
+      $("#fb").insertAdjacentHTML("afterend",nextBtn());wireNext();});
+  }
+  else if(q.type==="flash"){
+    frame(`${tagHtml(c)}<p class="qt">${esc(c.q)}</p><p style="color:var(--muted);font-size:13px;margin:0">先在腦中（或紙上）回答，再翻答案。</p>
+      <div class="btns"><button class="btn pri" id="rv">翻答案</button></div>`);
+    $("#rv").focus();
+    $("#rv").onclick=()=>{$("#rv").parentElement.outerHTML=`<div class="ans"><span class="lb">重點</span>${esc(c.k)}</div>
+      <div class="btns"><button class="btn r" data-s="0">😵 忘了</button><button class="btn y" data-s="1">🤔 模糊</button><button class="btn g" data-s="2">😎 會</button></div>`;
+      view.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const s=+b.dataset.s;view.querySelectorAll("[data-s]").forEach(x=>x.disabled=true);
+        grade(c.id,s>0,s===1);result(s>0,b,s===2?8:3,s===1);if(s===0)wrongLog(c,c.k);
+        b.parentElement.insertAdjacentHTML("afterend",nextBtn());wireNext();});};
+  }
+  else if(q.type==="order"){
+    const picked=[];
+    const draw=()=>{const rest=q.sh.filter(x=>!picked.includes(x));
+      frame(`${tagHtml(c)}<p class="qt">依序排出：${esc(c.head.slice(0,60))}</p>
+        <div class="olab">你的順序（點一下可退回）</div><div class="ord" id="mine">${picked.map((x,i)=>`<button class="oi" data-b="${i}"><span class="n">${i+1}</span><span>${esc(x.t)}</span></button>`).join("")||`<span style="color:var(--muted);font-size:13px">從下面依序點選</span>`}</div>
+        <div class="olab">選項</div><div class="ord" id="rest">${rest.map(x=>`<button class="oi" data-p="${x.i}"><span class="n">·</span><span>${esc(x.t)}</span></button>`).join("")}</div>
+        <div class="fb" id="fb"></div>`);
+      view.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{picked.push(q.sh.find(x=>x.i===+b.dataset.p));picked.length===q.sh.length?check():draw()});
+      view.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{picked.splice(+b.dataset.b,1);draw()});};
+    const check=()=>{draw();const ok=picked.every((x,i)=>x.i===i);
+      view.querySelectorAll("#mine .oi").forEach((b,i)=>{b.disabled=true;b.classList.add(picked[i].i===i?"ok":"ng")});
+      grade(c.id,ok);result(ok,$("#mine"),20);if(!ok)wrongLog(c,c.items.map((t,i)=>(i+1)+". "+t).join("　"));
+      $("#fb").innerHTML=ok?`<span class="ok">✓ 全對！</span>`:`<span class="ng">✗ 正確順序：</span><br>${c.items.map((t,i)=>`${i+1}. ${esc(t)}`).join("<br>")}`;
+      $("#fb").insertAdjacentHTML("afterend",nextBtn());wireNext();};
+    draw();
+  }
+}
+/* 60 秒是非 */
+function tfRound(){
+  const C=cards().filter(c=>numTokens(c.k).length);
+  if(!C.length){view.innerHTML=`<div class="qwrap"><div class="glass card"><p class="qt">這個範圍沒有含數字的題目</p></div></div>`;return}
+  let left=60,cur=null,timer=null,pool=weighted(C),pi=0;Q=[];qi=0;
+  const nextQ=()=>{cur=gen("tf",pool[pi++%pool.length]);if(!cur)return nextQ();
+    view.innerHTML=`<div class="qwrap"><div class="timer"><span>答對 ${G.ok} / ${G.n}</span><span>剩 <b id="tl">${left}</b> 秒</span></div>
+      <div class="progress"><i style="width:${left/60*100}%"></i></div>
+      <div class="glass card">${tagHtml(cur.c)}<p class="qt">${esc(cur.c.q)}</p><div class="body">${esc(cur.text)}</div>
+      <div class="tf"><button class="btn g" data-v="1">⭕</button><button class="btn r" data-v="0">❌</button></div></div>
+      <p class="note" style="text-align:center">鍵盤：← ⭕　→ ❌</p></div>`;
+    view.querySelectorAll(".tf .btn").forEach(b=>b.onclick=()=>answer(b.dataset.v==="1",b));};
+  const answer=(v,el)=>{if(!cur||left<=0)return;const ok=v===cur.truth;grade(cur.c.id,ok);result(ok,el||$(".card"),6);
+    if(!ok)wrongLog(cur.c,cur.truth?"（原文正確）":`原文 ${cur.orig}，被改成 ${cur.bad}`);setTimeout(nextQ,ok?220:650);cur=null};
+  const key=e=>{if(e.key==="ArrowLeft")answer(true);if(e.key==="ArrowRight")answer(false)};
+  document.addEventListener("keydown",key);
+  timer=setInterval(()=>{left--;const t=$("#tl");if(t)t.textContent=left;const p=view.querySelector(".progress i");if(p)p.style.width=left/60*100+"%";
+    if(left<=0){clearInterval(timer);document.removeEventListener("keydown",key);finish()}},1000);
+  nextQ();
+}
+function finish(){
+  S.xp+=G.score;S.best=Math.max(S.best,G.score);bumpStreak();save();hud();
+  const acc=G.n?Math.round(G.ok/G.n*100):0;
+  view.innerHTML=`<div class="qwrap"><div class="glass res">
+    <div style="color:var(--muted);font-size:13px">本輪得分</div><div class="big">${G.score}</div>
+    <div class="stats"><div class="stat"><b>${acc}%</b><small>正確率</small></div><div class="stat"><b>${G.maxCombo}</b><small>最高連擊</small></div><div class="stat"><b>${streakShown()}</b><small>連續天數</small></div></div>
+    ${G.wrong.length?`<div class="sec">答錯的（明天會再出現）</div><div class="wl">${G.wrong.map(w=>`<div class="wi"><small>${esc(sname(w.c.law))}§${esc(w.c.no)}　${esc(w.c.q||w.c.head||"")}</small><br>${esc(w.ans)}</div>`).join("")}</div>`:`<p style="margin-top:14px">全對，太強了 🎉</p>`}
+    <div class="btns"><button class="btn" id="hm">回首頁</button><button class="btn pri" id="ag">再來一輪</button></div></div></div>`;
+  $("#hm").onclick=home;$("#ag").onclick=()=>start(mode);
+  if(G.score>0)confetti($(".res"),24);window.scrollTo(0,0);
+}
+hud();home();
+})();
+</script>
+
+<!-- 背景：方塊海（Three.js，載入失敗時只顯示漸層） -->
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const canvas=document.getElementById('scene');
+const mobile=Math.min(innerWidth,innerHeight)<700;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.5:2));renderer.setSize(innerWidth,innerHeight);
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x05070a,26,78);
+const cam=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,.1,200);
+cam.position.set(0,15,30);cam.lookAt(0,0,0);
+scene.add(new THREE.AmbientLight(0xc4d0d6,.9));
+const hemi=new THREE.HemisphereLight(0x5ff3e0,0x121c20,1.1);scene.add(hemi);
+const key=new THREE.DirectionalLight(0xffffff,3.2);key.position.set(5,12,8);scene.add(key);
+const rim=new THREE.DirectionalLight(0x48f7dd,3);rim.position.set(-9,-2,4);scene.add(rim);
+const N=mobile?30:48,COUNT=N*N,SP=1.05,size=mobile?.78:.6;
+const mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(size,size,size),
+  new THREE.MeshStandardMaterial({roughness:.25,metalness:.38,emissive:0x0f3c37,emissiveIntensity:1}),COUNT);
+mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(mesh);
+const gray=new THREE.Color(0x9aa6b0),col=new THREE.Color(),tA=new THREE.Color(0x48f7dd),tB=new THREE.Color(0x4f8bff);
+const curA=tA.clone(),curB=tB.clone();
+function paint(){for(let i=0;i<COUNT;i++){const u=(i%N)/(N-1),v=Math.floor(i/N)/(N-1);
+  col.copy(gray).lerp(curA,.25+.55*u).lerp(curB,.45*v);mesh.setColorAt(i,col)}mesh.instanceColor.needsUpdate=true;
+  rim.color.copy(curA);hemi.color.copy(curA);mesh.material.emissive.copy(curA).multiplyScalar(.22)}
+paint();
+let tier=0,energy=0,amp=2.2,ampT=2.2,speed=.55,speedT=.55,colorT=0;
+window.FX={setTier(t,a,b){tier=t;tA.set(a);tB.set(b);colorT=1;ampT=2.2+t*.7;speedT=.55+t*.18},pulse(s){energy=s}};
+const mouse={x:0,y:0,tx:0,ty:0};addEventListener('pointermove',e=>{mouse.tx=e.clientX/innerWidth*2-1;mouse.ty=e.clientY/innerHeight*2-1});
+const dummy=new THREE.Object3D(),clock=new THREE.Clock();
+function frame(){
+  const t=clock.getElapsedTime()*(reduce?.25:1);
+  amp+=(ampT-amp)*.03;speed+=(speedT-speed)*.03;energy*=.93;
+  if(colorT>0){curA.lerp(tA,.06);curB.lerp(tB,.06);colorT-=.02;paint()}
+  const e=energy;
+  for(let i=0;i<COUNT;i++){const gx=i%N,gz=Math.floor(i/N),x=(gx-N/2)*SP,z=(gz-N/2)*SP,d=Math.hypot(x,z);
+    let y=(Math.sin(x*.22+t*speed*2)+Math.cos(z*.19+t*speed*1.6))*amp*.5;
+    y+=Math.max(e,0)*Math.sin(d*.5-t*8)*2.2*Math.exp(-d*.04);   // 答對：波紋擴散
+    y+=Math.min(e,0)*Math.exp(-d*.08)*3;                         // 答錯：中心下陷
+    dummy.position.set(x,y,z);const s=1+Math.max(e,0)*.35*Math.exp(-d*.05);dummy.scale.setScalar(s);
+    dummy.rotation.set(y*.08,t*.05+gx*.01,0);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix)}
+  mesh.instanceMatrix.needsUpdate=true;
+  mouse.x+=(mouse.tx-mouse.x)*.04;mouse.y+=(mouse.ty-mouse.y)*.04;
+  mesh.rotation.y=t*.03+mouse.x*.25;cam.position.y=15-mouse.y*3;cam.lookAt(0,0,0);
+  renderer.render(scene,cam);requestAnimationFrame(frame)}
+frame();
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body>
+</html>
