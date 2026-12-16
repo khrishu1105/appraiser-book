@@ -290,6 +290,7 @@ function cards(){
 const NUMRE=/\d+(?:\.\d+)?(?:\s*\/\s*\d+)?/g;
 function numTokens(s){const t=[];let m;NUMRE.lastIndex=0;
   while((m=NUMRE.exec(s))){const pre=s[m.index-1]||"",post=s.slice(m.index+m[0].length,m.index+m[0].length+1);
+    if(m[0]==="375")continue; // 三七五減租是法規名稱，不是數量
     if(pre==="§"||/[條項款號]/.test(post)||/釋字\s*$/.test(s.slice(Math.max(0,m.index-3),m.index)))continue;
     if(/^\d{2,3}$/.test(m[0])&&post==="年"&&+m[0]>=80)continue; // 民國年份不考
     t.push({s:m[0],i:m.index});}
