@@ -16,28 +16,34 @@
   --glass:rgba(255,255,255,.055); --glass2:rgba(255,255,255,.09); --line:rgba(255,255,255,.16);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%;background:var(--ink);color:var(--paper);
+html,body{margin:0;min-height:100%;background:var(--bg2);color:var(--paper);
   font-family:"Noto Sans TC",-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif}
 body{overflow-x:hidden}
 /* 背景：Three.js 方塊海＋備援漸層 */
+@property --bg1{syntax:"<color>";inherits:true;initial-value:#0b1a2a}
+@property --bg2{syntax:"<color>";inherits:true;initial-value:#05070a}
+@property --acc{syntax:"<color>";inherits:true;initial-value:#48f7dd}
+@property --acc2{syntax:"<color>";inherits:true;initial-value:#4f8bff}
+@property --vig{syntax:"<color>";inherits:true;initial-value:rgba(5,7,10,.72)}
+:root{transition:--bg1 3s,--bg2 3s,--acc 3s,--acc2 3s,--vig 3s}
 #bgfx{position:fixed;inset:0;z-index:0;
-  background:radial-gradient(1200px 700px at 20% 10%,color-mix(in srgb,var(--acc) 18%,transparent),transparent 60%),
-             radial-gradient(900px 600px at 90% 90%,color-mix(in srgb,var(--acc2) 18%,transparent),transparent 60%),var(--ink);
-  transition:background 1.2s;background-size:160% 160%;animation:bgdrift 18s ease-in-out infinite alternate}
+  background:radial-gradient(1200px 700px at 20% 10%,color-mix(in srgb,var(--acc) 26%,transparent),transparent 60%),
+             radial-gradient(900px 600px at 90% 90%,color-mix(in srgb,var(--acc2) 26%,transparent),transparent 60%),
+             linear-gradient(160deg,var(--bg1),var(--bg2));background-size:160% 160%;animation:bgdrift 18s ease-in-out infinite alternate}
 @keyframes bgdrift{0%{background-position:0% 0%}100%{background-position:100% 100%}}
-#bgfx::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,10,0) 0%,rgba(5,7,10,.55) 70%,rgba(5,7,10,.85) 100%)}
+#bgfx::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--bg2) 55%,transparent) 75%,color-mix(in srgb,var(--bg2) 85%,transparent) 100%)}
 body.urgent #bgfx{animation:urgent 1s ease-in-out infinite}
 @keyframes urgent{50%{filter:brightness(1.5) saturate(1.4)}}
 #scene{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;display:block}
 .vign{position:fixed;inset:0;z-index:2;pointer-events:none;
-  background:radial-gradient(ellipse at center,transparent 35%,rgba(5,7,10,.72) 100%)}
+  background:radial-gradient(ellipse at center,transparent 40%,var(--vig) 100%)}
 #flash{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .35s}
 .app{position:relative;z-index:5;max-width:760px;margin:0 auto;padding:0 16px 60px}
 
 /* 頂列 */
 .top{display:flex;align-items:center;gap:10px;padding:14px 0 10px;position:sticky;top:0;z-index:6}
 .back{color:var(--paper);text-decoration:none;font-size:14px;padding:8px 12px;border:1px solid var(--line);
-  border-radius:12px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  border-radius:12px;background:rgba(8,12,18,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .top h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.04em;flex:1;white-space:nowrap}
 .top h1 em{font-style:normal;color:var(--acc);transition:color 1s}
 .hud{display:flex;gap:6px}
@@ -181,7 +187,10 @@ input.blank{font:inherit;font-size:16px;width:5.5em;text-align:center;color:#fff
 .pill{font-family:"Rajdhani",sans-serif;font-weight:700;letter-spacing:.08em;display:inline-flex;align-items:center;gap:5px}
 .pill b{font-family:"Orbitron",sans-serif}
 .pill svg{width:14px;height:14px;color:#ffb35a;filter:drop-shadow(0 0 4px #ff8a3d)}
-.top h1{font-weight:900}
+.top h1{font-weight:900;flex:0 1 auto;padding:7px 12px;border-radius:12px;background:rgba(8,12,18,.55);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.top .hud{margin-left:auto}
+.pill{background:rgba(8,12,18,.55)}
+.qwrap>.timer,.qwrap>.progress+.timer{text-shadow:0 1px 6px rgba(0,0,0,.8)}
 .btn{font-weight:800;letter-spacing:.06em}
 .btn.pri{position:relative;overflow:hidden;box-shadow:0 0 18px color-mix(in srgb,var(--acc) 55%,transparent),0 6px 20px rgba(0,0,0,.35)}
 .btn.pri::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;transform:skewX(-20deg);
@@ -381,8 +390,24 @@ const THEMES={home:["#48f7dd","#4f8bff"],daily:["#48f7dd","#9b7bff"],cloze:["#4f
   tf:["#ff6a4f","#ffb35a"],order:["#ffc94a","#ff8a3d"],choice:["#3ee08f","#2fd4ff"]};
 let G={score:0,combo:0,maxCombo:0,ok:0,n:0,wrong:[],tier:0};
 function tierOf(s){let t=0;TIERS.forEach((x,i)=>{if(s>=x.at)t=i});return t}
-function applyTheme(k){const [a,b]=THEMES[k]||THEMES.home;const r=document.documentElement.style;r.setProperty("--acc",a);r.setProperty("--acc2",b);
-  window.FX&&FX.setTheme(k,a,b); document.body.classList.remove("urgent"); window.FX&&FX.setUrgency(0);}
+const LOBBY=[ // 大廳輪播：[名稱, 主色, 副色, 背景亮處, 背景暗處, 暈影]
+  ["深海","#48f7dd","#4f8bff","#0c2236","#05070a","rgba(5,7,10,.72)"],
+  ["夕陽","#ff9a5c","#ff5a9e","#4a1838","#1a0716","rgba(26,7,22,.7)"],
+  ["極光","#9bff6a","#9b7bff","#0f3a34","#0b0d24","rgba(8,10,30,.7)"],
+  ["琥珀","#ffd36a","#ff7a3d","#3d2a10","#140c04","rgba(20,12,4,.7)"],
+  ["晨霧","#ff7ab8","#7b6bff","#efe6fb","#c4d0f0","rgba(120,110,170,.35)"],
+  ["薄荷","#14b8a6","#3b82f6","#e3f6f3","#a9d4dc","rgba(40,90,110,.32)"],
+  ["莓果","#ff4f8b","#ffb35a","#2a0f2e","#0e0614","rgba(14,6,20,.72)"]];
+let lobbyTimer=null,lobbyI=Math.floor(Math.random()*LOBBY.length);
+function setBg(a,b,b1,b2,v){const r=document.documentElement.style;r.setProperty("--acc",a);r.setProperty("--acc2",b);r.setProperty("--bg1",b1);r.setProperty("--bg2",b2);r.setProperty("--vig",v);
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=b2;}
+function lobbyStep(){const L=LOBBY[lobbyI%LOBBY.length];setBg(L[1],L[2],L[3],L[4],L[5]);window.__lastTheme=["home",L[1],L[2],L[4]];window.FX&&FX.setTheme(...window.__lastTheme);lobbyI++;}
+window.__lobbyStep=lobbyStep;
+function lobbyStart(){clearInterval(lobbyTimer);lobbyStep();lobbyTimer=setInterval(lobbyStep,12000)}
+function applyTheme(k){clearInterval(lobbyTimer);document.body.classList.remove("urgent");window.FX&&FX.setUrgency(0);
+  if(k==="home"){lobbyStart();return}
+  const [a,b]=THEMES[k]||THEMES.home;setBg(a,b,"#0c1622","#05070a","rgba(5,7,10,.72)");
+  window.__lastTheme=[k,a,b,"#05070a"];window.FX&&FX.setTheme(k,a,b,"#05070a"); document.body.classList.remove("urgent"); window.FX&&FX.setUrgency(0);}
 function applyTier(t,announce){window.FX&&FX.setTier(t);
   if(announce){const d=document.createElement("div");d.className="tierup";d.textContent=TIERS[t].n;document.body.appendChild(d);setTimeout(()=>d.remove(),1700)}}
 function hud(){$("#hScore").textContent=G.score;$("#hCombo").textContent=G.combo;$("#hStreak").textContent=streakShown()}
@@ -561,7 +586,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.6:2));renderer.setSize(innerWidth,innerHeight);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
-const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x05070a,22,62);
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x05070a,22,62);const fogT=new THREE.Color(0x05070a);
 const cam=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,200);cam.position.set(0,3,30);
 // 燈光：一盞會繞場的彩色點光 → 明暗、景深
 scene.add(new THREE.AmbientLight(0x9fb0bc,.35));
@@ -594,12 +619,13 @@ function paint(){for(let i=0;i<COUNT;i++){col.copy(cA).lerp(cB,rand(i+21));if(sp
   mat.emissive.copy(cA).multiplyScalar(.05+tier*.035+urg*.15)}
 paint();
 window.FX={
-  setTheme(k,a,b){form=F[k]?k:'home';tA.set(a);tB.set(b);recolor=1},
+  setTheme(k,a,b,fog){form=F[k]?k:'home';tA.set(a);tB.set(b);if(fog)fogT.set(fog);recolor=1},
   setTier(t){tier=t;paint()},
   setUrgency(u){urg=u;paint()},
   pulse(s){energy=s}
 };
 let recolor=0;
+if(window.__lastTheme)window.FX.setTheme(...window.__lastTheme);
 const cur=new Float32Array(COUNT*3);for(let i=0;i<COUNT;i++){cur[i*3]=(rand(i)-.5)*60;cur[i*3+1]=(rand(i+1)-.5)*40;cur[i*3+2]=(rand(i+2)-.5)*40}
 const mouse={x:0,y:0,tx:0,ty:0};addEventListener('pointermove',e=>{mouse.tx=e.clientX/innerWidth*2-1;mouse.ty=e.clientY/innerHeight*2-1});
 let CD=innerWidth<700?44:30;addEventListener('resize',()=>{CD=innerWidth<700?44:30});
@@ -607,7 +633,8 @@ const dummy=new THREE.Object3D(),clock=new THREE.Clock();
 function frame(){
   const dt=Math.min(clock.getDelta(),.05);const t=clock.elapsedTime*(reduce?.3:1);
   SPEED+=((1+tier*.18+urg*1.6)-SPEED)*.05;energy*=.92;
-  if(recolor>0){cA.lerp(tA,.07);cB.lerp(tB,.07);recolor-=.015;paint()}
+  scene.fog.color.lerp(fogT,.03);
+  if(recolor>0){cA.lerp(tA,.05);cB.lerp(tB,.05);recolor-=.01;paint()}
   const fn=F[form],ease=form==='tf'?.12:.045,e=energy;
   for(let i=0;i<COUNT;i++){
     let [x,y,z]=fn(i,t*SPEED);
