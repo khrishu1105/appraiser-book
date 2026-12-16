@@ -326,6 +326,7 @@ body.comic .note[style]{background:#fff;border:2px solid #16161d;border-radius:8
 <script src="essay.js"></script>
 <script src="plain.js"></script>
 <script src="ekw.js"></script>
+<script src="chq.js"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s), view=$("#view");
@@ -369,7 +370,7 @@ const KEY="appraiser-play-v1";
 const today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)};
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
 S.srs=S.srs||{}; S.groups=S.groups||["thy","law","apr"]; if(!S.thyV1){if(!S.groups.includes("thy"))S.groups.unshift("thy");S.thyV1=1;} S.starOnly=!!S.starOnly; S.xp=S.xp||0; S.best=S.best||0;
-S.streak=S.streak||{last:0,n:0}; S.wrong=S.wrong||{}; S.style=S.style||"comic";
+S.streak=S.streak||{last:0,n:0}; S.wrong=S.wrong||{}; S.read=S.read||{}; S.style=S.style||"comic";
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const IV=[0,1,3,7,14,30,60];
 function grade(id,ok,soft){ // ok:true/false；soft=模糊
@@ -510,7 +511,7 @@ function buildSession(mode){
 
 /* ---------- 分數／特效 ---------- */
 const TIERS=[{at:0,n:"LV1 起步"},{at:60,n:"LV2 漸入佳境"},{at:150,n:"LV3 手感來了"},{at:280,n:"LV4 火力全開"},{at:450,n:"LV5 估價之神"}];
-const THEMES={essay:["#7c5cff","#ff4f87"],plain:["#00b894","#ffb020"],wrong:["#ff4f6d","#ffb020"],home:["#48f7dd","#4f8bff"],daily:["#48f7dd","#9b7bff"],cloze:["#4fb3ff","#6b7bff"],spot:["#c06bff","#ff5a9e"],
+const THEMES={chapter:["#ff8a00","#7c5cff"],essay:["#7c5cff","#ff4f87"],plain:["#00b894","#ffb020"],wrong:["#ff4f6d","#ffb020"],home:["#48f7dd","#4f8bff"],daily:["#48f7dd","#9b7bff"],cloze:["#4fb3ff","#6b7bff"],spot:["#c06bff","#ff5a9e"],
   tf:["#ff6a4f","#ffb35a"],order:["#ffc94a","#ff8a3d"],choice:["#3ee08f","#2fd4ff"]};
 let G={score:0,combo:0,maxCombo:0,ok:0,n:0,wrong:[],tier:0};
 function tierOf(s){let t=0;TIERS.forEach((x,i)=>{if(s>=x.at)t=i});return t}
@@ -579,6 +580,7 @@ function home(){
     <div class="stats"><div class="stat"><b>${due}</b><small>今日到期</small></div><div class="stat"><b>${learned}</b><small>已記住</small></div><div class="stat"><b>${S.best}</b><small>最高分</small></div></div>
   </section>
   <div class="tiles">
+    <button class="glass tile main" data-m="chapter" style="grid-column:1/-1">${ICON.thy}<span><span class="lbl mtext">CHAPTER · 許文昌</span><b>章節練習</b><small>讀完一個單元就按「讀完了」，馬上做該單元的簡答＋申論</small></span><span class="cnt" style="color:var(--acc)">${Object.keys(S.read).length}</span></button>
     <button class="glass tile main" data-m="daily">${ICON.daily}<span><span class="lbl mtext">DAILY · 10</span><b>今日練習</b><small>到期的題目優先、題型混合；考過的條文出現機率較高</small></span></button>
     <button class="glass tile wide" data-m="wrong">${ICON.spot}<span><span class="lbl mtext">REVIEW</span><b>錯題本</b><small>答錯的都在這，答對 2 次才移出</small></span><span class="cnt">${Object.keys(S.wrong).length}</span></button>
     <button class="glass tile" data-m="cloze">${ICON.cloze}<span><span class="lbl mtext">CLOZE</span><b>數字填空</b><small>期限、比例、稅率</small></span></button>
@@ -597,7 +599,7 @@ function home(){
     <div class="chips"><button class="chip ${comic()?"on":""}" data-st="comic">💥 漫畫</button><button class="chip ${!comic()?"on":""}" data-st="tech">✦ 科技</button></div>
     <p class="note">目前題庫 <b>${C.length}</b> 題（來自課本各條的「重點」）＋程序題 <b>${procs().length}</b> 題＋理論選擇題 <b>${mcqs().length}</b> 題。紀錄只存在這台裝置。</p>
   </section>`;
-  view.querySelectorAll(".tile").forEach(b=>b.onclick=()=>b.dataset.m==="wrong"?wrongBook():start(b.dataset.m));
+  view.querySelectorAll(".tile").forEach(b=>b.onclick=()=>b.dataset.m==="wrong"?wrongBook():b.dataset.m==="chapter"?chapterView():start(b.dataset.m));
   view.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{S.style=b.dataset.st;save();applyStyle();home()});
   view.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const k=b.dataset.g;S.groups=S.groups.includes(k)?S.groups.filter(x=>x!==k):[...S.groups,k];if(!S.groups.length)S.groups=[k];save();home()});
   $("#star").onclick=()=>{S.starOnly=!S.starOnly;save();home()};
@@ -813,6 +815,41 @@ function plainRound(){
     after:arts.map(x=>{const g=(GIST[x.l]||{})[x.no];return plainOf(x.l,x.no)+(g?`<div class="ans"><span class="lb">課本重點　${esc(sname(x.l))}§${esc(x.no)}</span>${esc(g.k)}</div>`:"")}).join(""),
     wrongItem:{id:"p2|"+a.l+"|"+a.no,law:a.l,no:a.no,q:"白話翻譯："+head},
     next:plainRound});
+}
+/* ---------- 章節練習 ---------- */
+function unitOf(k){for(const b of CHQ.books)for(const u of b.units)if(u.key===k)return {b,u};return null}
+function chapterView(){
+  stopRound();setBack(true);applyTheme("chapter");
+  view.innerHTML=`<div class="qwrap" style="justify-content:flex-start;padding-top:8px"><section class="glass res">
+    <div class="lbl en mtext" style="font-size:12px;letter-spacing:.3em">CHAPTER</div><div class="big cn" style="font-size:34px">章節練習</div>
+    <p class="note" style="margin:0 0 6px">讀完一個單元按「讀完了」，再按「練習」做簡答＋申論（關鍵字給分）。</p>
+    ${CHQ.books.map(b=>`<div class="sec" style="margin-top:14px">${esc(b.book)}</div><div class="wbk">${b.units.map(u=>{const r=S.read[u.key];const done=Object.keys(S.srs).filter(k=>k.startsWith("c|"+u.key+"|")).length;
+      return `<div class="wi" style="background:none"><small>${esc(u.ch)}　p.${esc(u.pg)}${r?`　✅ 讀完 ${esc(r)}`:""}${done?`　練過 ${done}/${u.qs.length}`:""}</small><b>${esc(u.u)}</b>
+      <div class="btns" style="margin-top:8px"><button class="btn" data-rd="${u.key}">${r?"取消讀完":"讀完了 ✓"}</button><button class="btn pri" data-go="${u.key}">練習 ${u.qs.length} 題 →</button></div></div>`}).join("")}</div>
+      ${(b.pending||[]).length?`<p class="note">還沒有題組：${b.pending.map(esc).join("、")}。讀到時拍 2～3 張重點頁給 Claude 就能補。</p>`:""}`).join("")}
+    <div class="btns"><button class="btn" id="chm">回大廳</button></div></section></div>`;
+  view.querySelectorAll("[data-rd]").forEach(b=>b.onclick=()=>{const k=b.dataset.rd;if(S.read[k])delete S.read[k];else{const d=new Date();S.read[k]=(d.getMonth()+1)+"/"+d.getDate()}save();chapterView()});
+  view.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>chapterRound(b.dataset.go));
+  $("#chm").onclick=home;window.scrollTo(0,0);
+}
+function chapterRound(key){
+  const {u}=unitOf(key);mode="chapter";G={score:0,combo:0,maxCombo:0,ok:0,n:0,wrong:[],tier:0};applyTheme("chapter");applyTier(0,false);hud();setBack(true);
+  if(!S.read[key]){const d=new Date();S.read[key]=(d.getMonth()+1)+"/"+d.getDate();save()}
+  const items=shuffle(u.qs.map((q,i)=>({kind:"s",q,i})));
+  const kws=(CHQ.essayMap||{})[key]||[];
+  const es=(window.ESSAY||[]).filter(e=>e.subj==="theory"&&kws.some(k=>e.q.includes(k))).slice(0,2);
+  es.forEach(e=>items.push({kind:"e",e}));
+  let idx=0;
+  const step=()=>{if(idx>=items.length){finish();const ag=$("#ag");if(ag){ag.textContent="再練一次";ag.onclick=()=>chapterRound(key)}return}
+    const it=items[idx++];const tag=`<div class="tag"><span class="t">${esc(u.u)}</span><span class="st">${idx} / ${items.length}</span></div>`;
+    if(it.kind==="s"){writer({key:"c|"+key+"|"+it.i,srsId:"c|"+key+"|"+it.i,points:it.q.p,tag,title:esc(it.q.q),body:"",
+        after:`<div class="ans" style="margin-top:12px"><span class="lb">參考答案</span>${esc(it.q.a)}</div>`,
+        wrongItem:{id:"c|"+key+"|"+it.i,law:"章節",no:u.u,q:it.q.q,thy:true},next:step})}
+    else{const e=it.e;writer({key:"e|"+e.id,srsId:"e|"+e.id,points:(window.EKW[e.id]&&EKW[e.id].length)?EKW[e.id]:heurKW(e.frame),tag:tag.replace("</div>",'<span class="st">申論</span></div>'),title:esc(e.q),body:"",
+        after:`<div class="sec" style="margin-top:14px">參考答題架構</div><div class="frame">${mdLite(e.frame)}</div>`,
+        wrongItem:{id:"e|"+e.id,law:"申論",no:e.src,q:e.q},onScored:v=>saveMyNote("essay|"+e.id,v),next:step})}
+    const sk=$("#skip");if(sk)sk.textContent="跳過";};
+  step();
 }
 function finish(){
   S.xp+=G.score;S.best=Math.max(S.best,G.score);bumpStreak();save();hud();
