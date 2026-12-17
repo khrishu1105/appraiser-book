@@ -204,6 +204,9 @@ input.blank{font:inherit;font-size:16px;width:5.5em;text-align:center;color:#fff
 .tag .t{font-family:"Rajdhani","Noto Sans TC",sans-serif;font-weight:700;letter-spacing:.04em}
 .tile.wide{grid-column:span 2;aspect-ratio:auto;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:16px 18px}
 .tile.main{grid-column:span 3}
+.clz{font:inherit;font-size:15px;padding:2px 8px;margin:0 3px;border:none;border-bottom:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent);color:inherit;border-radius:6px 6px 0 0;outline:none}
+.clz.bok{border-color:var(--good);background:color-mix(in srgb,var(--good) 18%,transparent)}.clz.bng{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent);text-decoration:line-through}
+body.comic .clz{border-bottom-color:#16161d}details.bk>summary{list-style:none}details.bk>summary::before{content:'▸ ';}details.bk[open]>summary::before{content:'▾ '}
 .essay-ta{width:100%;min-height:210px;font:inherit;font-size:15.5px;line-height:1.8;padding:12px 14px;border-radius:12px;resize:vertical;
   border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--paper);outline:none}
 .essay-ta:focus{border-color:var(--acc)}
@@ -828,37 +831,87 @@ function plainRound(){
 }
 /* ---------- 章節練習 ---------- */
 function unitOf(k){for(const b of CHQ.books)for(const u of b.units)if(u.key===k)return {b,u};return null}
+const TNAME={def:"名詞定義",cloze:"整句填空",mcq:"觀念選擇",calc:"計算",short:"簡答",essay:"申論"};
+const TORDER=["def","cloze","mcq","calc","short","essay"];
+function unitItems(u){return (window.CHQD&&CHQD[u.key])||[]}
+const chqLoaded={};
+function loadBook(b,cb){if(chqLoaded[b.file])return cb();const sc=document.createElement("script");sc.src=b.file;sc.onload=()=>{chqLoaded[b.file]=1;cb()};sc.onerror=()=>{view.innerHTML=`<div class="qwrap"><div class="glass res"><p>題目載入失敗，請確認網路後再試。</p><div class="btns"><button class="btn pri" id="rt">重試</button></div></div></div>`;$("#rt").onclick=()=>loadBook(b,cb)};document.head.appendChild(sc)}
 function chapterView(){
   stopRound();setBack(true);applyTheme("chapter");
+  const open=S.chOpen||"";
+  const unitRow=u=>{const r=S.read[u.key],done=Object.keys(S.srs).filter(k=>k.startsWith("c|"+u.key+"|")).length,cnt=u.cnt||{},its={length:u.n||0};
+    return `<div class="wi" style="background:none"><small>${u.pg?"p."+esc(u.pg)+"　":""}${r?`✅ 讀完 ${esc(r)}　`:""}${done?`練過 ${done}/${its.length}`:""}</small><b>${esc(u.u)}</b>
+      <small style="display:block;margin-top:4px;opacity:.8">${TORDER.filter(t=>cnt[t]).map(t=>TNAME[t]+" "+cnt[t]).join("・")}</small>
+      <div class="btns" style="margin-top:8px"><button class="btn" data-rd="${u.key}">${r?"取消讀完":"讀完了 ✓"}</button><button class="btn pri" data-go="${u.key}">練習 ${its.length} 題 →</button></div></div>`};
   view.innerHTML=`<div class="qwrap" style="justify-content:flex-start;padding-top:8px"><section class="glass res">
     <div class="lbl en mtext" style="font-size:12px;letter-spacing:.3em">CHAPTER</div><div class="big cn" style="font-size:34px">章節練習</div>
-    <p class="note" style="margin:0 0 6px">讀完一個單元按「讀完了」，再按「練習」做簡答＋申論（關鍵字給分）。</p>
-    ${CHQ.books.map(b=>`<div class="sec" style="margin-top:14px">${esc(b.book)}</div><div class="wbk">${b.units.map(u=>{const r=S.read[u.key];const done=Object.keys(S.srs).filter(k=>k.startsWith("c|"+u.key+"|")).length;
-      return `<div class="wi" style="background:none"><small>${esc(u.ch)}　p.${esc(u.pg)}${r?`　✅ 讀完 ${esc(r)}`:""}${done?`　練過 ${done}/${u.qs.length}`:""}</small><b>${esc(u.u)}</b>
-      <div class="btns" style="margin-top:8px"><button class="btn" data-rd="${u.key}">${r?"取消讀完":"讀完了 ✓"}</button><button class="btn pri" data-go="${u.key}">練習 ${u.qs.length} 題 →</button></div></div>`}).join("")}</div>
-      ${(b.pending||[]).length?`<p class="note">還沒有題組：${b.pending.map(esc).join("、")}。讀到時拍 2～3 張重點頁給 Claude 就能補。</p>`:""}`).join("")}
+    <p class="note" style="margin:0 0 6px">讀完課本一個單元，按「讀完了」，再按「練習」：名詞定義 → 整句填空 → 觀念選擇 → 計算 → 簡答 → 申論。</p>
+    ${CHQ.books.map((b,bi)=>{const chs=[];for(const u of b.units){let g=chs.find(x=>x.ch===u.ch);if(!g)chs.push(g={ch:u.ch,us:[]});g.us.push(u)}
+      const nRead=b.units.filter(u=>S.read[u.key]).length;
+      return `<details class="bk" ${open===b.book?"open":""} data-bk="${esc(b.book)}"><summary class="sec" style="margin-top:14px;cursor:pointer">${esc(b.book)}　<small style="opacity:.7">${nRead}/${b.units.length} 單元讀完</small></summary>
+      ${b.note?`<p class="note">${esc(b.note)}</p>`:""}
+      ${chs.map(g=>`<div class="sec" style="font-size:13px;opacity:.85;margin-top:10px">${esc(g.ch)}</div><div class="wbk">${g.us.map(unitRow).join("")}</div>`).join("")}
+      ${(b.pending||[]).length?`<p class="note">還沒有題組：${b.pending.map(esc).join("、")}</p>`:""}</details>`}).join("")}
     <div class="btns"><button class="btn" id="chm">回大廳</button></div></section></div>`;
+  view.querySelectorAll("details.bk").forEach(d=>d.addEventListener("toggle",()=>{if(d.open){S.chOpen=d.dataset.bk;save()}}));
   view.querySelectorAll("[data-rd]").forEach(b=>b.onclick=()=>{const k=b.dataset.rd;if(S.read[k])delete S.read[k];else{const d=new Date();S.read[k]=(d.getMonth()+1)+"/"+d.getDate()}save();chapterView()});
   view.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>chapterRound(b.dataset.go));
   $("#chm").onclick=home;window.scrollTo(0,0);
 }
-function chapterRound(key){
-  const {u}=unitOf(key);mode="chapter";G={score:0,combo:0,maxCombo:0,ok:0,n:0,wrong:[],tier:0};applyTheme("chapter");applyTier(0,false);hud();setBack(true);
+function chq_md(t){return mdLite(String(t||""))}
+function chapterRound(key){const ub=unitOf(key);if(!ub)return chapterView();if(!chqLoaded[ub.b.file])return loadBook(ub.b,()=>chapterRound(key));
+  const {u}=ub;mode="chapter";G={score:0,combo:0,maxCombo:0,ok:0,n:0,wrong:[],tier:0};applyTheme("chapter");applyTier(0,false);hud();setBack(true);
   if(!S.read[key]){const d=new Date();S.read[key]=(d.getMonth()+1)+"/"+d.getDate();save()}
-  const items=shuffle(u.qs.map((q,i)=>({kind:"s",q,i})));
-  const kws=(CHQ.essayMap||{})[key]||[];
-  const es=(window.ESSAY||[]).filter(e=>e.subj==="theory"&&kws.some(k=>e.q.includes(k))).slice(0,2);
-  es.forEach(e=>items.push({kind:"e",e}));
+  const all=unitItems(u).map((q,i)=>({q,i}));
+  const items=[];for(const t of TORDER)items.push(...shuffle(all.filter(x=>x.q.t===t)));
   let idx=0;
-  const step=()=>{if(idx>=items.length){finish();const ag=$("#ag");if(ag){ag.textContent="再練一次";ag.onclick=()=>chapterRound(key)}return}
-    const it=items[idx++];const tag=`<div class="tag"><span class="t">${esc(u.u)}</span><span class="st">${idx} / ${items.length}</span></div>`;
-    if(it.kind==="s"){writer({key:"c|"+key+"|"+it.i,srsId:"c|"+key+"|"+it.i,points:it.q.p,tag,title:esc(it.q.q),body:"",
-        after:`<div class="ans" style="margin-top:12px"><span class="lb">參考答案</span>${esc(it.q.a)}</div>`,
-        wrongItem:{id:"c|"+key+"|"+it.i,law:"章節",no:u.u,q:it.q.q,thy:true},next:step})}
-    else{const e=it.e;writer({key:"e|"+e.id,srsId:"e|"+e.id,points:(window.EKW[e.id]&&EKW[e.id].length)?EKW[e.id]:heurKW(e.frame),tag:tag.replace("</div>",'<span class="st">申論</span></div>'),title:esc(e.q),body:"",
-        after:`<div class="sec" style="margin-top:14px">參考答題架構</div><div class="frame">${mdLite(e.frame)}</div>`,
-        wrongItem:{id:"e|"+e.id,law:"申論",no:e.src,q:e.q},onScored:v=>saveMyNote("essay|"+e.id,v),next:step})}
-    const sk=$("#skip");if(sk)sk.textContent="跳過";};
+  const step=()=>{if(idx>=items.length){finish();const ag=$("#ag");if(ag){ag.textContent="再練一次";ag.onclick=()=>chapterRound(key)}const hm=$("#hm");if(hm){hm.textContent="回章節";hm.onclick=chapterView}return}
+    const {q,i}=items[idx++];const id="c|"+key+"|"+i;
+    const tag=`<div class="tag"><span class="t">${esc(u.u)}</span><span class="st">${TNAME[q.t]||""}</span><span class="st">${idx} / ${items.length}</span></div>`;
+    const src=(q.src||[]).length?`<div style="margin-top:8px;font-size:12px;opacity:.7">出處：${q.src.map(esc).join("、")}</div>`:"";
+    const wi={id,law:"章節",no:u.u,q:q.q||(q.text||"").replace(/\{\{(.+?)\}\}/g,"＿＿"),thy:true};
+    if(q.t==="def"||q.t==="short"||q.t==="essay"){
+      writer({key:id,srsId:id,points:q.p||[],tag,title:esc(q.q),body:"",
+        after:q.t==="essay"?`<div class="sec" style="margin-top:14px">參考答題架構</div><div class="frame">${chq_md(q.frame||q.a)}</div>${src}`
+          :`<div class="ans" style="margin-top:12px"><span class="lb">參考答案</span>${chq_md(q.a)}</div>${src}`,
+        wrongItem:wi,next:step});
+      const sk=$("#skip");if(sk)sk.textContent="跳過";return}
+    const nx=()=>{$("#fb").insertAdjacentHTML("afterend",`<div class="btns"><button class="btn pri" id="nx2">下一題 →</button><button class="btn" id="hm2">回章節</button></div>`);$("#nx2").onclick=step;$("#hm2").onclick=chapterView;$("#nx2").focus()};
+    const shell=inner=>{view.innerHTML=`<div class="qwrap" style="justify-content:flex-start;padding-top:6px"><div class="glass card">${tag}${inner}<div class="fb" id="fb"></div></div></div>`;window.scrollTo(0,0)};
+    if(q.t==="cloze"){
+      const parts=[],bl=[];let last=0;const txt=q.text||"";for(const m of txt.matchAll(/\{\{(.+?)\}\}/g)){parts.push(esc(txt.slice(last,m.index)));const n=bl.length;bl.push(m[1]);
+        parts.push(`<input class="clz" data-b="${n}" autocomplete="off" style="width:${Math.min(14,Math.max(3,m[1].length+1))}em">`);last=m.index+m[0].length}
+      parts.push(esc(txt.slice(last)));
+      shell(`<p class="qt" style="font-size:15px;opacity:.8">把空格填完整（可寫同義的說法）</p><div class="body" style="line-height:2.4">${parts.join("")}</div>
+        <div class="btns"><button class="btn pri" id="chk">對答案</button><button class="btn" id="giv">不會，看答案</button></div>`);
+      const ins=[...view.querySelectorAll(".clz")];ins[0]&&ins[0].focus();
+      ins.forEach((x,j)=>x.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();(ins[j+1]||$("#chk")).focus();if(!ins[j+1])$("#chk").click()}});
+      const check=give=>{let hit=0;ins.forEach((x,j)=>{const b=bl[j],alts=[b,...((q.alt||{})[b]||[])],v=x.value.trim();
+          const ok=!give&&v&&alts.some(t=>hitTerm(v,t)||(NORM(v).length>=2&&NORM(t)===NORM(v)));if(ok)hit++;
+          x.disabled=true;x.classList.add(ok?"bok":"bng");if(!ok){x.insertAdjacentHTML("afterend",`<span class="blankbox bok" style="min-width:0">${esc(b)}</span>`)}});
+        const ok=hit===bl.length||(bl.length>=3&&hit>=bl.length-1);grade(id,ok);result(ok,$("#chk"),8+bl.length*2);if(!ok)wrongLog(wi,txt.replace(/\{\{(.+?)\}\}/g,"【$1】"));
+        $("#chk").parentElement.remove();
+        $("#fb").innerHTML=(ok?`<span class="ok">✓ ${hit}/${bl.length} 格正確</span>`:`<span class="ng">✗ ${hit}/${bl.length} 格正確</span>`)+src;nx()};
+      $("#chk").onclick=()=>check(false);$("#giv").onclick=()=>check(true);return}
+    if(q.t==="mcq"){const L="ABCD";
+      shell(`<p class="qt">${esc(q.q)}</p><div class="ord" style="margin-top:12px">${q.opts.map((o,j)=>`<button class="oi" data-o="${j}"><span class="n">${L[j]}</span><span>${esc(o)}</span></button>`).join("")}</div>`);
+      view.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const j=+b.dataset.o,ok=j===q.ans;
+        view.querySelectorAll("[data-o]").forEach(x=>{x.disabled=true;if(+x.dataset.o===q.ans)x.classList.add("ok")});if(!ok)b.classList.add("ng");
+        grade(id,ok);result(ok,b,10);if(!ok)wrongLog(wi,L[q.ans]+"："+q.opts[q.ans]);
+        $("#fb").innerHTML=(ok?`<span class="ok">✓ 正確</span>`:`<span class="ng">✗ 正確是 ${L[q.ans]}</span>`)+`<div class="ans" style="margin-top:8px"><span class="lb">解析</span>${chq_md(q.why)}</div>${src}`;nx()});return}
+    if(q.t==="calc"){
+      shell(`<p class="qt" style="font-size:16px;line-height:1.75">${chq_md(q.q)}</p>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px"><input class="clz" id="cv" inputmode="decimal" placeholder="你的答案" style="width:11em;text-align:right"><span>${esc(q.unit||"")}</span></div>
+        <p style="font-size:12px;opacity:.7;margin:6px 0 0">先在紙上列式計算，再填最後答案（容許誤差 ${((q.tol||0.005)*100).toFixed(1)}%，可含逗號）</p>
+        <div class="btns"><button class="btn pri" id="chk">對答案</button><button class="btn" id="giv">看解答</button></div>`);
+      const cv=$("#cv");cv.focus();cv.onkeydown=e=>{if(e.key==="Enter")$("#chk").click()};
+      const check=give=>{const v=parseFloat(cv.value.replace(/[,，\s]/g,""));const tol=Math.max(q.tol||0.005,0.001);
+        const ok=!give&&isFinite(v)&&Math.abs(v-q.ans)<=Math.abs(q.ans)*tol+1e-9;cv.disabled=true;cv.classList.add(ok?"bok":"bng");
+        grade(id,ok);result(ok,$("#chk"),15);if(!ok)wrongLog(wi,"答案 "+q.ans.toLocaleString()+" "+(q.unit||""));$("#chk").parentElement.remove();
+        $("#fb").innerHTML=(ok?`<span class="ok">✓ 正確</span>`:`<span class="ng">✗ 答案是 ${esc(q.ans.toLocaleString())} ${esc(q.unit||"")}</span>`)
+          +`<div class="ans" style="margin-top:8px"><span class="lb">解題步驟</span>${(q.steps||[]).map(s=>chq_md(s)).join("<br>")}</div>${src}`;nx()};
+      $("#chk").onclick=()=>check(false);$("#giv").onclick=()=>check(true);return}
+    step();};
   step();
 }
 function finish(){
