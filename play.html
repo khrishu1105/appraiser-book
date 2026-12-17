@@ -745,7 +745,11 @@ function tfRound(){
 /* ---------- 申論／白話：關鍵字給分 ---------- */
 const NORM=t=>String(t).replace(/[\s，。、；：「」『』（）()\-—→←…·,.;:!?！？*＊>＞]/g,"");
 const bigr=t=>{const o=[];for(let i=0;i<t.length-1;i++)o.push(t.slice(i,i+2));return o};
-function hitTerm(ans,term){const a=NORM(ans),k=NORM(term);if(!k)return false;if(a.includes(k))return true;if(k.length<4)return false;
+const NUMCH=/[0-9０-９零〇一二兩三四五六七八九十百千.．]/;
+function incl(a,k){if(!NUMCH.test(k[0]))return a.includes(k); // 數字開頭：前一字不能也是數字（避免「三十日」吃到「十日」）
+  for(let i=a.indexOf(k);i>=0;i=a.indexOf(k,i+1))if(i===0||!NUMCH.test(a[i-1]))return true;return false}
+function hitTerm(ans,term){const a=NORM(ans),k=NORM(term);if(!k)return false;if(incl(a,k))return true;if(k.length<4)return false;
+  const nums=k.match(/[0-9]+(?:\.[0-9]+)?/g)||[];if(nums.some(x=>!new RegExp("(^|[^0-9.])"+x.replace(".","\\.")+"(?![0-9])").test(a)))return false; // 含數字的要點，數字本身要寫對
   const bs=bigr(k);let n=0;for(const b of bs)if(a.includes(b))n++;return n/bs.length>=.6}
 function heurKW(frame){const out=[];for(const m of String(frame).matchAll(/\*\*(.+?)\*\*/g)){const t=m[1];
     if(/^[一二三四五六七八九十]+、|^結論|括號|^\(/.test(t))continue;
