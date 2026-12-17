@@ -448,7 +448,7 @@ function gen(type,c){
     const sp=span(type==="spot"?2:1); if(!sp)return null; const [a,b]=sp;
     const src=c.k.slice(a,b), pfx=a>0?"…":"", sfx=b<c.k.length?"…":"";
     const t=all.filter(x=>x.i>=a&&x.i<b).map(x=>({s:x.s,i:x.i-a}));
-    if(type==="cloze"){const x=pick(t);return {type,c,ans:x.s.replace(/\s/g,""),pre:pfx+src.slice(0,x.i),post:src.slice(x.i+x.s.length)+sfx}}
+    if(type==="cloze"){const once=t.filter(y=>src.indexOf(y.s)===src.lastIndexOf(y.s));if(!once.length)return null;const x=pick(once);return {type,c,ans:x.s.replace(/\s/g,""),pre:pfx+src.slice(0,x.i),post:src.slice(x.i+x.s.length)+sfx}}
     if(type==="spot"){if(t.length<2)return null;const wi=rnd(t.length);return {type,c,src,pfx,sfx,toks:t,wi,bad:mutate(t[wi].s)}}
     const truth=Math.random()<.5,full=pfx+src+sfx;
     if(truth)return {type,c,truth,text:full,full};
@@ -460,7 +460,7 @@ function gen(type,c){
     const segs=k=>k.split(/[；;。，,、]|→|＝|=|：/).map(x=>x.trim().replace(/^[①-⑳\d.()（）]+/,"")).filter(x=>x.length>=2&&x.length<=22&&bal(x)&&!/§|Ⅰ|Ⅱ|Ⅲ/.test(x)&&!/^[\d\s%‰/.]+$/.test(x));
     const mine=segs(c.k), others=ALLC.filter(x=>x.id!==c.id);
     const same=others.filter(x=>x.law===c.law), pool=same.length>20?same:others;
-    const okBlank=mine.filter(a=>{const i=c.k.indexOf(a);return i>=0&&bal(c.k.slice(0,i))});
+    const okBlank=mine.filter(a=>{const i=c.k.indexOf(a);return i>=0&&i===c.k.lastIndexOf(a)&&!c.q.includes(a)&&bal(c.k.slice(0,i))});
     if(okBlank.length&&Math.random()<.7){
       const ans=pick(okBlank), L=ans.length, dis=[];
       const add=sg=>{if(dis.length<3&&sg!==ans&&!dis.includes(sg)&&Math.abs(sg.length-L)<=Math.max(3,L*.7))dis.push(sg)};
@@ -470,9 +470,15 @@ function gen(type,c){
       if(dis.length>=3){const i=c.k.indexOf(ans);
         return {type,c,mode:"blank",pre:c.k.slice(0,i),post:c.k.slice(i+ans.length),opts:shuffle([ans,...dis]),ans}}
     }
-    const cut=t=>t.length>78?t.slice(0,76)+"…":t, dis=[];
-    for(const o of shuffle(pool)){if(dis.length>=3)break;const t=cut(o.k);if(t!==cut(c.k)&&!dis.includes(t))dis.push(t)}
-    if(dis.length<3)return null; const ans=cut(c.k);
+    // 「哪一句正確」：選項一律是完整一句（不截斷），干擾句取自相近主題
+    const sent=k=>k.split(/[；;。]/).map(x=>x.trim()).filter(x=>x.length>=8&&x.length<=70&&bal(x)&&!/§|Ⅰ|Ⅱ|Ⅲ/.test(x));
+    const bg2=t=>{const o=new Set();for(let i=0;i<t.length-1;i++)o.add(t.slice(i,i+2));return o};
+    const mineS=c.k.length<=70?[c.k]:sent(c.k); if(!mineS.length)return null;
+    const ans=pick(mineS), L=ans.length, qb2=bg2(c.q+c.k), dis=[];
+    const near2=pool.map(o=>{let n=0;for(const b of bg2(o.q+o.k))if(qb2.has(b))n++;return {o,n}}).sort((a,b)=>b.n-a.n).slice(0,30).map(x=>x.o);
+    for(const o of shuffle(near2)){if(dis.length>=3)break;for(const s of (o.k.length<=70?[o.k]:sent(o.k)))
+      if(dis.length<3&&!c.k.includes(s)&&!dis.includes(s)&&Math.abs(s.length-L)<=Math.max(12,L*.6)){dis.push(s);break}}
+    if(dis.length<3)return null;
     return {type,c,mode:"which",opts:shuffle([ans,...dis]),ans};
   }
   if(type==="order")return {type,c,sh:shuffle(c.items.map((t,i)=>({t,i})))};
