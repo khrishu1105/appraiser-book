@@ -817,9 +817,8 @@ function writer(opts){ // 共用：題目卡＋作答框＋評分
     $("#nx2").onclick=()=>opts.next();$("#hm2").onclick=home;$("#nx2").focus();};
 }
 const RECENT=[];const seen=id=>{RECENT.push(id);if(RECENT.length>20)RECENT.shift()};
-/* ---------- 公職王擬答：只連到你自己 iCloud 雲碟裡的 PDF（檔案不放網站） ---------- */
+/* ---------- 擬答 PDF：連到私人 repo（需登入 GitHub） ---------- */
 const GZ={"估價師/不動產估價實務":[102,103,104,105,106,107,108,109,110,111,112,113,114,115],"估價師/不動產估價理論":[102,103,104,105,106,107,108,109,110,111,112,113,114,115],"估價師/不動產投資分析":[102,103,104,105,106,107,108,109,110,111,112],"估價師/不動產經濟學":[102,103,104,105,106,107,108,109,110,111,112,113,114,115],"估價師/土地利用法規":[102,103,104,105,106,107,108,109,110,111,112,113,114,115],"估價師/民法物權與不動產法規":[102,103,104,105,106,107,108,109,110,111,112,113,114,115],"高考三級地政/不動產估價":[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115],"高考三級地政/土地政策":[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115],"高考三級地政/土地法規":[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115],"高考三級地政/土地登記":[100,102,103,104,105,106,107,108,109,110,111,112],"高考三級地政/土地經濟學":[100,101,102,103,104,105,107,108,109,110,111,112],"高考三級地政/民法":[107,108,109,110,111,112,113,114,115],"地特三等地政/不動產估價":[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114],"地特三等地政/土地政策":[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114],"地特三等地政/土地法規":[100,101,103,104,105,106,107,108,109,110,111,112,113,114],"地特三等地政/土地登記":[100,101,102,103,104,105,106,107,108,109,110,111,112],"地特三等地政/土地經濟學":[100,101,102,103,104,105,106,107,108,109,110,111,112],"地特三等地政/民法":[100,101,102,103,104,105,107,108,109,110,111,112,113,114]};
-const GZROOT="/private/var/mobile/Library/Mobile Documents/com~apple~CloudDocs/Desktop/不動產估價師準備/10_考古題/公職王擬答/";
 const GZSUB={"理論":"估價師/不動產估價理論","實務":"估價師/不動產估價實務","投資":"估價師/不動產投資分析","經濟":"估價師/不動產經濟學","土地利用法規":"估價師/土地利用法規","法規":"估價師/民法物權與不動產法規","民法物權與不動產法規":"估價師/民法物權與不動產法規","民法":"估價師/民法物權與不動產法規"};
 function gzPath(dir,y){const ys=GZ[dir];if(!ys||!ys.includes(+y))return null;return dir+"/"+y+(dir.startsWith("估價師")?"":"_解答")+".pdf"}
 function gzOf(src,subj){let m;src=String(src||"");
@@ -827,8 +826,8 @@ function gzOf(src,subj){let m;src=String(src||"");
   if((m=src.match(/^(\d+)高考(.+?)申/)))return gzPath("高考三級地政/"+m[2],m[1]);
   if((m=src.match(/^(\d+)地特(.+?)申/)))return gzPath("地特三等地政/"+m[2],m[1]);
   if((m=src.match(/^考古題(\d+)-(.+?)-/)))return GZSUB[m[2]]?gzPath(GZSUB[m[2]],m[1]):null;return null}
-function gzLink(p){if(!p)return "";const u="shareddocuments://"+GZROOT.split("/").map(encodeURIComponent).join("/")+p.split("/").map(encodeURIComponent).join("/");
-  return `<a class="chip" href="${u}" title="iCloud 雲碟：公職王擬答/${esc(p)}">📄 公職王擬答 ${esc(p.replace(/^.*\//,"").replace(/_解答/,"").replace(".pdf","年"))}</a>`}
+function gzLink(p){if(!p)return "";const u="https://github.com/khrishu1105/appraiser-answers/blob/main/"+p.split("/").map(encodeURIComponent).join("/");
+  return `<a class="chip" href="${u}" target="_blank" rel="noopener">📄 擬答 ${esc(p.replace(/^.*\//,"").replace(/_解答/,"").replace(".pdf","年"))}</a>`}
 function essayPool(){const law=S.groups.some(g=>g==="law"||g==="apr"),thy=S.groups.includes("thy");
   return (window.ESSAY||[]).filter(e=>(e.subj==="law"&&law)||(e.subj==="theory"&&thy))}
 function essayRound(){
