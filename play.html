@@ -301,6 +301,18 @@ body.comic .note[style]{background:#fff;border:2px solid #16161d;border-radius:8
 .res .big{font-size:58px}
 .combo{letter-spacing:.04em}
 .tile.main{justify-content:flex-start}
+.favbar{display:flex;justify-content:flex-end;gap:6px;margin:-6px -4px 6px 0}
+.favbar button{font:inherit;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.favbar button.on{border-color:var(--acc);color:#fff;background:color-mix(in srgb,var(--acc) 35%,transparent)}
+body.comic .favbar button{background:#fff;color:#16161d;border:2px solid #16161d}body.comic .favbar button.on{background:var(--acc)}
+details.rv>summary{cursor:pointer;list-style:none}details.rv>summary::-webkit-details-marker{display:none}
+details.rv>summary b{display:block;margin:3px 0;white-space:pre-wrap}details.rv[open]>summary{margin-bottom:8px}
+.full{margin-top:10px}.full>summary{cursor:pointer;font-size:13px;color:var(--muted)}
+.qfull{white-space:pre-wrap}
+.chart svg{width:100%;height:auto;display:block}.chart text{font-size:19px;fill:currentColor;opacity:.75}
+table.ct{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}table.ct td,table.ct th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}table.ct td:not(:first-child),table.ct th:not(:first-child){text-align:right}
+body.calm #scene{display:none}body.calm #bgfx,body.calm #bgfx::after{animation:none!important}
+body.calm.comic #bgfx{background:linear-gradient(160deg,var(--bg1),var(--bg2))}body.calm.comic #bgfx::after{display:none}
 </style>
 </head>
 <body>
@@ -374,6 +386,8 @@ const today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezone
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
 S.srs=S.srs||{}; S.groups=S.groups||["thy","law","apr"]; if(!S.thyV1){if(!S.groups.includes("thy"))S.groups.unshift("thy");S.thyV1=1;} S.starOnly=!!S.starOnly; S.xp=S.xp||0; S.best=S.best||0;
 S.streak=S.streak||{last:0,n:0}; S.wrong=S.wrong||{}; S.read=S.read||{}; S.style=S.style||"comic";
+S.log=S.log||[];S.snap=S.snap||{};S.fav=S.fav||{};if(S.calm===undefined)S.calm=true;
+const NOTPROC=new Set(["p|土地徵收條例施行細則|15","p|非都市土地使用管制規則|13"]);for(const k of NOTPROC){delete S.wrong[k];delete S.srs[k]}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const IV=[0,1,3,7,14,30,60];
 function grade(id,ok,soft){ // ok:true/false；soft=模糊
@@ -381,8 +395,13 @@ function grade(id,ok,soft){ // ok:true/false；soft=模糊
   if(ok&&!soft) r.b=Math.min(r.b+1,IV.length-1); else if(soft) r.b=Math.max(1,r.b); else r.b=0;
   r.d=today()+(ok&&!soft?IV[r.b]:soft?1:0); S.srs[id]=r;
   const w=S.wrong[id]; if(ok&&!soft&&w){w.ok=(w.ok||0)+1; if(w.ok>=2)delete S.wrong[id];}   // 錯題答對 2 次才移出錯題本
+  if(CUR&&CUR.id===id){S.snap[id]=snapOf(CUR);S.log.push({id,t:Date.now(),ok:ok&&!soft?1:soft?.5:0,c:CUR.cat,s:CUR.s,my:CUR.my});if(S.log.length>3000)S.log.splice(0,S.log.length-3000)}
   save();
 }
+let CUR=null;const snapOf=o=>({cat:o.cat,q:o.q,a:o.a,src:o.src||"",law:o.law||"",no:o.no||""});
+const QCAT={cloze:"數字填空",spot:"找錯",tf:"是非",choice:"選擇填空",order:"程序排序",flash:"閃卡",mcq:"理論選擇"};
+function curOf(q){const c=q.c;return {id:c.id,cat:QCAT[q.type]||q.type,src:c.thy?"理論 "+c.no:sname(c.law)+"§"+c.no,law:c.thy?"":c.law,no:c.no,
+  q:c.items?"依序排出："+c.head:c.q,a:c.items?c.items.map((t,i)=>(i+1)+". "+t).join("\n"):c.mq?("答案："+c.mq.a+(c.mq.exp?"\n"+c.mq.exp:"")):c.k}}
 const streakShown=()=>{const s=S.streak;return (s.last>=today()-1)?s.n:0};
 function bumpStreak(){const t=today(),s=S.streak; if(s.last===t)return; s.n=(s.last===t-1)?s.n+1:1; s.last=t; save();}
 
@@ -432,7 +451,7 @@ function procs(){
       const lines=a.text.split(/\n/); let head="",items=[],on=false;
       for(const ln of lines){const m=ln.match(/^\s*([一二三四五六七八九十]+)、(.+)$/);
         if(m){on=true;items.push(m[2].replace(/[。；;，,]$/,""))} else if(on)break; else head=ln;}
-      if(items.length>=3&&items.length<=10) out.push({id:"p|"+l+"|"+a.no,law:l,no:a.no,head:head.replace(/^Ⅰ\s*/,""),items,st:starOf(l,a.no)});
+      if(items.length>=3&&items.length<=10&&!NOTPROC.has("p|"+l+"|"+a.no)) out.push({id:"p|"+l+"|"+a.no,law:l,no:a.no,head:head.replace(/^Ⅰ\s*/,""),items,st:starOf(l,a.no)});
     }}
   return out;
 }
@@ -539,13 +558,13 @@ const LOBBY_C=[ // 漫畫風（淺色）：[名稱, 主色, 副色, 背景亮處
   ["蜜桃","#ff6a2b","#ff2f6d","#fff4ec","#ffcfb3"],["葡萄","#8b5cf6","#22c55e","#f6f0ff","#d6c6ff"]];
 const mixHex=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=p(a),y=p(b);return "#"+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,"0")).join("")};
 const comic=()=>S.style==="comic";
-function applyStyle(){document.body.classList.toggle("comic",comic());window.__style=S.style;window.FX&&FX.setStyle(S.style)}
+function applyStyle(){document.body.classList.toggle("comic",comic());document.body.classList.toggle("calm",!!S.calm);window.__style=S.style;window.FX&&FX.setStyle(S.style)}
 let lobbyTimer=null,lobbyI=Math.floor(Math.random()*12);
 function setBg(a,b,b1,b2,v){const r=document.documentElement.style;r.setProperty("--acc",a);r.setProperty("--acc2",b);r.setProperty("--bg1",b1);r.setProperty("--bg2",b2);r.setProperty("--vig",v);
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=b2;}
 function lobbyStep(){const LS=comic()?LOBBY_C:LOBBY,L=LS[lobbyI%LS.length];setBg(L[1],L[2],L[3],L[4],L[5]||"rgba(0,0,0,0)");window.__lastTheme=["home",L[1],L[2],L[4]];window.FX&&FX.setTheme(...window.__lastTheme);lobbyI++;}
 window.__lobbyStep=lobbyStep;
-function lobbyStart(){clearInterval(lobbyTimer);lobbyStep();lobbyTimer=setInterval(lobbyStep,12000)}
+function lobbyStart(){clearInterval(lobbyTimer);lobbyStep();if(!S.calm)lobbyTimer=setInterval(lobbyStep,12000)}
 function applyTheme(k){clearInterval(lobbyTimer);document.body.classList.remove("urgent");window.FX&&FX.setUrgency(0);
   if(k==="home"){lobbyStart();return}
   const [a,b]=THEMES[k]||THEMES.home;
@@ -579,7 +598,7 @@ let Q=[],qi=0,mode="";
 function setBack(inQuiz){const b=$("#backBtn");if(inQuiz){b.textContent="← 大廳";b.href="#";b.onclick=e=>{e.preventDefault();home()}}else{b.textContent="← 課本";b.href="index.html";b.onclick=null}}
 function stopRound(){if(window.__stopRound){window.__stopRound();window.__stopRound=null}}
 function home(){
-  stopRound();setBack(false);
+  stopRound();setBack(false);CUR=null;
   G={score:0,combo:0,maxCombo:0,ok:0,n:0,wrong:[],tier:0};applyTheme("home");applyTier(0,false);hud();
   const C=cards(),t=today(),due=Object.values(S.srs).filter(r=>r.d<=t).length,learned=Object.values(S.srs).filter(r=>r.b>=2).length;
   view.innerHTML=`
@@ -592,6 +611,7 @@ function home(){
     <button class="glass tile main" data-m="chapter" style="grid-column:1/-1">${ICON.thy}<span><span class="lbl mtext">CHAPTER · 許文昌</span><b>章節練習</b><small>讀完一個單元就按「讀完了」，馬上做該單元的簡答＋申論</small></span><span class="cnt" style="color:var(--acc)">${Object.keys(S.read).length}</span></button>
     <button class="glass tile main" data-m="daily">${ICON.daily}<span><span class="lbl mtext">DAILY · 10</span><b>今日練習</b><small>到期的題目優先、題型混合；考過的條文出現機率較高</small></span></button>
     <button class="glass tile wide" data-m="wrong">${ICON.spot}<span><span class="lbl mtext">REVIEW</span><b>錯題本</b><small>答錯的都在這，答對 2 次才移出</small></span><span class="cnt">${Object.keys(S.wrong).length}</span></button>
+    <button class="glass tile wide" data-m="review">${ICON.star}<span><span class="lbl mtext">SAVED · LOG</span><b>收藏・紀錄・曲線</b><small>收藏／不確定的題目、所有作答紀錄（含答對）、正確率曲線</small></span><span class="cnt">${Object.keys(S.fav).length}</span></button>
     <button class="glass tile" data-m="cloze">${ICON.cloze}<span><span class="lbl mtext">CLOZE</span><b>數字填空</b><small>期限、比例、稅率</small></span></button>
     <button class="glass tile" data-m="spot">${ICON.spot}<span><span class="lbl mtext">SPOT</span><b>找錯</b><small>一個數字被動了手腳</small></span></button>
     <button class="glass tile" data-m="tf">${ICON.tf}<span><span class="lbl mtext">RAPID 60</span><b>60 秒是非</b><small>限時連答拚連擊</small></span></button>
@@ -606,12 +626,15 @@ function home(){
       <button class="chip ${S.starOnly?"on":""}" id="star">${ICON.star}只出考過的</button></div>
     <div class="sec" style="margin-top:14px">STYLE<span>畫面風格</span></div>
     <div class="chips"><button class="chip ${comic()?"on":""}" data-st="comic">💥 漫畫</button><button class="chip ${!comic()?"on":""}" data-st="tech">✦ 科技</button></div>
+    <div class="sec" style="margin-top:14px">BACKGROUND<span>背景</span></div>
+    <div class="chips"><button class="chip ${S.calm?"on":""}" data-bg="1">簡潔（靜態）</button><button class="chip ${!S.calm?"on":""}" data-bg="0">動態方塊</button></div>
     <p class="note">目前題庫 <b>${C.length}</b> 題（來自課本各條的「重點」）＋程序題 <b>${procs().length}</b> 題＋理論選擇題 <b>${mcqs().length}</b> 題。紀錄只存在這台裝置。</p>
   </section>`;
-  view.querySelectorAll(".tile").forEach(b=>b.onclick=()=>b.dataset.m==="wrong"?wrongBook():b.dataset.m==="chapter"?chapterView():start(b.dataset.m));
+  view.querySelectorAll(".tile").forEach(b=>b.onclick=()=>b.dataset.m==="wrong"?wrongBook():b.dataset.m==="chapter"?chapterView():b.dataset.m==="review"?reviewView():start(b.dataset.m));
   view.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{S.style=b.dataset.st;save();applyStyle();home()});
   view.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const k=b.dataset.g;S.groups=S.groups.includes(k)?S.groups.filter(x=>x!==k):[...S.groups,k];if(!S.groups.length)S.groups=[k];save();home()});
   $("#star").onclick=()=>{S.starOnly=!S.starOnly;save();home()};
+  view.querySelectorAll("[data-bg]").forEach(b=>b.onclick=()=>{S.calm=b.dataset.bg==="1";save();applyStyle();lobbyStart();home()});
   window.scrollTo(0,0);
 }
 function wrongBook(){
@@ -642,11 +665,12 @@ function frame(inner,extra){const pct=Math.round(qi/Q.length*100);
   requestAnimationFrame(()=>{const i=view.querySelector(".progress i");if(i)i.style.width=Math.round((qi+1)/Q.length*100)+"%"});}
 function nextBtn(){return `<div class="btns"><button class="btn pri" id="nx">${qi+1<Q.length?"下一題 →":"看結果"}</button></div>`}
 function plainOf(law,no){const p=(window.PLAIN[law]||{})[no];return p?`<div class="plain"><span class="lb">白話（AI 產生，以條文為準）</span>${esc(p)}</div>`:""}
-function wireNext(){const b=$("#nx");if(!b)return;const q=Q[qi];if(q&&q.c&&!q.c.thy){const ph=plainOf(q.c.law,q.c.no);if(ph)b.parentElement.insertAdjacentHTML("beforebegin",ph)}b.focus();b.onclick=()=>{qi++;qi<Q.length?show():finish()}}
+function fullBox(c){const tx=c.thy?"":lawText(c.law,c.no);return `<details class="full"><summary>展開完整重點${tx?"／條文原文":""}</summary><div class="ans"><span class="lb">完整重點</span><span class="qfull">${esc(c.items?c.items.map((t,i)=>(i+1)+". "+t).join("\n"):c.k)}</span></div>${tx?`<div class="refbox"><b>${esc(sname(c.law))}§${esc(c.no)}</b>\n${esc(tx)}</div>`:""}</details>`}
+function wireNext(){const b=$("#nx");if(!b)return;const q=Q[qi];if(q&&q.c){b.parentElement.insertAdjacentHTML("beforebegin",fullBox(q.c))}if(q&&q.c&&!q.c.thy){const ph=plainOf(q.c.law,q.c.no);if(ph)b.parentElement.insertAdjacentHTML("beforebegin",ph)}b.focus();b.onclick=()=>{qi++;qi<Q.length?show():finish()}}
 function wrongLog(c,ans){G.wrong.push({c,ans});const p=S.wrong[c.id]||{n:0};
   S.wrong[c.id]={q:c.q||("依序排出："+(c.head||"")),a:ans,law:c.law,no:c.no,thy:!!c.thy,n:p.n+1,ok:0,t:Date.now()};save();}
 function show(){
-  const q=Q[qi],c=q.c;
+  const q=Q[qi],c=q.c;CUR=curOf(q);
   if(q.type==="cloze"){
     frame(`${tagHtml(c)}<p class="qt">${esc(c.q)}</p><div class="body">${esc(q.pre)}<input class="blank" id="bl" inputmode="decimal" autocomplete="off">${esc(q.post)}</div>
       <div class="fb" id="fb"></div><div class="btns"><button class="btn pri" id="ok">確定</button></div>`);
@@ -707,7 +731,7 @@ function show(){
   else if(q.type==="order"){
     const picked=[];
     const draw=()=>{const rest=q.sh.filter(x=>!picked.includes(x));
-      frame(`${tagHtml(c)}<p class="qt">依序排出：${esc(c.head.slice(0,60))}</p>
+      frame(`${tagHtml(c)}<p class="qt">依序排出：${esc(c.head)}</p>
         <div class="olab">你的順序（點一下可退回）</div><div class="ord" id="mine">${picked.map((x,i)=>`<button class="oi" data-b="${i}"><span class="n">${i+1}</span><span>${esc(x.t)}</span></button>`).join("")||`<span style="color:var(--muted);font-size:13px">從下面依序點選</span>`}</div>
         <div class="olab">選項</div><div class="ord" id="rest">${rest.map(x=>`<button class="oi" data-p="${x.i}"><span class="n">·</span><span>${esc(x.t)}</span></button>`).join("")}</div>
         <div class="fb" id="fb"></div>`);
@@ -726,7 +750,7 @@ function tfRound(){
   const C=cards().filter(c=>numTokens(c.k).length);
   if(!C.length){view.innerHTML=`<div class="qwrap"><div class="glass card"><p class="qt">這個範圍沒有含數字的題目</p></div></div>`;return}
   let left=60,cur=null,timer=null,pool=weighted(C),pi=0;Q=[];qi=0;
-  const nextQ=()=>{cur=gen("tf",pool[pi++%pool.length]);if(!cur)return nextQ();
+  const nextQ=()=>{cur=gen("tf",pool[pi++%pool.length]);if(!cur)return nextQ();CUR=curOf(cur);
     view.innerHTML=`<div class="qwrap"><div class="timer"><span>答對 ${G.ok} / ${G.n}</span><span>剩 <b id="tl">${left}</b> 秒</span></div>
       <div class="progress"><i style="width:${left/60*100}%"></i></div>
       <div class="glass card">${tagHtml(cur.c)}<p class="qt">${esc(cur.c.q)}</p><div class="body">${esc(cur.text)}</div>
@@ -772,6 +796,7 @@ function saveMyNote(key,t){try{const K="estMyNotes";const m=JSON.parse(localStor
 function draftKey(k){return "play-draft|"+k}
 function writer(opts){ // 共用：題目卡＋作答框＋評分
   const {tag,title,body,key,points,after,onScored,srsId,wrongItem}=opts;
+  CUR={id:srsId,cat:opts.cat||"申論",q:opts.qtext||"",a:opts.ref||"",src:opts.src||"",law:opts.law||"",no:opts.no||""};
   let draft="";try{draft=localStorage.getItem(draftKey(key))||""}catch(e){}
   view.innerHTML=`<div class="qwrap" style="justify-content:flex-start;padding-top:6px"><div class="glass card">${tag}<p class="qt">${title}</p>${body}
     <textarea class="essay-ta" id="ta" placeholder="用自己的話寫：先列一、二、三…，條號記不得就寫內容。手機可以用鍵盤的語音輸入。">${esc(draft)}</textarea>
@@ -780,6 +805,7 @@ function writer(opts){ // 共用：題目卡＋作答框＋評分
   $("#skip").onclick=()=>opts.next();
   $("#sub").onclick=()=>{const v=ta.value.trim();if(v.length<5){ta.focus();return}
     const {pct,res}=scoreKW(v,points);const ok=pct>=60;
+    if(CUR&&CUR.id===srsId){CUR.s=pct;CUR.my=v.slice(0,1500)}
     grade(srsId,ok);result(ok,$("#sub"),Math.round(pct/4));
     if(!ok){wrongLog(wrongItem,"命中 "+res.filter(r=>r.hit).length+"/"+res.length+"；漏："+res.filter(r=>!r.hit).map(r=>r.k).join("、"))}
     try{localStorage.removeItem(draftKey(key))}catch(e){}
@@ -797,7 +823,7 @@ function essayRound(){
   const t=today();const fresh=pool.filter(e=>!RECENT.includes("e|"+e.id));const e=(fresh.length?fresh:pool).map(e=>{const r=S.srs["e|"+e.id];return {e,w:(r?(r.d<t?3:.3):1.5)*Math.random()}}).sort((a,b)=>b.w-a.w)[0].e;seen("e|"+e.id);
   const pts=(window.EKW[e.id]&&EKW[e.id].length)?EKW[e.id]:heurKW(e.frame);
   const refs=(e.refs||[]).map(([l,no],i)=>`<button class="chip" data-r="${i}">${esc(sname(l))}§${esc(no)}</button>`).join("");
-  writer({key:"e|"+e.id,srsId:"e|"+e.id,points:pts,
+  writer({key:"e|"+e.id,srsId:"e|"+e.id,points:pts,cat:"歷屆申論",qtext:e.q,ref:e.frame,src:e.src,
     tag:`<div class="tag"><span class="t">${esc(e.src)}</span><span class="st">申論</span></div>`,
     title:esc(e.q),
     body:`${refs?`<div class="chips" style="margin:-4px 0 10px">${refs}<button class="chip" id="tipb">💡 提示</button></div><div id="refout"></div>`:""}`,
@@ -821,7 +847,8 @@ function plainRound(){
     for(const m of x.tx.matchAll(/[一二三四五六七八九十百千\d]+(?:日|個月|年|人|分之[一二三四五六七八九十]+|%|％)/g))add(m[0],2);}
   const P=pts.slice(0,12);
   const head=arts.map(x=>`${sname(x.l)}§${x.no}`).join("＋");
-  writer({key:"p2|"+head,srsId:"p2|"+a.l+"|"+a.no,points:P,
+  writer({key:"p2|"+head,srsId:"p2|"+a.l+"|"+a.no,points:P,cat:"白話翻譯",qtext:"白話翻譯："+head,src:head,law:a.l,no:a.no,
+    ref:arts.map(x=>{const g=(GIST[x.l]||{})[x.no];return sname(x.l)+"§"+x.no+"："+((window.PLAIN[x.l]||{})[x.no]||(g?g.k:""))}).join("\n"),
     tag:`<div class="tag"><span class="t">${esc(head)}</span>${a.s?`<span class="st">${"★".repeat(a.s)}</span>`:""}</div>`,
     title:arts.length>1?"把這兩條合起來，用白話說明它們在規範什麼、怎麼連動":"用你自己的話，把這條翻成白話（要件、效果、數字）",
     body:arts.map(x=>`<div class="refbox"><b>${esc(sname(x.l))}§${esc(x.no)}</b>\n${esc(x.tx)}</div>`).join(""),
@@ -870,8 +897,11 @@ function chapterRound(key){const ub=unitOf(key);if(!ub)return chapterView();if(!
     const tag=`<div class="tag"><span class="t">${esc(u.u)}</span><span class="st">${TNAME[q.t]||""}</span><span class="st">${idx} / ${items.length}</span></div>`;
     const src=(q.src||[]).length?`<div style="margin-top:8px;font-size:12px;opacity:.7">出處：${q.src.map(esc).join("、")}</div>`:"";
     const wi={id,law:"章節",no:u.u,q:q.q||(q.text||"").replace(/\{\{(.+?)\}\}/g,"＿＿"),thy:true};
+    CUR={id,cat:q.t==="essay"?"章節申論":TNAME[q.t],src:u.u,
+      q:q.t==="cloze"?"填空："+(q.text||"").replace(/\{\{(.+?)\}\}/g,"＿＿"):q.t==="mcq"?q.q+"\n"+q.opts.map((o,j)=>"ABCD"[j]+". "+o).join("\n"):q.q,
+      a:q.t==="cloze"?(q.text||"").replace(/\{\{(.+?)\}\}/g,"【$1】"):q.t==="mcq"?"ABCD"[q.ans]+"："+q.opts[q.ans]+"\n"+(q.why||""):q.t==="calc"?(q.steps||[]).join("\n")+"\n答案 "+q.ans+" "+(q.unit||""):(q.t==="essay"?(q.frame||q.a):q.a)||""};
     if(q.t==="def"||q.t==="short"||q.t==="essay"){
-      writer({key:id,srsId:id,points:q.p||[],tag,title:esc(q.q),body:"",
+      writer({key:id,srsId:id,points:q.p||[],tag,title:esc(q.q),body:"",cat:CUR.cat,qtext:CUR.q,ref:CUR.a,src:u.u,
         after:q.t==="essay"?`<div class="sec" style="margin-top:14px">參考答題架構</div><div class="frame">${chq_md(q.frame||q.a)}</div>${src}`
           :`<div class="ans" style="margin-top:12px"><span class="lb">參考答案</span>${chq_md(q.a)}</div>${src}`,
         wrongItem:wi,next:step});
@@ -914,6 +944,82 @@ function chapterRound(key){const ub=unitOf(key);if(!ub)return chapterView();if(!
     step();};
   step();
 }
+/* ---------- 收藏・紀錄・曲線 ---------- */
+const fmtT=t=>mdLite(String(t||""));
+const dayOf=t=>{const d=new Date(t);return Math.floor((t-d.getTimezoneOffset()*6e4)/864e5)};
+const dLabel=n=>{const d=new Date(n*864e5);return (d.getUTCMonth()+1)+"/"+d.getUTCDate()};
+function favBtns(id){const f=S.fav[id]||{};return `<button data-fv="f" data-id="${esc(id)}" class="${f.f?"on":""}">${f.f?"★ 已收藏":"☆ 收藏"}</button><button data-fv="u" data-id="${esc(id)}" class="${f.u?"on":""}">${f.u?"？已標不確定":"？ 不確定"}</button>`}
+function toggleFav(id,k,snap){const f=S.fav[id]||{};f[k]=f[k]?0:1;f.t=Date.now();if(snap)S.snap[id]=snap;if(!f.f&&!f.u)delete S.fav[id];else S.fav[id]=f;save()}
+function wireFav(root){root.querySelectorAll("[data-fv]").forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();const id=b.dataset.id;
+  toggleFav(id,b.dataset.fv,CUR&&CUR.id===id?snapOf(CUR):null);b.parentElement.innerHTML=favBtns(id);wireFav(root)})}
+new MutationObserver(()=>{const card=view.querySelector(".glass.card");if(!card||!CUR||card.querySelector(".favbar"))return;
+  card.insertAdjacentHTML("afterbegin",`<div class="favbar">${favBtns(CUR.id)}</div>`);wireFav(card)}).observe(view,{childList:true,subtree:true});
+function artBox(s){const tx=s.law&&LAWS[s.law]?lawText(s.law,s.no):"";return tx?`<details class="full"><summary>條文原文 ${esc(sname(s.law))}§${esc(s.no)}</summary><div class="refbox">${esc(tx)}</div></details>`:""}
+function chartSVG(days){const W=600,H=240,L=44,Rr=10,T=14,B=30,iw=W-L-Rr,ih=H-T-B;if(!days.length)return "";
+  const x=i=>L+(days.length===1?iw/2:i*iw/(days.length-1)),y=p=>T+ih*(1-p/100),mx=Math.max(...days.map(d=>d.n));
+  const bw=Math.max(3,Math.min(18,iw/days.length*.5));
+  let g=[0,60,100].map(p=>`<line x1="${L}" x2="${W-Rr}" y1="${y(p)}" y2="${y(p)}" stroke="currentColor" stroke-opacity="${p===60?.35:.15}" ${p===60?'stroke-dasharray="4 4"':""}/><text x="${L-6}" y="${y(p)+6}" text-anchor="end">${p}</text>`).join("");
+  g+=days.map((d,i)=>`<rect x="${x(i)-bw/2}" y="${T+ih-d.n/mx*ih*.45}" width="${bw}" height="${d.n/mx*ih*.45}" fill="currentColor" fill-opacity=".12" rx="2"><title>${dLabel(d.day)} 作答 ${d.n} 題</title></rect>`).join("");
+  const line=(k,col)=>{const pts=days.map((d,i)=>d[k]==null?null:[x(i),y(d[k])]).filter(Boolean);if(!pts.length)return "";
+    return `<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${col}"/>`).join("")};
+  g+=line("acc","var(--acc)")+line("es","var(--acc2)");
+  const step=Math.ceil(days.length/7);g+=days.map((d,i)=>i%step===0||i===days.length-1?`<text x="${x(i)}" y="${H-10}" text-anchor="middle">${dLabel(d.day)}</text>`:"").join("");
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="每日正確率曲線">${g}</svg>`}
+function reviewView(tab,cat,res){
+  stopRound();setBack(true);applyTheme("wrong");CUR=null;
+  tab=tab||S.rvTab||"fav";cat=cat||"全部";res=res||"全部";S.rvTab=tab;save();
+  const last={},cnt={};for(const e of S.log){last[e.id]=e;cnt[e.id]=cnt[e.id]||{n:0,ok:0};cnt[e.id].n++;if(e.ok===1)cnt[e.id].ok++}
+  let ids=[];
+  if(tab==="fav")ids=Object.keys(S.fav).filter(id=>S.snap[id]&&(res==="全部"||(res==="收藏"?S.fav[id].f:S.fav[id].u))).sort((a,b)=>S.fav[b].t-S.fav[a].t);
+  if(tab==="log")ids=Object.keys(last).filter(id=>S.snap[id]&&(res==="全部"||(res==="答對"?last[id].ok===1:res==="答錯"?last[id].ok===0:last[id].ok===.5))).sort((a,b)=>last[b].t-last[a].t);
+  const catOf=id=>(last[id]&&last[id].c)||S.snap[id].cat;
+  const cats=["全部",...new Set(ids.map(catOf))];if(!cats.includes(cat))cat="全部";
+  const list=cat==="全部"?ids:ids.filter(id=>catOf(id)===cat);
+  const chips=(arr,cur,attr)=>`<div class="chips" style="margin-top:8px">${arr.map(x=>`<button class="chip ${x===cur?"on":""}" ${attr}="${esc(x)}">${esc(x)}</button>`).join("")}</div>`;
+  const row=id=>{const s=S.snap[id],l=last[id],c=cnt[id],f=S.fav[id]||{};
+    const mark=l?(l.ok===1?"✅":l.ok===.5?"🟡":"❌"):"";
+    return `<details class="wi rv"><summary><small>${esc(catOf(id))}　${esc(s.src)}　${mark}${c?`　答過 ${c.n} 次・對 ${c.ok}`:""}${l&&l.s!=null?`　最近 ${l.s} 分`:""}${f.f?"　★":""}${f.u?"　？":""}</small><b>${esc(s.q)}</b><small style="opacity:.6">▸ 點開看答案</small></summary>
+      <div class="ans"><span class="lb">答案／重點</span>${fmtT(s.a)}</div>${l&&l.my?`<div class="ans"><span class="lb">你上次的作答</span><span class="qfull">${esc(l.my)}</span></div>`:""}${artBox(s)}
+      <div class="favbar" style="margin:8px 0 0">${favBtns(id)}</div></details>`};
+  let body="";
+  if(tab==="curve"){
+    const by={};for(const e of S.log){const d=dayOf(e.t);const o=by[d]=by[d]||{day:d,n:0,ok:0,es:[]};o.n++;o.ok+=e.ok;if(e.s!=null)o.es.push(e.s)}
+    const days=Object.values(by).sort((a,b)=>a.day-b.day).slice(-30).map(o=>({day:o.day,n:o.n,acc:Math.round(o.ok/o.n*100),es:o.es.length?Math.round(o.es.reduce((a,b)=>a+b,0)/o.es.length):null}));
+    const t=today(),bc={};for(const e of S.log){const k=e.c||"其他";const o=bc[k]=bc[k]||{n:0,ok:0,n7:0,ok7:0};o.n++;o.ok+=e.ok;if(dayOf(e.t)>t-7){o.n7++;o.ok7+=e.ok}}
+    const tot=S.log.length,acc=tot?Math.round(S.log.reduce((a,e)=>a+e.ok,0)/tot*100):0;
+    body=days.length?`<div class="stats"><div class="stat"><b>${tot}</b><small>總作答</small></div><div class="stat"><b>${acc}%</b><small>總正確率</small></div><div class="stat"><b>${days.length}</b><small>練習天數</small></div></div>
+      <div class="chart" style="margin-top:12px">${chartSVG(days)}</div>
+      <p class="note" style="margin:4px 0 0"><span style="color:var(--acc)">━</span> 每日正確率　<span style="color:var(--acc2)">━</span> 申論／簡答平均分　淺色柱＝作答題數（最近 30 個練習日）</p>
+      <table class="ct"><tr><th>題型</th><th>題數</th><th>正確率</th><th>近 7 天</th></tr>${Object.entries(bc).sort((a,b)=>b[1].n-a[1].n).map(([k,o])=>`<tr><td>${esc(k)}</td><td>${o.n}</td><td>${Math.round(o.ok/o.n*100)}%</td><td>${o.n7?Math.round(o.ok7/o.n7*100)+"%":"—"}</td></tr>`).join("")}</table>`
+      :`<p>還沒有紀錄。從這版開始，每題作答都會記下來，這裡就會出現曲線。</p>`;
+  } else {
+    body=chips(tab==="fav"?["全部","收藏","不確定"]:["全部","答對","答錯","模糊"],res,"data-rs")+chips(cats,cat,"data-ct")+
+      `<div class="btns"><button class="btn pri" id="rvgo" ${list.length?"":"disabled"}>閃卡複習這些（${Math.min(list.length,20)} 題）</button></div>
+      <div class="wbk">${list.slice(0,200).map(row).join("")||`<p>${tab==="fav"?"還沒有收藏。作答時按題目右上角的「☆ 收藏」或「？ 不確定」。":"這個篩選沒有紀錄。"}</p>`}</div>${list.length>200?`<p class="note">只列最近 200 題</p>`:""}`;
+  }
+  view.innerHTML=`<div class="qwrap" style="justify-content:flex-start;padding-top:8px"><section class="glass res">
+    <div class="lbl en mtext" style="font-size:12px;letter-spacing:.3em">SAVED · LOG</div><div class="big cn" style="font-size:34px">收藏・紀錄</div>
+    <div class="chips"><button class="chip ${tab==="fav"?"on":""}" data-tb="fav">★ 收藏／不確定 ${Object.keys(S.fav).length}</button><button class="chip ${tab==="log"?"on":""}" data-tb="log">作答紀錄 ${Object.keys(last).length}</button><button class="chip ${tab==="curve"?"on":""}" data-tb="curve">📈 曲線</button></div>
+    ${body}<div class="btns"><button class="btn" id="rvhm">回大廳</button></div></section></div>`;
+  view.querySelectorAll("[data-tb]").forEach(b=>b.onclick=()=>reviewView(b.dataset.tb));
+  view.querySelectorAll("[data-ct]").forEach(b=>b.onclick=()=>reviewView(tab,b.dataset.ct,res));
+  view.querySelectorAll("[data-rs]").forEach(b=>b.onclick=()=>reviewView(tab,cat,b.dataset.rs));
+  wireFav(view);$("#rvhm").onclick=home;const go=$("#rvgo");if(go)go.onclick=()=>flashReview(shuffle(list).slice(0,20));
+  window.scrollTo(0,0);
+}
+function flashReview(L){mode="review";G={score:0,combo:0,maxCombo:0,ok:0,n:0,wrong:[],tier:0};applyTier(0,false);hud();let i=0;
+  const step=()=>{if(i>=L.length){finish();const ag=$("#ag");if(ag){ag.textContent="回收藏・紀錄";ag.onclick=()=>reviewView()}return}
+    const id=L[i++],s=S.snap[id];CUR={id,...s};
+    view.innerHTML=`<div class="qwrap" style="justify-content:flex-start;padding-top:6px"><div class="glass card"><div class="tag"><span class="t">${esc(s.cat)}</span><span class="st">${esc(s.src)}</span><span class="st">${i} / ${L.length}</span></div>
+      <p class="qt qfull">${esc(s.q)}</p><p style="color:var(--muted);font-size:13px;margin:0">先在腦中（或紙上）回答，再翻答案。</p><div class="btns"><button class="btn pri" id="rv">翻答案</button></div></div></div>`;window.scrollTo(0,0);
+    $("#rv").onclick=()=>{$("#rv").parentElement.outerHTML=`<div class="ans"><span class="lb">答案／重點</span>${fmtT(s.a)}</div>${artBox(s)}
+      <div class="btns"><button class="btn r" data-s="0">忘了</button><button class="btn y" data-s="1">模糊</button><button class="btn g" data-s="2">會</button></div>`;
+      view.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const v=+b.dataset.s;view.querySelectorAll("[data-s]").forEach(x=>x.disabled=true);
+        grade(id,v>0,v===1);result(v>0,b,v===2?8:3,v===1);if(v===0)wrongLog({id,law:s.law||"章節",no:s.law?s.no:s.src,q:s.q,thy:!s.law},s.a);
+        b.parentElement.insertAdjacentHTML("afterend",`<div class="btns"><button class="btn pri" id="nx3">${i<L.length?"下一題 →":"看結果"}</button></div>`);$("#nx3").onclick=step;$("#nx3").focus()})}};
+  step();
+}
+
 function finish(){
   S.xp+=G.score;S.best=Math.max(S.best,G.score);bumpStreak();save();hud();
   const acc=G.n?Math.round(G.ok/G.n*100):0;
@@ -994,7 +1100,7 @@ const cur=new Float32Array(COUNT*3);for(let i=0;i<COUNT;i++){cur[i*3]=(rand(i)-.
 const mouse={x:0,y:0,tx:0,ty:0};addEventListener('pointermove',e=>{mouse.tx=e.clientX/innerWidth*2-1;mouse.ty=e.clientY/innerHeight*2-1});
 let CD=innerWidth<700?44:30;addEventListener('resize',()=>{CD=innerWidth<700?44:30});
 const dummy=new THREE.Object3D(),clock=new THREE.Clock();
-function frame(){
+function frame(){if(document.body.classList.contains('calm')){clock.getDelta();setTimeout(()=>requestAnimationFrame(frame),600);return}
   const dt=Math.min(clock.getDelta(),.05);const t=clock.elapsedTime*(reduce?.3:1);
   SPEED+=((1+tier*.18+urg*1.6)-SPEED)*.05;energy*=.92;
   scene.fog.color.lerp(fogT,.03);
