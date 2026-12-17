@@ -364,6 +364,7 @@ body.dark .mynote textarea{border-color:#8fb0ff}
 <script src="notelink.js"></script>
 <script src="hl.js"></script>
 <script src="essay.js"></script>
+<script src="gz.js"></script>
 <script>
 (function(){
   const NOTES=window.NOTES||[], LAWS=window.LAWS||{}, GIST=window.GIST||{}, $=id=>document.getElementById(id);
@@ -520,7 +521,7 @@ body.dark .mynote textarea{border-color:#8fb0ff}
   function esCard(q,i,n){ const key="essay|"+q.id, mn=(myNotes[key]||{}).t||"";
     return `<div class="esq" id="es-${q.id}"><div class="esmeta">${n?`<span class="esno">第 ${n} 題</span>`:""}<span class="essrc ${esSrcCls(q.src)}">${escH(q.src)}</span></div>
       <div class="estext">${escH(q.q)}</div>
-      <div class="esbar"><button class="esrev" data-i="${i}">👁 看答題架構</button>
+      <div class="esbar"><button class="esrev" data-i="${i}">👁 看答題架構</button>${window.gzLink?gzLink(gzOf(q.src,q.subj)).replace('class="chip"','class="esrev"'):""}
       <div class="mynote ${mn.trim()?'has':''}" data-k="${key}"><button class="mybtn">${mn.trim()?'✏️ 我的作答':'✏️ 先自己寫'}</button>
         ${mn.trim()?`<div class="myview">${escH(mn)}</div>`:''}
         <div class="myedit hide"><textarea placeholder="先自己寫出答題架構或完整作答（自動儲存、會跟著雲端同步），寫完再翻參考架構對照">${escH(mn)}</textarea>
