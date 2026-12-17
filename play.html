@@ -429,6 +429,7 @@ function numTokens(s){const t=[];let m;NUMRE.lastIndex=0;
     const pre2=s.slice(Math.max(0,m.index-4),m.index), post2=s.slice(m.index+m[0].length,m.index+m[0].length+3);
     if(pre==="-"||post==="-"||/§[\d-]*$/.test(pre2))continue;           // 條號尾碼（§39-2）
     if(post==="月"||(post==="日"&&/月$/.test(pre2))||(post==="年"&&/^年\d/.test(post2)))continue; // 日期（X月X日、X年X月）
+    if(pre==="第"||/^\s*(?:[、,，及或至到]\s*(?:第\s*)?\d+\s*)+[條項款目號]/.test(s.slice(m.index+m[0].length,m.index+m[0].length+12)))continue; // 第5、6款這種條款編號
     if(pre==="§"||/[條項款號]/.test(post)||/釋字\s*$/.test(s.slice(Math.max(0,m.index-3),m.index)))continue;
     if(/^\d{2,3}$/.test(m[0])&&post==="年"&&+m[0]>=80)continue; // 民國年份不考
     t.push({s:m[0],i:m.index});}
