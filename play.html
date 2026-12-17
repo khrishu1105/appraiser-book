@@ -817,18 +817,30 @@ function writer(opts){ // 共用：題目卡＋作答框＋評分
     $("#nx2").onclick=()=>opts.next();$("#hm2").onclick=home;$("#nx2").focus();};
 }
 const RECENT=[];const seen=id=>{RECENT.push(id);if(RECENT.length>20)RECENT.shift()};
+/* ---------- 公職王擬答：只連到你自己 iCloud 雲碟裡的 PDF（檔案不放網站） ---------- */
+const GZ={"估價師/不動產估價實務":[102,103,104,105,106,107,108,109,110,111,112,113,114,115],"估價師/不動產估價理論":[102,103,104,105,106,107,108,109,110,111,112,113,114,115],"估價師/不動產投資分析":[102,103,104,105,106,107,108,109,110,111,112],"估價師/不動產經濟學":[102,103,104,105,106,107,108,109,110,111,112,113,114,115],"估價師/土地利用法規":[102,103,104,105,106,107,108,109,110,111,112,113,114,115],"估價師/民法物權與不動產法規":[102,103,104,105,106,107,108,109,110,111,112,113,114,115],"高考三級地政/不動產估價":[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115],"高考三級地政/土地政策":[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115],"高考三級地政/土地法規":[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115],"高考三級地政/土地登記":[100,102,103,104,105,106,107,108,109,110,111,112],"高考三級地政/土地經濟學":[100,101,102,103,104,105,107,108,109,110,111,112],"高考三級地政/民法":[107,108,109,110,111,112,113,114,115],"地特三等地政/不動產估價":[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114],"地特三等地政/土地政策":[100,101,102,103,104,105,106,107,108,109,110,111,112,113,114],"地特三等地政/土地法規":[100,101,103,104,105,106,107,108,109,110,111,112,113,114],"地特三等地政/土地登記":[100,101,102,103,104,105,106,107,108,109,110,111,112],"地特三等地政/土地經濟學":[100,101,102,103,104,105,106,107,108,109,110,111,112],"地特三等地政/民法":[100,101,102,103,104,105,107,108,109,110,111,112,113,114]};
+const GZROOT="/private/var/mobile/Library/Mobile Documents/com~apple~CloudDocs/Desktop/不動產估價師準備/10_考古題/公職王擬答/";
+const GZSUB={"理論":"估價師/不動產估價理論","實務":"估價師/不動產估價實務","投資":"估價師/不動產投資分析","經濟":"估價師/不動產經濟學","土地利用法規":"估價師/土地利用法規","法規":"估價師/民法物權與不動產法規","民法物權與不動產法規":"估價師/民法物權與不動產法規","民法":"估價師/民法物權與不動產法規"};
+function gzPath(dir,y){const ys=GZ[dir];if(!ys||!ys.includes(+y))return null;return dir+"/"+y+(dir.startsWith("估價師")?"":"_解答")+".pdf"}
+function gzOf(src,subj){let m;src=String(src||"");
+  if((m=src.match(/^(\d+)估價師/)))return gzPath(subj==="theory"?"估價師/不動產估價理論":"估價師/民法物權與不動產法規",m[1]);
+  if((m=src.match(/^(\d+)高考(.+?)申/)))return gzPath("高考三級地政/"+m[2],m[1]);
+  if((m=src.match(/^(\d+)地特(.+?)申/)))return gzPath("地特三等地政/"+m[2],m[1]);
+  if((m=src.match(/^考古題(\d+)-(.+?)-/)))return GZSUB[m[2]]?gzPath(GZSUB[m[2]],m[1]):null;return null}
+function gzLink(p){if(!p)return "";const u="shareddocuments://"+GZROOT.split("/").map(encodeURIComponent).join("/")+p.split("/").map(encodeURIComponent).join("/");
+  return `<a class="chip" href="${u}" title="iCloud 雲碟：公職王擬答/${esc(p)}">📄 公職王擬答 ${esc(p.replace(/^.*\//,"").replace(/_解答/,"").replace(".pdf","年"))}</a>`}
 function essayPool(){const law=S.groups.some(g=>g==="law"||g==="apr"),thy=S.groups.includes("thy");
   return (window.ESSAY||[]).filter(e=>(e.subj==="law"&&law)||(e.subj==="theory"&&thy))}
 function essayRound(){
   const pool=essayPool();if(!pool.length){view.innerHTML=`<div class="qwrap"><div class="glass card"><p class="qt">出題範圍沒有申論題，請開啟「法規科」或「估價理論」</p></div></div>`;return}
   const t=today();const fresh=pool.filter(e=>!RECENT.includes("e|"+e.id));const e=(fresh.length?fresh:pool).map(e=>{const r=S.srs["e|"+e.id];return {e,w:(r?(r.d<t?3:.3):1.5)*Math.random()}}).sort((a,b)=>b.w-a.w)[0].e;seen("e|"+e.id);
   const pts=(window.EKW[e.id]&&EKW[e.id].length)?EKW[e.id]:heurKW(e.frame);
-  const refs=(e.refs||[]).map(([l,no],i)=>`<button class="chip" data-r="${i}">${esc(sname(l))}§${esc(no)}</button>`).join("");
+  const refs=(e.refs||[]).map(([l,no],i)=>`<button class="chip" data-r="${i}">${esc(sname(l))}§${esc(no)}</button>`).join("");const gzl=gzLink(gzOf(e.src,e.subj));
   writer({key:"e|"+e.id,srsId:"e|"+e.id,points:pts,cat:"歷屆申論",qtext:e.q,ref:e.frame,src:e.src,
     tag:`<div class="tag"><span class="t">${esc(e.src)}</span><span class="st">申論</span></div>`,
     title:esc(e.q),
     body:`${refs?`<div class="chips" style="margin:-4px 0 10px">${refs}<button class="chip" id="tipb">💡 提示</button></div><div id="refout"></div>`:""}`,
-    after:`<div class="sec" style="margin-top:14px">參考答題架構</div><div class="frame">${mdLite(e.frame)}</div>${(e.refs||[]).map(([l,no])=>plainOf(l,no)).join("")}`,
+    after:`${gzl?`<div class="chips" style="margin-top:12px">${gzl}</div>`:""}<div class="sec" style="margin-top:14px">參考答題架構</div><div class="frame">${mdLite(e.frame)}</div>${(e.refs||[]).map(([l,no])=>plainOf(l,no)).join("")}`,
     wrongItem:{id:"e|"+e.id,law:"申論",no:e.src,q:e.q,thy:false},
     onScored:v=>saveMyNote("essay|"+e.id,v),
     next:essayRound});
@@ -896,7 +908,8 @@ function chapterRound(key){const ub=unitOf(key);if(!ub)return chapterView();if(!
   const step=()=>{if(idx>=items.length){finish();const ag=$("#ag");if(ag){ag.textContent="再練一次";ag.onclick=()=>chapterRound(key)}const hm=$("#hm");if(hm){hm.textContent="回章節";hm.onclick=chapterView}return}
     const {q,i}=items[idx++];const id="c|"+key+"|"+i;
     const tag=`<div class="tag"><span class="t">${esc(u.u)}</span><span class="st">${TNAME[q.t]||""}</span><span class="st">${idx} / ${items.length}</span></div>`;
-    const src=(q.src||[]).length?`<div style="margin-top:8px;font-size:12px;opacity:.7">出處：${q.src.map(esc).join("、")}</div>`:"";
+    const gzs=[...new Set((q.src||[]).map(x=>gzOf(x)).filter(Boolean))].map(gzLink).join("");
+    const src=((q.src||[]).length?`<div style="margin-top:8px;font-size:12px;opacity:.7">出處：${q.src.map(esc).join("、")}</div>`:"")+(gzs?`<div class="chips" style="margin-top:8px">${gzs}</div>`:"");
     const wi={id,law:"章節",no:u.u,q:q.q||(q.text||"").replace(/\{\{(.+?)\}\}/g,"＿＿"),thy:true};
     CUR={id,cat:q.t==="essay"?"章節申論":TNAME[q.t],src:u.u,
       q:q.t==="cloze"?"填空："+(q.text||"").replace(/\{\{(.+?)\}\}/g,"＿＿"):q.t==="mcq"?q.q+"\n"+q.opts.map((o,j)=>"ABCD"[j]+". "+o).join("\n"):q.q,
