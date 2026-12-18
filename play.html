@@ -67,6 +67,8 @@ body.urgent #bgfx{animation:urgent 1s ease-in-out infinite}
 .stat small{color:var(--muted);font-size:11.5px}
 .sec{font-size:12px;letter-spacing:.14em;color:var(--muted);margin:18px 2px 8px}
 .tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.tiles .grp{margin:10px 2px -2px}.tiles .grp .sec{display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(8,12,18,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+body.glass .tiles .grp .sec{background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.8);color:#111113}body.comic .tiles .grp .sec{background:#fff;color:#16161d;border:2px solid #16161d}
 .tile{aspect-ratio:1/1;padding:12px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;
   transition:transform .18s,border-color .25s,background .25s;text-align:left;color:var(--paper);font:inherit}
 .tile:hover,.tile:focus-visible{transform:translateY(-3px);border-color:var(--acc);background:var(--glass2);outline:none}
@@ -316,20 +318,8 @@ body.calm.comic #bgfx{background:linear-gradient(160deg,var(--bg1),var(--bg2))}b
 
 
 /* ===== 液態：水銀背景、折射、果凍回彈 ===== */
-#lq{position:fixed;inset:-10%;z-index:1;pointer-events:none;display:none;filter:url(#goo)}
-body.glass #lq{display:block}
-body.glass:not(.calm) #lq{display:none}
-#lq i{position:absolute;border-radius:50%;
-  background:radial-gradient(circle at 32% 28%,#ffffff 0%,#d4d4d8 18%,#71717a 46%,#18181b 78%,#000 100%);
-  animation:lqm var(--d,38s) ease-in-out infinite alternate;opacity:.9}
-#lq i:nth-child(1){width:46vmax;height:46vmax;left:-8%;top:-6%;--d:44s}
-#lq i:nth-child(2){width:30vmax;height:30vmax;left:52%;top:8%;--d:36s;animation-delay:-9s}
-#lq i:nth-child(3){width:38vmax;height:38vmax;left:30%;top:52%;--d:50s;animation-delay:-20s}
-#lq i:nth-child(4){width:22vmax;height:22vmax;left:72%;top:62%;--d:31s;animation-delay:-5s}
-#lq i:nth-child(5){width:18vmax;height:18vmax;left:12%;top:70%;--d:27s;animation-delay:-14s}
-#lq i:nth-child(6){width:14vmax;height:14vmax;left:44%;top:30%;--d:23s;animation-delay:-3s}
-@keyframes lqm{0%{transform:translate(0,0) scale(1)}33%{transform:translate(9vmax,6vmax) scale(1.08,.94)}66%{transform:translate(-6vmax,10vmax) scale(.94,1.07)}100%{transform:translate(7vmax,-7vmax) scale(1.05)}}
-@media (prefers-reduced-motion:reduce){#lq i{animation-duration:240s}}
+#merc{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none;display:none}
+body.glass.calm #merc{display:block}
 body.glass.lgx .glass,body.glass.lgx .btn,body.glass.lgx .chip,body.glass.lgx .pill,body.glass.lgx .back,body.glass.lgx .top h1,body.glass.lgx .oi{
   backdrop-filter:url(#lgr) blur(3px) saturate(170%) brightness(1.06);-webkit-backdrop-filter:url(#lgr) blur(3px) saturate(170%) brightness(1.06)}
 body.glass .glass,body.glass .btn,body.glass .chip,body.glass .oi,body.glass .pill,body.glass .back{
@@ -405,9 +395,9 @@ body.glass .tile.main b{-webkit-text-fill-color:#fafafa}
 </style>
 </head>
 <body>
-<div id="lq"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<canvas id="merc" aria-hidden="true"></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="22" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -11" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter>
+  
   <filter id="lgr" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="7" result="n"/><feGaussianBlur in="n" stdDeviation="2" result="nb"/><feDisplacementMap in="SourceGraphic" in2="nb" scale="38" xChannelSelector="R" yChannelSelector="G"/></filter>
 </svg>
 <div id="bgfx"></div>
@@ -437,6 +427,7 @@ body.glass .tile.main b{-webkit-text-fill-color:#fafafa}
 <script src="ekw.js"></script>
 <script src="chq.js"></script>
 <script src="gz.js?v=100"></script>
+<script src="merc.js?v=1" defer></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s), view=$("#view");
@@ -578,7 +569,7 @@ function gen(type,c){
     const segs=k=>k.split(/[；;。，,、]|→|＝|=|：/).map(x=>x.trim().replace(/^[①-⑳\d.()（）]+/,"")).filter(x=>x.length>=2&&x.length<=22&&bal(x)&&!/§|Ⅰ|Ⅱ|Ⅲ/.test(x)&&!/^[\d\s%‰/.]+$/.test(x));
     const mine=segs(c.k), others=ALLC.filter(x=>x.id!==c.id);
     const same=others.filter(x=>x.law===c.law), pool=same.length>20?same:others;
-    const okBlank=mine.filter(a=>{const i=c.k.indexOf(a);return i>=0&&i===c.k.lastIndexOf(a)&&!c.q.includes(a)&&bal(c.k.slice(0,i))});
+    const okBlank=mine.filter(a=>{const i=c.k.indexOf(a);return i>=0&&i===c.k.lastIndexOf(a)&&!c.q.includes(a)&&bal(c.k.slice(0,i))&&!/\d$/.test(c.k.slice(0,i))&&!/^\d/.test(c.k.slice(i+a.length))});
     if(okBlank.length&&Math.random()<.7){
       const ans=pick(okBlank), L=ans.length, dis=[];
       const add=sg=>{if(dis.length<3&&sg!==ans&&!dis.includes(sg)&&Math.abs(sg.length-L)<=Math.max(3,L*.7))dis.push(sg)};
@@ -704,20 +695,23 @@ function home(){
     <div class="stats"><div class="stat"><b>${due}</b><small>今日到期</small></div><div class="stat"><b>${learned}</b><small>已記住</small></div><div class="stat"><b>${S.best}</b><small>最高分</small></div></div>
   </section>
   <div class="tiles">
+    <div class="grp" style="grid-column:1/-1"><span class="sec">MAIN<span>主力：申論與章節</span></span></div>
+    <button class="glass tile main" data-m="essay" style="grid-column:1/-1">${ICON.order}<span><span class="lbl mtext">ESSAY · 歷屆</span><b>申論練習</b><small>歷屆申論題，用自己的話寫，系統抓關鍵字給分</small></span></button>
     <button class="glass tile main" data-m="chapter" style="grid-column:1/-1">${ICON.thy}<span><span class="lbl mtext">CHAPTER · 許文昌</span><b>章節練習</b><small>讀完一個單元就按「讀完了」，馬上做該單元的簡答＋申論</small></span><span class="cnt" style="color:var(--acc)">${Object.keys(S.read).length}</span></button>
-    <button class="glass tile main" data-m="daily">${ICON.daily}<span><span class="lbl mtext">DAILY · 10</span><b>今日練習</b><small>到期的題目優先、題型混合；考過的條文出現機率較高</small></span></button>
+    <div class="grp" style="grid-column:1/-1"><span class="sec">DAILY<span>每日複習</span></span></div>
+    <button class="glass tile main" data-m="daily" style="grid-column:1/-1">${ICON.daily}<span><span class="lbl mtext">DAILY · 10</span><b>今日練習</b><small>到期的題目優先、題型混合；考過的條文出現機率較高</small></span></button>
     <button class="glass tile wide" data-m="wrong">${ICON.spot}<span><span class="lbl mtext">REVIEW</span><b>錯題本</b><small>答錯的都在這，答對 2 次才移出</small></span><span class="cnt">${Object.keys(S.wrong).length}</span></button>
     <button class="glass tile wide" data-m="review">${ICON.star}<span><span class="lbl mtext">SAVED · LOG</span><b>收藏・紀錄・曲線</b><small>收藏／不確定的題目、所有作答紀錄（含答對）、正確率曲線</small></span><span class="cnt">${Object.keys(S.fav).length}</span></button>
+    <div class="grp" style="grid-column:1/-1"><span class="sec">DRILL<span>記憶小遊戲（數字・要件・程序）</span></span></div>
     <button class="glass tile" data-m="cloze">${ICON.cloze}<span><span class="lbl mtext">CLOZE</span><b>數字填空</b><small>期限、比例、稅率</small></span></button>
     <button class="glass tile" data-m="spot">${ICON.spot}<span><span class="lbl mtext">SPOT</span><b>找錯</b><small>一個數字被動了手腳</small></span></button>
     <button class="glass tile" data-m="tf">${ICON.tf}<span><span class="lbl mtext">RAPID 60</span><b>60 秒是非</b><small>限時連答拚連擊</small></span></button>
     <button class="glass tile" data-m="order">${ICON.order}<span><span class="lbl mtext">ORDER</span><b>程序排序</b><small>估價程序、徵收程序</small></span></button>
     <button class="glass tile" data-m="choice">${ICON.flash}<span><span class="lbl mtext">CHOICE</span><b>選擇填空</b><small>關鍵詞挖空，四選一</small></span></button>
-    <button class="glass tile main" data-m="essay">${ICON.order}<span><span class="lbl mtext">ESSAY · 歷屆</span><b>申論練習</b><small>歷屆申論題，用自己的話寫，系統抓關鍵字給分</small></span></button>
-    <button class="glass tile wide" data-m="plain">${ICON.thy}<span><span class="lbl mtext">PLAIN</span><b>白話翻譯</b><small>把一兩條法條翻成白話，抓關鍵字給分</small></span></button>
+    <button class="glass tile" data-m="plain">${ICON.thy}<span><span class="lbl mtext">PLAIN</span><b>白話翻譯</b><small>把一兩條法條翻成白話，抓關鍵字給分</small></span></button>
   </div>
-  <section class="glass panel">
-    <div class="sec">SCOPE<span>出題範圍</span></div>
+  <details class="glass panel" id="setp" ${S.setOpen?"open":""}><summary class="sec" style="cursor:pointer;list-style:none">⚙ SETTINGS<span>出題範圍・風格・背景　（目前：${GROUPS.filter(g=>S.groups.includes(g.k)).map(g=>g.n).join("、")}）</span></summary>
+    <div class="sec" style="margin-top:12px">SCOPE<span>出題範圍</span></div>
     <div class="chips" id="grp">${GROUPS.map(g=>`<button class="chip ${S.groups.includes(g.k)?"on":""}" data-g="${g.k}">${ICON[g.k]}${g.n}</button>`).join("")}
       <button class="chip ${S.starOnly?"on":""}" id="star">${ICON.star}只出考過的</button></div>
     <div class="sec" style="margin-top:14px">STYLE<span>畫面風格</span></div>
@@ -725,7 +719,8 @@ function home(){
     <div class="sec" style="margin-top:14px">BACKGROUND<span>背景</span></div>
     <div class="chips"><button class="chip ${S.calm?"on":""}" data-bg="1">簡潔（靜態）</button><button class="chip ${!S.calm?"on":""}" data-bg="0">${glassy()?"立體（3D）":"動態方塊"}</button></div>
     <p class="note">目前題庫 <b>${C.length}</b> 題（來自課本各條的「重點」）＋程序題 <b>${procs().length}</b> 題＋理論選擇題 <b>${mcqs().length}</b> 題。紀錄只存在這台裝置。</p>
-  </section>`;
+  </details>`;
+  $("#setp").addEventListener("toggle",e=>{S.setOpen=e.target.open;save()});
   view.querySelectorAll(".tile").forEach(b=>b.onclick=()=>b.dataset.m==="wrong"?wrongBook():b.dataset.m==="chapter"?chapterView():b.dataset.m==="review"?reviewView():start(b.dataset.m));
   view.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{S.style=b.dataset.st;save();applyStyle();home()});
   view.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const k=b.dataset.g;S.groups=S.groups.includes(k)?S.groups.filter(x=>x!==k):[...S.groups,k];if(!S.groups.length)S.groups=[k];save();home()});
