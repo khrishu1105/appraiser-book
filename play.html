@@ -367,6 +367,17 @@ body.glass .btn.pri{background:radial-gradient(120% 140% at 30% 0%,#3a3a40 0%,#1
 body.glass .oi.ok{background:linear-gradient(180deg,#f2fbf5,#dff5e7);border-color:rgba(22,163,74,.45)}
 body.glass .oi.ng{background:linear-gradient(180deg,#fdf3f3,#fbe2e2);border-color:rgba(220,38,38,.4)}
 body.glass .favbar button.on{background:radial-gradient(120% 140% at 30% 0%,#3a3a40,#0c0c0e);color:#fafafa}
+
+/* ===== 滑動水滴（單選標籤切換） ===== */
+.lqdrop{position:fixed;z-index:60;pointer-events:none;border-radius:999px;transform-origin:left center;
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(250,250,252,.28) 60%,rgba(236,236,240,.45));
+  backdrop-filter:blur(.4px) saturate(1.4) contrast(1.08);-webkit-backdrop-filter:blur(.4px) saturate(1.4) contrast(1.08);
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:inset 0 2px 0 #fff,inset 0 -7px 12px -5px rgba(0,0,0,.16),inset 4px 0 8px -6px rgba(0,0,0,.12),inset -4px 0 8px -6px rgba(0,0,0,.12),0 2px 3px rgba(0,0,0,.1),0 14px 28px -10px rgba(0,0,0,.32)}
+.lqdrop::before{content:"";position:absolute;left:12%;right:12%;top:1px;height:40%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,0))}
+body.nodrop .chips .chip.on{animation:none!important}
+body.glass .chips .chip.lqoff{background:rgba(0,0,0,.045);box-shadow:inset 0 1px 2px rgba(0,0,0,.06);color:rgba(17,17,19,.62)}
+body.glass .chips .chip.lqoff::before{display:none}
 body.glass .jelly{animation:jelly .55s cubic-bezier(.3,1.6,.5,1)}
 body.glass .qwrap>.timer{align-self:flex-start;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);border-radius:999px;padding:4px 12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 4px 14px rgba(0,0,0,.08)}
 body.glass .progress{background:rgba(255,255,255,.5)}
@@ -763,10 +774,10 @@ function home(){
   </details>`;
   $("#setp").addEventListener("toggle",e=>{S.setOpen=e.target.open;save()});
   view.querySelectorAll(".tile").forEach(b=>b.onclick=()=>b.dataset.m==="wrong"?wrongBook():b.dataset.m==="chapter"?chapterView():b.dataset.m==="review"?reviewView():start(b.dataset.m));
-  view.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{S.style=b.dataset.st;save();applyStyle();home()});
+  view.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{S.style=b.dataset.st;save();applyStyle();const y=scrollY;home();scrollTo(0,y)});
   view.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const k=b.dataset.g;S.groups=S.groups.includes(k)?S.groups.filter(x=>x!==k):[...S.groups,k];if(!S.groups.length)S.groups=[k];save();home()});
   $("#star").onclick=()=>{S.starOnly=!S.starOnly;save();home()};
-  view.querySelectorAll("[data-bg]").forEach(b=>b.onclick=()=>{S.calm=b.dataset.bg==="1";save();applyStyle();lobbyStart();home()});
+  view.querySelectorAll("[data-bg]").forEach(b=>b.onclick=()=>{S.calm=b.dataset.bg==="1";save();applyStyle();lobbyStart();const y=scrollY;home();scrollTo(0,y)});
   window.scrollTo(0,0);
 }
 function wrongBook(){
@@ -978,7 +989,7 @@ function essayHome(){stopRound();setBack(true);applyTheme("essay");CUR=null;
     <div class="btns"><button class="btn pri" id="esgo" ${pool.length?"":"disabled"}>開始（${pool.length} 題，寫過 ${done}）</button><button class="btn" id="eshm">回大廳</button></div>
     ${pool.length?"":`<p class="note">這個條件目前沒有題目${(window.PAST||[]).length?"":"（歷屆試題答題架構還在製作中）"}。</p>`}
   </section></div>`;
-  const re=()=>{save();essayHome()};
+  const re=()=>{save();const y=scrollY;essayHome();scrollTo(0,y)};
   view.querySelectorAll("[data-es]").forEach(b=>b.onclick=()=>{f.subj=b.dataset.es;f.topic="";re()});
   view.querySelectorAll("[data-ss]").forEach(b=>b.onclick=()=>{f.src=b.dataset.ss;re()});
   view.querySelectorAll("[data-tp]").forEach(b=>b.onclick=()=>{f.topic=b.dataset.tp;re()});
@@ -1208,6 +1219,27 @@ function finish(){
   if(G.score>0)confetti($(".res"),24);window.scrollTo(0,0);
 }
 applyStyle();hud();home();
+(()=>{const SINGLE=["es","ss","tp","od","st","bg","tb","ct","rs"];
+ document.addEventListener("click",e=>{if(!document.body.classList.contains("glass"))return;
+  const c=e.target.closest&&e.target.closest(".chips .chip");if(!c||c.__lq)return;
+  const key=SINGLE.find(k=>c.hasAttribute("data-"+k));if(!key)return;
+  const from=[...c.parentElement.querySelectorAll(".chip.on")].find(x=>x.hasAttribute("data-"+key));if(!from||from===c)return;
+  e.stopImmediatePropagation();e.preventDefault();
+  const a=from.getBoundingClientRect(),b=c.getBoundingClientRect(),d=document.createElement("div");d.className="lqdrop";
+  Object.assign(d.style,{left:a.left+"px",top:a.top+"px",width:a.width+"px",height:a.height+"px"});document.body.appendChild(d);
+  from.classList.remove("on");from.classList.add("lqoff");
+  const dx=b.left-a.left,dy=b.top-a.top,dist=Math.hypot(dx,dy),st=Math.min(1.35,1+dist/600);
+  const kf=[{transform:"translate(0,0) scale(1,1)",width:a.width+"px",height:a.height+"px"},
+    {transform:"translate(0,0) scale(.92,1.08)",offset:.12},
+    {transform:`translate(${dx*.5}px,${dy*.5}px) scale(${st},${2-st})`,width:(a.width+b.width)/2+"px",offset:.5},
+    {transform:`translate(${dx}px,${dy}px) scale(.94,1.07)`,width:b.width+"px",height:b.height+"px",offset:.8},
+    {transform:`translate(${dx}px,${dy}px) scale(1.02,.98)`,width:b.width+"px",height:b.height+"px",offset:.92},
+    {transform:`translate(${dx}px,${dy}px) scale(1,1)`,width:b.width+"px",height:b.height+"px"}];
+  const an=d.animate(kf,{duration:Math.min(720,420+dist*.6),easing:"cubic-bezier(.35,.0,.25,1)",fill:"forwards"});
+  an.onfinish=()=>{document.body.classList.add("nodrop");c.__lq=1;c.click();c.__lq=0;
+    requestAnimationFrame(()=>{d.remove();setTimeout(()=>document.body.classList.remove("nodrop"),80)})};
+ },true);})();
+
 (()=>{const ua=navigator.userAgent;if(/Chrome|Chromium|Edg\//.test(ua)&&!/iPhone|iPad|CriOS/.test(ua))document.body.classList.add("lgx")})();
 addEventListener('pointerdown',e=>{if(!document.body.classList.contains('glass'))return;const t=e.target.closest&&e.target.closest('.btn,.chip,.oi,.tile,.numchip,.favbar button');if(!t)return;t.classList.remove('jelly');void t.offsetWidth;t.classList.add('jelly');setTimeout(()=>t.classList.remove('jelly'),600)},{passive:true});
 addEventListener('pointermove',e=>{if(!document.body.classList.contains('glass'))return;const g=e.target.closest&&e.target.closest('.glass');if(!g)return;const r=g.getBoundingClientRect();g.style.setProperty('--mx',(e.clientX-r.left)+'px');g.style.setProperty('--my',(e.clientY-r.top)+'px')},{passive:true});
