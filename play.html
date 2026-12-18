@@ -314,6 +314,32 @@ table.ct{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}tab
 body.calm #scene{display:none}body.calm #bgfx,body.calm #bgfx::after{animation:none!important}
 body.calm.comic #bgfx{background:linear-gradient(160deg,var(--bg1),var(--bg2))}body.calm.comic #bgfx::after{display:none}
 
+
+/* ===== 液態：水銀背景、折射、果凍回彈 ===== */
+#lq{position:fixed;inset:-10%;z-index:1;pointer-events:none;display:none;filter:url(#goo)}
+body.glass #lq{display:block}
+body.glass:not(.calm) #lq{display:none}
+#lq i{position:absolute;border-radius:50%;
+  background:radial-gradient(circle at 32% 28%,#ffffff 0%,#d4d4d8 18%,#71717a 46%,#18181b 78%,#000 100%);
+  animation:lqm var(--d,38s) ease-in-out infinite alternate;opacity:.9}
+#lq i:nth-child(1){width:46vmax;height:46vmax;left:-8%;top:-6%;--d:44s}
+#lq i:nth-child(2){width:30vmax;height:30vmax;left:52%;top:8%;--d:36s;animation-delay:-9s}
+#lq i:nth-child(3){width:38vmax;height:38vmax;left:30%;top:52%;--d:50s;animation-delay:-20s}
+#lq i:nth-child(4){width:22vmax;height:22vmax;left:72%;top:62%;--d:31s;animation-delay:-5s}
+#lq i:nth-child(5){width:18vmax;height:18vmax;left:12%;top:70%;--d:27s;animation-delay:-14s}
+#lq i:nth-child(6){width:14vmax;height:14vmax;left:44%;top:30%;--d:23s;animation-delay:-3s}
+@keyframes lqm{0%{transform:translate(0,0) scale(1)}33%{transform:translate(9vmax,6vmax) scale(1.08,.94)}66%{transform:translate(-6vmax,10vmax) scale(.94,1.07)}100%{transform:translate(7vmax,-7vmax) scale(1.05)}}
+@media (prefers-reduced-motion:reduce){#lq i{animation-duration:240s}}
+body.glass.lgx .glass,body.glass.lgx .btn,body.glass.lgx .chip,body.glass.lgx .pill,body.glass.lgx .back,body.glass.lgx .top h1,body.glass.lgx .oi{
+  backdrop-filter:url(#lgr) blur(3px) saturate(170%) brightness(1.06);-webkit-backdrop-filter:url(#lgr) blur(3px) saturate(170%) brightness(1.06)}
+body.glass .glass,body.glass .btn,body.glass .chip,body.glass .oi,body.glass .pill,body.glass .back{
+  box-shadow:var(--g-sh),inset 0 0 0 1px rgba(255,255,255,.35),inset 0 8px 16px -10px rgba(255,255,255,.95),inset 0 -10px 18px -12px rgba(0,0,0,.18)}
+body.glass{--g-bg:rgba(255,255,255,.30)}
+body.glass .tile.main{background:linear-gradient(160deg,rgba(24,24,27,.72),rgba(8,8,10,.66))}
+@keyframes jelly{0%{transform:scale(1)}30%{transform:scale(.92,1.06)}55%{transform:scale(1.05,.95)}75%{transform:scale(.98,1.02)}100%{transform:scale(1)}}
+body.glass .jelly{animation:jelly .55s cubic-bezier(.3,1.6,.5,1)}
+body.glass .qwrap>.timer{align-self:flex-start;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);border-radius:999px;padding:4px 12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 4px 14px rgba(0,0,0,.08)}
+body.glass .progress{background:rgba(255,255,255,.5)}
 /* ===== 玻璃風（黑白液態玻璃） ===== */
 body.glass{--paper:#111113;--muted:rgba(17,17,19,.56);--line:rgba(0,0,0,.08);--good:#16a34a;--bad:#dc2626;
   --g-bg:rgba(255,255,255,.52);--g-bd:rgba(255,255,255,.75);--g-sh:0 1px 0 rgba(255,255,255,.95) inset,0 -1px 0 rgba(0,0,0,.035) inset,0 18px 50px rgba(0,0,0,.10),0 2px 8px rgba(0,0,0,.05);
@@ -379,6 +405,11 @@ body.glass .tile.main b{-webkit-text-fill-color:#fafafa}
 </style>
 </head>
 <body>
+<div id="lq"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="22" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -11" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter>
+  <filter id="lgr" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="7" result="n"/><feGaussianBlur in="n" stdDeviation="2" result="nb"/><feDisplacementMap in="SourceGraphic" in2="nb" scale="38" xChannelSelector="R" yChannelSelector="G"/></filter>
+</svg>
 <div id="bgfx"></div>
 <canvas id="scene" aria-hidden="true"></canvas>
 <div class="vign"></div>
@@ -1099,6 +1130,8 @@ function finish(){
   if(G.score>0)confetti($(".res"),24);window.scrollTo(0,0);
 }
 applyStyle();hud();home();
+(()=>{const ua=navigator.userAgent;if(/Chrome|Chromium|Edg\//.test(ua)&&!/iPhone|iPad|CriOS/.test(ua))document.body.classList.add("lgx")})();
+addEventListener('pointerdown',e=>{if(!document.body.classList.contains('glass'))return;const t=e.target.closest&&e.target.closest('.btn,.chip,.oi,.tile,.numchip,.favbar button');if(!t)return;t.classList.remove('jelly');void t.offsetWidth;t.classList.add('jelly');setTimeout(()=>t.classList.remove('jelly'),600)},{passive:true});
 addEventListener('pointermove',e=>{if(!document.body.classList.contains('glass'))return;const g=e.target.closest&&e.target.closest('.glass');if(!g)return;const r=g.getBoundingClientRect();g.style.setProperty('--mx',(e.clientX-r.left)+'px');g.style.setProperty('--my',(e.clientY-r.top)+'px')},{passive:true});
 })();
 </script>
