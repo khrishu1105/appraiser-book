@@ -320,8 +320,25 @@ body.calm.comic #bgfx{background:linear-gradient(160deg,var(--bg1),var(--bg2))}b
 
 
 /* ===== 液態：水銀背景、折射、果凍回彈 ===== */
-#merc{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none;display:none}
-body.glass.calm #merc{display:block}
+#lq{position:fixed;inset:-10%;z-index:1;pointer-events:none;display:none;filter:url(#goo)}
+body.glass #lq{display:block}
+body.glass:not(.calm) #lq{display:none}
+#lq i{position:absolute;border-radius:50%;
+  background:radial-gradient(circle at 32% 28%,#ffffff 0%,#d4d4d8 18%,#71717a 46%,#18181b 78%,#000 100%);
+  animation:lqm var(--d,38s) ease-in-out infinite alternate;opacity:.9}
+#lq i:nth-child(1){width:46vmax;height:46vmax;left:-8%;top:-6%;--d:44s}
+#lq i:nth-child(2){width:30vmax;height:30vmax;left:52%;top:8%;--d:36s;animation-delay:-9s}
+#lq i:nth-child(3){width:38vmax;height:38vmax;left:30%;top:52%;--d:50s;animation-delay:-20s}
+#lq i:nth-child(4){width:22vmax;height:22vmax;left:72%;top:62%;--d:31s;animation-delay:-5s}
+#lq i:nth-child(5){width:18vmax;height:18vmax;left:12%;top:70%;--d:27s;animation-delay:-14s}
+#lq i:nth-child(6){width:14vmax;height:14vmax;left:44%;top:30%;--d:23s;animation-delay:-3s}
+@keyframes lqm{0%{transform:translate(0,0) scale(1)}33%{transform:translate(9vmax,6vmax) scale(1.08,.94)}66%{transform:translate(-6vmax,10vmax) scale(.94,1.07)}100%{transform:translate(7vmax,-7vmax) scale(1.05)}}
+@media (prefers-reduced-motion:reduce){#lq i{animation-duration:240s}}
+#lq i:nth-child(2){background:radial-gradient(circle at 70% 25%,#fff 0%,#e4e4e7 16%,#8a8a92 44%,#27272a 76%,#050505 100%)}
+#lq i:nth-child(3){background:radial-gradient(circle at 40% 70%,#f4f4f5 0%,#c4c4ca 20%,#6b6b73 48%,#1c1c1f 80%,#000 100%)}
+#lq i:nth-child(4){background:radial-gradient(circle at 25% 40%,#fff 0%,#d9d9de 14%,#7c7c84 42%,#202024 74%,#000 100%)}
+#lq i:nth-child(5){background:radial-gradient(circle at 60% 60%,#fafafa 0%,#bdbdc4 22%,#5f5f66 52%,#141416 84%,#000 100%)}
+#lq i:nth-child(6){background:radial-gradient(circle at 35% 20%,#fff 0%,#ececef 12%,#9a9aa2 40%,#2a2a2e 72%,#000 100%)}
 body.glass.lgx .glass,body.glass.lgx .btn,body.glass.lgx .chip,body.glass.lgx .pill,body.glass.lgx .back,body.glass.lgx .top h1,body.glass.lgx .oi{
   backdrop-filter:url(#lgr) blur(3px) saturate(170%) brightness(1.06);-webkit-backdrop-filter:url(#lgr) blur(3px) saturate(170%) brightness(1.06)}
 body.glass .glass,body.glass .btn,body.glass .chip,body.glass .oi,body.glass .pill,body.glass .back{
@@ -329,6 +346,27 @@ body.glass .glass,body.glass .btn,body.glass .chip,body.glass .oi,body.glass .pi
 body.glass{--g-bg:rgba(255,255,255,.30)}
 body.glass .tile.main{background:linear-gradient(160deg,rgba(24,24,27,.72),rgba(8,8,10,.66))}
 @keyframes jelly{0%{transform:scale(1)}30%{transform:scale(.92,1.06)}55%{transform:scale(1.05,.95)}75%{transform:scale(.98,1.02)}100%{transform:scale(1)}}
+
+/* ===== 水滴按鈕（白色液態玻璃控制項） ===== */
+body.glass .btn:not(.pri),body.glass .chip,body.glass .oi,body.glass .favbar button,body.glass .back,body.glass .pill,body.glass .top h1,body.glass .numchip{
+  background:linear-gradient(180deg,#ffffff 0%,#f7f7f8 55%,#eeeef0 100%);border:1px solid rgba(255,255,255,.95);color:#111113;
+  box-shadow:inset 0 1.5px 0 #fff,inset 0 -5px 10px -4px rgba(0,0,0,.10),inset 0 0 0 1px rgba(255,255,255,.6),0 1px 2px rgba(0,0,0,.08),0 8px 18px -6px rgba(0,0,0,.18);
+  position:relative;overflow:hidden;backdrop-filter:none;-webkit-backdrop-filter:none}
+body.glass .btn:not(.pri)::before,body.glass .chips .chip.on::before,body.glass .back::before{
+  content:"";position:absolute;left:14%;right:14%;top:1px;height:38%;border-radius:999px;pointer-events:none;opacity:.75;
+  background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,0))}
+body.glass .chips{gap:6px}
+body.glass .chip:not(.on){background:rgba(0,0,0,.045);border-color:transparent;box-shadow:inset 0 1px 2px rgba(0,0,0,.06);color:rgba(17,17,19,.62)}
+body.glass .chips .chip.on{background:linear-gradient(180deg,#ffffff 0%,#f6f6f7 60%,#ececef 100%);border-color:rgba(255,255,255,.95);color:#111113;font-weight:700;
+  box-shadow:inset 0 1.5px 0 #fff,inset 0 -6px 12px -5px rgba(0,0,0,.14),0 1px 2px rgba(0,0,0,.1),0 10px 22px -8px rgba(0,0,0,.28);
+  animation:dropin .6s cubic-bezier(.3,1.7,.45,1)}
+@keyframes dropin{0%{transform:scale(.7,.6);filter:blur(2px)}45%{transform:scale(1.08,.92);filter:blur(0)}70%{transform:scale(.97,1.04)}100%{transform:scale(1)}}
+body.glass .btn:not(.pri):hover,body.glass .chip:hover,body.glass .oi:hover{transform:translateY(-1px) scale(1.015);box-shadow:inset 0 1.5px 0 #fff,inset 0 -5px 10px -4px rgba(0,0,0,.10),0 2px 3px rgba(0,0,0,.08),0 14px 26px -8px rgba(0,0,0,.22)}
+body.glass .btn.pri{background:radial-gradient(120% 140% at 30% 0%,#3a3a40 0%,#141416 55%,#050506 100%);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),inset 0 -6px 12px -4px rgba(0,0,0,.6),0 1px 2px rgba(0,0,0,.2),0 12px 26px -8px rgba(0,0,0,.45)}
+body.glass .oi.ok{background:linear-gradient(180deg,#f2fbf5,#dff5e7);border-color:rgba(22,163,74,.45)}
+body.glass .oi.ng{background:linear-gradient(180deg,#fdf3f3,#fbe2e2);border-color:rgba(220,38,38,.4)}
+body.glass .favbar button.on{background:radial-gradient(120% 140% at 30% 0%,#3a3a40,#0c0c0e);color:#fafafa}
 body.glass .jelly{animation:jelly .55s cubic-bezier(.3,1.6,.5,1)}
 body.glass .qwrap>.timer{align-self:flex-start;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);border-radius:999px;padding:4px 12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 4px 14px rgba(0,0,0,.08)}
 body.glass .progress{background:rgba(255,255,255,.5)}
@@ -397,8 +435,9 @@ body.glass .tile.main b{-webkit-text-fill-color:#fafafa}
 </style>
 </head>
 <body>
-<canvas id="merc" aria-hidden="true"></canvas>
+<div id="lq"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="22" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -11" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter>
   
   <filter id="lgr" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="7" result="n"/><feGaussianBlur in="n" stdDeviation="2" result="nb"/><feDisplacementMap in="SourceGraphic" in2="nb" scale="38" xChannelSelector="R" yChannelSelector="G"/></filter>
 </svg>
@@ -430,7 +469,6 @@ body.glass .tile.main b{-webkit-text-fill-color:#fafafa}
 <script src="past.js?v=2"></script>
 <script src="chq.js"></script>
 <script src="gz.js?v=101"></script>
-<script src="merc.js?v=1" defer></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s), view=$("#view");
