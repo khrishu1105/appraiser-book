@@ -387,19 +387,18 @@ body.glass .chips .chip.lqoff::before{display:none}
 #bub{position:fixed;left:0;top:0;width:80px;height:80px;margin:-40px 0 0 -40px;z-index:70;pointer-events:none;opacity:0;transition:opacity .35s;will-change:transform}
 body.glass #bub.on{opacity:1}
 #bub>*{position:absolute;inset:0;border-radius:50%;display:block}
-#bub i{background:radial-gradient(circle at 50% 50%,rgba(255,255,255,0) 60%,rgba(210,230,255,.14) 82%,rgba(255,255,255,.42) 100%);
-  backdrop-filter:saturate(1.4) brightness(1.06) contrast(1.04);-webkit-backdrop-filter:saturate(1.4) brightness(1.06) contrast(1.04);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),inset 3px 5px 6px -3px rgba(255,255,255,.95),inset -4px -6px 8px -3px rgba(0,0,0,.14),
-    inset 8px 0 10px -7px rgba(80,170,255,.55),inset -8px 0 10px -7px rgba(255,90,170,.5),inset 0 -8px 10px -7px rgba(255,210,80,.45),
-    0 12px 26px -10px rgba(0,0,0,.26),0 2px 6px rgba(0,0,0,.06)}
-body.lgx #bub i{backdrop-filter:url(#bubF) saturate(1.4) brightness(1.06) contrast(1.04);-webkit-backdrop-filter:url(#bubF) saturate(1.4) brightness(1.06) contrast(1.04)}
+#bub i{background:radial-gradient(circle closest-side at 50% 50%,rgba(255,255,255,0) 62%,rgba(28,28,32,.32) 76%,rgba(120,120,128,.5) 86%,rgba(205,205,212,.55) 92%,rgba(10,10,12,.95) 100%);
+  backdrop-filter:contrast(1.06);-webkit-backdrop-filter:contrast(1.06);
+  box-shadow:inset 0 0 0 1px rgba(8,8,10,.9),inset 0 -12px 16px -8px rgba(0,0,0,.55),inset 0 10px 14px -8px rgba(255,255,255,.8),
+    0 10px 22px -8px rgba(0,0,0,.4),0 2px 5px rgba(0,0,0,.18)}
+body.lgx #bub i{backdrop-filter:url(#bubF) contrast(1.06);-webkit-backdrop-filter:url(#bubF) contrast(1.06)}
 /* 鏡面反射：窗格狀反光，隨移動方向滑動 */
 #bub b{overflow:hidden;opacity:.85}
 #bub b::before{content:"";position:absolute;left:var(--rx,18%);top:var(--ry,14%);width:38%;height:26%;border-radius:45% 55% 50% 50%;
-  background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.25) 60%,rgba(255,255,255,0));filter:blur(.6px);transform:rotate(-18deg)}
+  background:linear-gradient(160deg,rgba(255,255,255,1),rgba(255,255,255,.35) 55%,rgba(255,255,255,0));filter:blur(.3px);transform:rotate(-18deg)}
 #bub b::after{content:"";position:absolute;left:calc(var(--rx,18%) + 30%);top:calc(var(--ry,14%) + 4%);width:9%;height:9%;border-radius:50%;background:rgba(255,255,255,.9);filter:blur(.4px)}
 /* 底部焦散光 */
-#bub u{background:radial-gradient(40% 18% at 58% 86%,rgba(255,255,255,.55),rgba(255,255,255,0) 100%)}
+#bub u{background:radial-gradient(46% 14% at 50% 88%,rgba(230,230,236,.7),rgba(230,230,236,0) 100%)}
 @media (prefers-reduced-motion:reduce){#bub{display:none}}
 body.glass .jelly{animation:jelly .55s cubic-bezier(.3,1.6,.5,1)}
 body.glass .qwrap>.timer{align-self:flex-start;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);border-radius:999px;padding:4px 12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 4px 14px rgba(0,0,0,.08)}
@@ -474,16 +473,7 @@ body.glass .tile.main b{-webkit-text-fill-color:#fafafa}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <filter id="bubF" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
     <feImage id="bubMap" x="0" y="0" width="80" height="80" preserveAspectRatio="none" result="m"/>
-    <feTurbulence id="bubTurb" type="fractalNoise" baseFrequency="0.035 0.05" numOctaves="2" seed="4" result="n0"/>
-    <feColorMatrix in="n0" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0 1" result="n"/>
-    <feComposite in="m" in2="n" operator="arithmetic" k1="0" k2="1" k3="0.16" k4="-0.08" result="mm"/>
-    <feDisplacementMap in="SourceGraphic" in2="mm" scale="40" xChannelSelector="R" yChannelSelector="G" result="dr"/>
-    <feColorMatrix in="dr" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
-    <feDisplacementMap in="SourceGraphic" in2="mm" scale="36" xChannelSelector="R" yChannelSelector="G" result="dg"/>
-    <feColorMatrix in="dg" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>
-    <feDisplacementMap in="SourceGraphic" in2="mm" scale="32" xChannelSelector="R" yChannelSelector="G" result="db"/>
-    <feColorMatrix in="db" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/>
-    <feBlend in="r" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="b" mode="screen"/>
+    <feDisplacementMap in="SourceGraphic" in2="m" scale="34" xChannelSelector="R" yChannelSelector="G"/>
   </filter>
   <filter id="lensF" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
     <feImage id="lensMap" x="0" y="0" width="100" height="40" preserveAspectRatio="none" result="m"/>
@@ -1279,17 +1269,16 @@ applyStyle();hud();home();
   vx=(vx+(tx-px)*.11)*.74;vy=(vy+(ty-py)*.11)*.74;px+=vx;py+=vy;
   const sp=Math.hypot(vx,vy);if(sp>.4)rot=Math.atan2(vy,vx);
   // 形變：速度拉伸，彈簧回復產生Q彈
-  const ts=1+Math.min(.5,sp/34);vsx=(vsx+(ts-sx)*.2)*.72;vsy=(vsy+(1/Math.sqrt(ts)-sy)*.2)*.72;sx+=vsx;sy+=vsy;
-  const tg=last?1.14:1;vg=(vg+(tg-grow)*.12)*.75;grow+=vg;
-  sx=Math.min(1.45,Math.max(.78,sx));sy=Math.min(1.25,Math.max(.72,sy));const br=1+Math.sin(t*2.1)*.015;const deg=rot*180/Math.PI;
+  const ts=1+Math.min(.32,sp/45);vsx=(vsx+(ts-sx)*.18)*.7;vsy=(vsy+(1/Math.sqrt(ts)-sy)*.18)*.7;sx+=vsx;sy+=vsy;
+  const tg=last?1.1:1;vg=(vg+(tg-grow)*.12)*.75;grow+=vg;
+  sx=Math.min(1.45,Math.max(.78,sx));sy=Math.min(1.25,Math.max(.72,sy));const br=1+Math.sin(t*1.6)*.008;const deg=rot*180/Math.PI;
   bub.style.transform=`translate(${px}px,${py}px) rotate(${deg}deg) scale(${sx*grow*br},${sy*grow/br}) rotate(${-deg}deg)`;
   // 反光隨移動方向反向滑動
   bub.style.setProperty("--rx",(18-vx*.9)+"%");bub.style.setProperty("--ry",(14-vy*.9)+"%");
   // 水面波紋
-  if(turb)turb.setAttribute("baseFrequency",`${(.035+Math.sin(t*.9)*.006).toFixed(4)} ${(.05+Math.cos(t*1.3)*.008).toFixed(4)}`);
   raf=(act||sp>.03||Math.abs(vsx)>.002)?requestAnimationFrame(loop):0};
  const go=()=>{if(!raf)raf=requestAnimationFrame(loop)};
- const kick=k=>{vsx+=k;vsy-=k*.8};
+ const kick=k=>{vsx+=k*.6;vsy-=k*.5};
  const track=e=>{const el=e.target.closest&&e.target.closest(SEL);const btn=el&&!el.matches(".card,.res")?el:null;
    if(el!==last){kick(.06+Math.min(.12,Math.hypot(vx,vy)/120));last=btn}};
  addEventListener("pointermove",e=>{if(!document.body.classList.contains("glass"))return;if(e.pointerType!=="mouse"&&!e.buttons)return;
