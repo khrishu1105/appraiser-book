@@ -384,19 +384,22 @@ body.glass .chips .chip.lqoff{background:rgba(0,0,0,.045);box-shadow:inset 0 1px
 body.glass .chips .chip.lqoff::before{display:none}
 
 /* ===== 跟隨游標的水泡（凸透鏡） ===== */
-#bub{position:fixed;left:0;top:0;width:72px;height:72px;margin:-36px 0 0 -36px;z-index:70;pointer-events:none;opacity:0;will-change:transform;
-  transition:opacity .35s,width .32s cubic-bezier(.3,1.5,.5,1),height .32s cubic-bezier(.3,1.5,.5,1),margin .32s cubic-bezier(.3,1.5,.5,1)}
-#bub i{transition:border-radius .3s}
+#bub{position:fixed;left:0;top:0;width:80px;height:80px;margin:-40px 0 0 -40px;z-index:70;pointer-events:none;opacity:0;transition:opacity .35s;will-change:transform}
 body.glass #bub.on{opacity:1}
-#bub i{position:absolute;inset:0;border-radius:50%;
-  background:radial-gradient(16% 10% at 33% 22%,rgba(255,255,255,.95),rgba(255,255,255,0) 100%),
-    radial-gradient(9% 6% at 68% 80%,rgba(255,255,255,.6),rgba(255,255,255,0) 100%),
-    radial-gradient(circle at 50% 50%,rgba(255,255,255,0) 58%,rgba(200,225,255,.18) 80%,rgba(255,255,255,.35) 100%);
-  backdrop-filter:saturate(1.35) brightness(1.05);-webkit-backdrop-filter:saturate(1.35) brightness(1.05);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),inset 3px 4px 4px -2px rgba(255,255,255,.95),inset -3px -5px 6px -2px rgba(0,0,0,.16),
-    inset 7px 0 9px -6px rgba(80,170,255,.55),inset -7px 0 9px -6px rgba(255,90,170,.5),inset 0 -7px 9px -6px rgba(255,210,80,.45),
-    0 10px 22px -8px rgba(0,0,0,.28),0 2px 5px rgba(0,0,0,.08)}
-body.lgx #bub i{backdrop-filter:url(#bubF) saturate(1.35) brightness(1.05);-webkit-backdrop-filter:url(#bubF) saturate(1.35) brightness(1.05)}
+#bub>*{position:absolute;inset:0;border-radius:50%;display:block}
+#bub i{background:radial-gradient(circle at 50% 50%,rgba(255,255,255,0) 60%,rgba(210,230,255,.14) 82%,rgba(255,255,255,.42) 100%);
+  backdrop-filter:saturate(1.4) brightness(1.06) contrast(1.04);-webkit-backdrop-filter:saturate(1.4) brightness(1.06) contrast(1.04);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),inset 3px 5px 6px -3px rgba(255,255,255,.95),inset -4px -6px 8px -3px rgba(0,0,0,.14),
+    inset 8px 0 10px -7px rgba(80,170,255,.55),inset -8px 0 10px -7px rgba(255,90,170,.5),inset 0 -8px 10px -7px rgba(255,210,80,.45),
+    0 12px 26px -10px rgba(0,0,0,.26),0 2px 6px rgba(0,0,0,.06)}
+body.lgx #bub i{backdrop-filter:url(#bubF) saturate(1.4) brightness(1.06) contrast(1.04);-webkit-backdrop-filter:url(#bubF) saturate(1.4) brightness(1.06) contrast(1.04)}
+/* 鏡面反射：窗格狀反光，隨移動方向滑動 */
+#bub b{overflow:hidden;opacity:.85}
+#bub b::before{content:"";position:absolute;left:var(--rx,18%);top:var(--ry,14%);width:38%;height:26%;border-radius:45% 55% 50% 50%;
+  background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.25) 60%,rgba(255,255,255,0));filter:blur(.6px);transform:rotate(-18deg)}
+#bub b::after{content:"";position:absolute;left:calc(var(--rx,18%) + 30%);top:calc(var(--ry,14%) + 4%);width:9%;height:9%;border-radius:50%;background:rgba(255,255,255,.9);filter:blur(.4px)}
+/* 底部焦散光 */
+#bub u{background:radial-gradient(40% 18% at 58% 86%,rgba(255,255,255,.55),rgba(255,255,255,0) 100%)}
 @media (prefers-reduced-motion:reduce){#bub{display:none}}
 body.glass .jelly{animation:jelly .55s cubic-bezier(.3,1.6,.5,1)}
 body.glass .qwrap>.timer{align-self:flex-start;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);border-radius:999px;padding:4px 12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 4px 14px rgba(0,0,0,.08)}
@@ -467,15 +470,18 @@ body.glass .tile.main b{-webkit-text-fill-color:#fafafa}
 </head>
 <body>
 <div id="lq"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-<div id="bub" aria-hidden="true"><i></i></div>
+<div id="bub" aria-hidden="true"><i></i><b></b><u></u></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <filter id="bubF" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-    <feImage id="bubMap" x="0" y="0" width="72" height="72" preserveAspectRatio="none" result="m"/>
-    <feDisplacementMap class="bdm" data-s="28" in="SourceGraphic" in2="m" scale="28" xChannelSelector="R" yChannelSelector="G" result="dr"/>
+    <feImage id="bubMap" x="0" y="0" width="80" height="80" preserveAspectRatio="none" result="m"/>
+    <feTurbulence id="bubTurb" type="fractalNoise" baseFrequency="0.035 0.05" numOctaves="2" seed="4" result="n0"/>
+    <feColorMatrix in="n0" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0 1" result="n"/>
+    <feComposite in="m" in2="n" operator="arithmetic" k1="0" k2="1" k3="0.16" k4="-0.08" result="mm"/>
+    <feDisplacementMap in="SourceGraphic" in2="mm" scale="40" xChannelSelector="R" yChannelSelector="G" result="dr"/>
     <feColorMatrix in="dr" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
-    <feDisplacementMap class="bdm" data-s="25" in="SourceGraphic" in2="m" scale="25" xChannelSelector="R" yChannelSelector="G" result="dg"/>
+    <feDisplacementMap in="SourceGraphic" in2="mm" scale="36" xChannelSelector="R" yChannelSelector="G" result="dg"/>
     <feColorMatrix in="dg" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>
-    <feDisplacementMap class="bdm" data-s="22" in="SourceGraphic" in2="m" scale="22" xChannelSelector="R" yChannelSelector="G" result="db"/>
+    <feDisplacementMap in="SourceGraphic" in2="mm" scale="32" xChannelSelector="R" yChannelSelector="G" result="db"/>
     <feColorMatrix in="db" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/>
     <feBlend in="r" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="b" mode="screen"/>
   </filter>
@@ -1260,33 +1266,37 @@ function finish(){
   if(G.score>0)confetti($(".res"),24);window.scrollTo(0,0);
 }
 applyStyle();hud();home();
-(()=>{const bub=document.getElementById("bub");if(!bub)return;const S=72,r=S/2;
- // 凸透鏡位移貼圖：取樣點往中心縮 → 放大；邊緣再加一圈折射
+(()=>{const bub=document.getElementById("bub");if(!bub)return;const S=80,r=S/2;
  const c=document.createElement("canvas");c.width=c.height=S;const x=c.getContext("2d"),im=x.createImageData(S,S);
  for(let j=0;j<S;j++)for(let i=0;i<S;i++){const vx=(i+.5-r)/r,vy=(j+.5-r)/r,d=Math.min(1,Math.hypot(vx,vy));
-  const f=.42*d+.58*Math.pow(d,5);const k=(j*S+i)*4;im.data[k]=128-vx/(d||1)*f*127;im.data[k+1]=128-vy/(d||1)*f*127;im.data[k+2]=128;im.data[k+3]=255}
+  const f=.5*d+.5*Math.pow(d,6);const k=(j*S+i)*4;im.data[k]=128-vx/(d||1)*f*127;im.data[k+1]=128-vy/(d||1)*f*127;im.data[k+2]=128;im.data[k+3]=255}
  x.putImageData(im,0,0);const fe=document.getElementById("bubMap");if(fe)fe.setAttribute("href",c.toDataURL());
- let tx=-200,ty=-200,px=-200,py=-200,vx=0,vy=0,act=false,touch=false,raf=0;
- const loop=()=>{const ax=(tx-px)*.18,ay=(ty-py)*.18;vx=(vx+ax)*.62;vy=(vy+ay)*.62;px+=vx;py+=vy;
-  const sp=Math.hypot(vx,vy),st=Math.min(1.45,1+sp/38),ang=Math.atan2(vy,vx)*180/Math.PI;
-  const sq=snap?1:st;bub.style.transform=`translate(${px}px,${py}px) rotate(${ang}deg) scale(${sq},${1/Math.sqrt(sq)}) rotate(${-ang}deg)`;
-  raf=(act||snap||sp>.05)?requestAnimationFrame(loop):0};
- let snap=null,rel=0;const SEL=".btn,.chip,.oi,.tile,.favbar button,.numchip,[data-gz],.back,.kw,summary";
- const size=(w,h,rad)=>{bub.style.width=w+"px";bub.style.height=h+"px";bub.style.margin=`${-h/2}px 0 0 ${-w/2}px`;bub.firstChild.style.borderRadius=rad;
-   if(fe){fe.setAttribute("width",w);fe.setAttribute("height",h)}
-   const k=w===S&&h===S?1:.28;document.querySelectorAll("#bubF .bdm").forEach(n=>n.setAttribute("scale",+n.dataset.s*k))};
- const unsnap=()=>{snap=null;size(S,S,"50%");tx=lx;ty=ly;go()};let lx=-200,ly=-200;
+ const turb=document.getElementById("bubTurb");
+ const SEL=".btn,.chip,.oi,.tile,.favbar button,.numchip,[data-gz],.back,.kw,summary,.card,.res";
+ let tx=-300,ty=-300,px=-300,py=-300,vx=0,vy=0,sx=1,sy=1,vsx=0,vsy=0,grow=1,vg=0,act=false,raf=0,last=null,t0=performance.now(),rot=0;
+ const loop=now=>{const t=(now-t0)/1000;
+  // 位置：輕微欠阻尼彈簧（跟隨有慣性、停下會晃）
+  vx=(vx+(tx-px)*.11)*.74;vy=(vy+(ty-py)*.11)*.74;px+=vx;py+=vy;
+  const sp=Math.hypot(vx,vy);if(sp>.4)rot=Math.atan2(vy,vx);
+  // 形變：速度拉伸，彈簧回復產生Q彈
+  const ts=1+Math.min(.5,sp/34);vsx=(vsx+(ts-sx)*.2)*.72;vsy=(vsy+(1/Math.sqrt(ts)-sy)*.2)*.72;sx+=vsx;sy+=vsy;
+  const tg=last?1.14:1;vg=(vg+(tg-grow)*.12)*.75;grow+=vg;
+  sx=Math.min(1.45,Math.max(.78,sx));sy=Math.min(1.25,Math.max(.72,sy));const br=1+Math.sin(t*2.1)*.015;const deg=rot*180/Math.PI;
+  bub.style.transform=`translate(${px}px,${py}px) rotate(${deg}deg) scale(${sx*grow*br},${sy*grow/br}) rotate(${-deg}deg)`;
+  // 反光隨移動方向反向滑動
+  bub.style.setProperty("--rx",(18-vx*.9)+"%");bub.style.setProperty("--ry",(14-vy*.9)+"%");
+  // 水面波紋
+  if(turb)turb.setAttribute("baseFrequency",`${(.035+Math.sin(t*.9)*.006).toFixed(4)} ${(.05+Math.cos(t*1.3)*.008).toFixed(4)}`);
+  raf=(act||sp>.03||Math.abs(vsx)>.002)?requestAnimationFrame(loop):0};
  const go=()=>{if(!raf)raf=requestAnimationFrame(loop)};
- addEventListener("pointermove",e=>{if(!document.body.classList.contains("glass"))return;touch=e.pointerType!=="mouse";if(touch&&!e.buttons&&e.pressure===0)return;
-  lx=e.clientX;ly=e.clientY;if(!snap){tx=lx;ty=ly}if(!act){act=true;if(px<-100){px=tx;py=ty}bub.classList.add("on")}go()},{passive:true});
- addEventListener("pointerdown",e=>{if(!document.body.classList.contains("glass"))return;lx=tx=e.clientX;ly=ty=e.clientY;if(px<-100||e.pointerType!=="mouse"){px=tx;py=ty}act=true;bub.classList.add("on");
-   const el=e.target.closest&&e.target.closest(SEL);clearTimeout(rel);
-   if(el){const r=el.getBoundingClientRect(),cs=getComputedStyle(el),pad=6;snap=el;tx=r.left+r.width/2;ty=r.top+r.height/2;
-     size(r.width+pad*2,r.height+pad*2,(parseFloat(cs.borderTopLeftRadius)||12)>=r.height/2-1?"999px":(parseFloat(cs.borderTopLeftRadius)+pad)+"px")}
-   go()},{passive:true});
- addEventListener("click",()=>{if(snap){clearTimeout(rel);rel=setTimeout(unsnap,380)}},true);
- addEventListener("pointerup",e=>{clearTimeout(rel);rel=setTimeout(unsnap,380);if(e.pointerType!=="mouse"){setTimeout(()=>{act=false;bub.classList.remove("on")},420)}},{passive:true});
- document.addEventListener("pointerleave",()=>{act=false;bub.classList.remove("on")});
+ const kick=k=>{vsx+=k;vsy-=k*.8};
+ const track=e=>{const el=e.target.closest&&e.target.closest(SEL);const btn=el&&!el.matches(".card,.res")?el:null;
+   if(el!==last){kick(.06+Math.min(.12,Math.hypot(vx,vy)/120));last=btn}};
+ addEventListener("pointermove",e=>{if(!document.body.classList.contains("glass"))return;if(e.pointerType!=="mouse"&&!e.buttons)return;
+  tx=e.clientX;ty=e.clientY;if(!act){act=true;if(px<-200){px=tx;py=ty}bub.classList.add("on")}track(e);go()},{passive:true});
+ addEventListener("pointerdown",e=>{if(!document.body.classList.contains("glass"))return;tx=e.clientX;ty=e.clientY;if(px<-200||e.pointerType!=="mouse"){px=tx;py=ty}
+  act=true;bub.classList.add("on");vsx-=.12;vsy+=.14;track(e);go()},{passive:true});
+ addEventListener("pointerup",e=>{vsx+=.1;vsy-=.08;go();if(e.pointerType!=="mouse")setTimeout(()=>{act=false;bub.classList.remove("on")},350)},{passive:true});
  document.documentElement.addEventListener("mouseleave",()=>{act=false;bub.classList.remove("on")});
 })();
 
