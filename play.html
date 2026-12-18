@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#05070a">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Bangers&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Bangers&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
 :root{
@@ -313,6 +313,69 @@ details.rv>summary b{display:block;margin:3px 0;white-space:pre-wrap}details.rv[
 table.ct{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}table.ct td,table.ct th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}table.ct td:not(:first-child),table.ct th:not(:first-child){text-align:right}
 body.calm #scene{display:none}body.calm #bgfx,body.calm #bgfx::after{animation:none!important}
 body.calm.comic #bgfx{background:linear-gradient(160deg,var(--bg1),var(--bg2))}body.calm.comic #bgfx::after{display:none}
+
+/* ===== 玻璃風（黑白液態玻璃） ===== */
+body.glass{--paper:#111113;--muted:rgba(17,17,19,.56);--line:rgba(0,0,0,.08);--good:#16a34a;--bad:#dc2626;
+  --g-bg:rgba(255,255,255,.52);--g-bd:rgba(255,255,255,.75);--g-sh:0 1px 0 rgba(255,255,255,.95) inset,0 -1px 0 rgba(0,0,0,.035) inset,0 18px 50px rgba(0,0,0,.10),0 2px 8px rgba(0,0,0,.05);
+  color:#111113;font-family:"Inter","Noto Sans TC",-apple-system,"PingFang TC",sans-serif}
+body.glass #bgfx{animation:gdrift 40s ease-in-out infinite alternate;background:
+  radial-gradient(700px 520px at 18% 12%,rgba(255,255,255,.95),transparent 62%),
+  radial-gradient(640px 560px at 88% 30%,rgba(160,160,168,.42),transparent 60%),
+  radial-gradient(760px 620px at 40% 100%,rgba(120,120,128,.30),transparent 62%),
+  linear-gradient(165deg,#f6f6f7,#e4e4e7 55%,#d4d4d8);background-size:140% 140%}
+@keyframes gdrift{0%{background-position:0% 0%}100%{background-position:100% 60%}}
+body.glass #bgfx::after{inset:0;opacity:.35;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body.glass .vign{display:none}
+body.glass .glass,body.glass .back,body.glass .top h1,body.glass .pill,body.glass .chip,body.glass .btn,body.glass .oi{
+  background:var(--g-bg);border:1px solid var(--g-bd);box-shadow:var(--g-sh);color:#111113;
+  backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%)}
+body.glass .glass{border-radius:24px;overflow:hidden}
+body.glass .glass::before{background:linear-gradient(150deg,rgba(255,255,255,1),rgba(255,255,255,.2) 30%,rgba(255,255,255,0) 55%,rgba(255,255,255,.35) 80%,rgba(255,255,255,.9))}
+body.glass .glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(260px circle at var(--mx,25%) var(--my,0%),rgba(255,255,255,.55),transparent 62%);transition:opacity .3s}
+body.glass .glass>*{position:relative;z-index:1}
+body.glass .mtext,body.glass .stat b,body.glass .hero .big span,body.glass .res .big{background:none;-webkit-text-fill-color:#111113;color:#111113;text-shadow:none}
+body.glass .en,body.glass .sec,body.glass .tile .lbl,body.glass .pill,body.glass .pill b,body.glass .stat b,body.glass .timer,body.glass .res .big,body.glass .tag .t,body.glass .pop,body.glass .combo,body.glass .tierup{font-family:"Inter","Noto Sans TC",sans-serif!important;letter-spacing:.06em}
+body.glass .sec,body.glass .tile .lbl{color:rgba(17,17,19,.5);font-weight:600}
+body.glass .stat{background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.8);border-radius:16px}
+body.glass .stat b{font-weight:700;font-size:28px}
+body.glass .stat small,body.glass .tile small,body.glass .panel .note,body.glass .note,body.glass .hero p{color:rgba(17,17,19,.6)}
+body.glass .ico{color:#111113;filter:none}
+body.glass .tile{background:var(--g-bg);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+body.glass .tile:hover,body.glass .tile:focus-visible{transform:translateY(-3px) scale(1.01);border-color:rgba(255,255,255,.95);box-shadow:var(--g-sh),0 26px 60px rgba(0,0,0,.14)}
+body.glass .tile.main{background:linear-gradient(160deg,rgba(28,28,31,.92),rgba(10,10,12,.88));color:#fafafa;border-color:rgba(255,255,255,.18)}
+body.glass .tile.main .ico,body.glass .tile.main b{color:#fafafa}body.glass .tile.main small,body.glass .tile.main .lbl{color:rgba(250,250,250,.62)!important}
+body.glass .tile.main::after{background:radial-gradient(260px circle at var(--mx,25%) var(--my,0%),rgba(255,255,255,.16),transparent 62%)}
+body.glass .tile .cnt{color:#111113}body.glass .tile.main .cnt{color:#fafafa!important}
+body.glass .btn{border-radius:999px;font-weight:600;letter-spacing:.02em;transition:transform .2s,box-shadow .2s}
+body.glass .btn:active,body.glass .chip:active,body.glass .oi:active{transform:scale(.97)}
+body.glass .btn.pri,body.glass .chip.on{background:linear-gradient(180deg,#2a2a2e,#0c0c0e);color:#fafafa;border-color:rgba(0,0,0,.6);box-shadow:0 1px 0 rgba(255,255,255,.22) inset,0 10px 24px rgba(0,0,0,.22)}
+body.glass .btn.pri::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent)}
+body.glass .chip svg{color:currentColor}
+body.glass .pill svg{color:#111113;filter:none}
+body.glass .top h1 em{color:#111113;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+body.glass .progress{background:rgba(0,0,0,.08)}body.glass .progress i{background:#111113}
+body.glass .qwrap>.timer,body.glass .qwrap>.progress+.timer{text-shadow:none;color:#111113}
+body.glass .oi .n{background:#111113;color:#fafafa;border-radius:8px}
+body.glass .oi.ok{background:rgba(22,163,74,.14);border-color:rgba(22,163,74,.55)}body.glass .oi.ng{background:rgba(220,38,38,.12);border-color:rgba(220,38,38,.5)}
+body.glass .ans,body.glass .refbox,body.glass .wi,body.glass .plain,body.glass .frame{background:rgba(255,255,255,.55);border:1px solid rgba(0,0,0,.07);color:#111113}
+body.glass .wi{background:rgba(255,255,255,.4)}
+body.glass input.blank,body.glass .clz,body.glass .essay-ta,body.glass #gzt{background:rgba(255,255,255,.7);color:#111113;border-color:#111113}
+body.glass .blankbox{color:#111113;background:rgba(0,0,0,.05);border-color:#111113}
+body.glass .numchip{color:#111113;background:rgba(255,255,255,.7);border-color:rgba(0,0,0,.2)}
+body.glass .kw.hit{background:rgba(22,163,74,.14)}body.glass .kw.miss{background:rgba(220,38,38,.10)}
+body.glass .favbar button{background:rgba(255,255,255,.6);color:#111113;border-color:rgba(0,0,0,.12)}body.glass .favbar button.on{background:#111113;color:#fafafa}
+body.glass .tag .t{border-color:rgba(0,0,0,.14);background:rgba(255,255,255,.6);color:#111113}body.glass .tag .st{color:#a16207}
+body.glass .pop{color:#111113;text-shadow:none}body.glass .combo{color:#111113;-webkit-text-fill-color:#111113;text-shadow:0 10px 30px rgba(0,0,0,.18)}
+body.glass .card.good{box-shadow:var(--g-sh),0 0 0 2px rgba(22,163,74,.45)}body.glass .card.bad{box-shadow:var(--g-sh),0 0 0 2px rgba(220,38,38,.4)}
+body.glass .fb .ok{color:var(--good)}body.glass .fb .ng{color:var(--bad)}
+body.glass.calm #bgfx{animation:none}
+.tile>svg{width:36px;height:36px;flex:0 0 auto;color:var(--acc)}
+body.glass .tile>svg{color:#111113}body.glass .tile.main>svg{color:#fafafa}
+body.glass .back{white-space:nowrap}
+body.glass .pill b{color:#111113}
+body.glass .tile.main .lbl,body.glass .tile.main .mtext{-webkit-text-fill-color:rgba(250,250,250,.62);color:rgba(250,250,250,.62)}
+body.glass .tile.main b{-webkit-text-fill-color:#fafafa}
 </style>
 </head>
 <body>
@@ -559,10 +622,10 @@ const LOBBY_C=[ // 漫畫風（淺色）：[名稱, 主色, 副色, 背景亮處
   ["櫻花","#ff4f87","#7c5cff","#fff1f6","#ffc6da"],["晴空","#1e88ff","#ffb020","#ecf6ff","#b7dbff"],
   ["蜜桃","#ff6a2b","#ff2f6d","#fff4ec","#ffcfb3"],["葡萄","#8b5cf6","#22c55e","#f6f0ff","#d6c6ff"]];
 const mixHex=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=p(a),y=p(b);return "#"+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,"0")).join("")};
-const comic=()=>S.style==="comic";
-function applyStyle(){document.body.classList.toggle("comic",comic());document.body.classList.toggle("calm",!!S.calm);window.__style=S.style;window.FX&&FX.setStyle(S.style)}
+const comic=()=>S.style==="comic",glassy=()=>S.style==="glass";
+function applyStyle(){document.body.classList.toggle("comic",comic());document.body.classList.toggle("glass",glassy());document.body.classList.toggle("calm",!!S.calm);window.__style=S.style;window.FX&&FX.setStyle(S.style)}
 let lobbyTimer=null,lobbyI=Math.floor(Math.random()*12);
-function setBg(a,b,b1,b2,v){const r=document.documentElement.style;r.setProperty("--acc",a);r.setProperty("--acc2",b);r.setProperty("--bg1",b1);r.setProperty("--bg2",b2);r.setProperty("--vig",v);
+function setBg(a,b,b1,b2,v){if(glassy()){a="#18181b";b="#71717a";b1="#f4f4f5";b2="#d4d4d8";v="rgba(0,0,0,0)"}const r=document.documentElement.style;r.setProperty("--acc",a);r.setProperty("--acc2",b);r.setProperty("--bg1",b1);r.setProperty("--bg2",b2);r.setProperty("--vig",v);
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=b2;}
 function lobbyStep(){const LS=comic()?LOBBY_C:LOBBY,L=LS[lobbyI%LS.length];setBg(L[1],L[2],L[3],L[4],L[5]||"rgba(0,0,0,0)");window.__lastTheme=["home",L[1],L[2],L[4]];window.FX&&FX.setTheme(...window.__lastTheme);lobbyI++;}
 window.__lobbyStep=lobbyStep;
@@ -627,9 +690,9 @@ function home(){
     <div class="chips" id="grp">${GROUPS.map(g=>`<button class="chip ${S.groups.includes(g.k)?"on":""}" data-g="${g.k}">${ICON[g.k]}${g.n}</button>`).join("")}
       <button class="chip ${S.starOnly?"on":""}" id="star">${ICON.star}只出考過的</button></div>
     <div class="sec" style="margin-top:14px">STYLE<span>畫面風格</span></div>
-    <div class="chips"><button class="chip ${comic()?"on":""}" data-st="comic">💥 漫畫</button><button class="chip ${!comic()?"on":""}" data-st="tech">✦ 科技</button></div>
+    <div class="chips"><button class="chip ${comic()?"on":""}" data-st="comic">💥 漫畫</button><button class="chip ${S.style==="tech"?"on":""}" data-st="tech">✦ 科技</button><button class="chip ${S.style==="glass"?"on":""}" data-st="glass">◐ 玻璃</button></div>
     <div class="sec" style="margin-top:14px">BACKGROUND<span>背景</span></div>
-    <div class="chips"><button class="chip ${S.calm?"on":""}" data-bg="1">簡潔（靜態）</button><button class="chip ${!S.calm?"on":""}" data-bg="0">動態方塊</button></div>
+    <div class="chips"><button class="chip ${S.calm?"on":""}" data-bg="1">簡潔（靜態）</button><button class="chip ${!S.calm?"on":""}" data-bg="0">${glassy()?"立體（3D）":"動態方塊"}</button></div>
     <p class="note">目前題庫 <b>${C.length}</b> 題（來自課本各條的「重點」）＋程序題 <b>${procs().length}</b> 題＋理論選擇題 <b>${mcqs().length}</b> 題。紀錄只存在這台裝置。</p>
   </section>`;
   view.querySelectorAll(".tile").forEach(b=>b.onclick=()=>b.dataset.m==="wrong"?wrongBook():b.dataset.m==="chapter"?chapterView():b.dataset.m==="review"?reviewView():start(b.dataset.m));
@@ -1036,6 +1099,7 @@ function finish(){
   if(G.score>0)confetti($(".res"),24);window.scrollTo(0,0);
 }
 applyStyle();hud();home();
+addEventListener('pointermove',e=>{if(!document.body.classList.contains('glass'))return;const g=e.target.closest&&e.target.closest('.glass');if(!g)return;const r=g.getBoundingClientRect();g.style.setProperty('--mx',(e.clientX-r.left)+'px');g.style.setProperty('--my',(e.clientY-r.top)+'px')},{passive:true});
 })();
 </script>
 
@@ -1091,7 +1155,7 @@ function paint(){for(let i=0;i<COUNT;i++){col.copy(cA).lerp(cB,rand(i+21));if(sp
   mat.emissive.copy(cA).multiplyScalar(.14+tier*.04+urg*.15);toon.emissive.copy(cA).multiplyScalar(.05+tier*.03+urg*.12)}
 paint();
 window.FX={
-  setTheme(k,a,b,fog){form=F[k]?k:'home';tA.set(a);tB.set(b);if(fog)fogT.set(fog);recolor=1},
+  setTheme(k,a,b,fog){form=F[k]?k:'home';if(window.__style==='glass'){a='#ffffff';b='#9f9fa7';fog='#e4e4e7'}tA.set(a);tB.set(b);if(fog)fogT.set(fog);recolor=1},
   setTier(t){tier=t;paint()},
   setUrgency(u){urg=u;paint()},
   pulse(s){energy=s},
