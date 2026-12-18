@@ -469,7 +469,6 @@ body.glass .tile.main b{-webkit-text-fill-color:#fafafa}
 </head>
 <body>
 <div id="lq"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-<div id="bub" aria-hidden="true"><i></i><b></b><u></u></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <filter id="bubF" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
     <feImage id="bubMap" x="0" y="0" width="80" height="80" preserveAspectRatio="none" result="m"/>
@@ -1256,38 +1255,7 @@ function finish(){
   if(G.score>0)confetti($(".res"),24);window.scrollTo(0,0);
 }
 applyStyle();hud();home();
-(()=>{const bub=document.getElementById("bub");if(!bub)return;const S=80,r=S/2;
- const c=document.createElement("canvas");c.width=c.height=S;const x=c.getContext("2d"),im=x.createImageData(S,S);
- for(let j=0;j<S;j++)for(let i=0;i<S;i++){const vx=(i+.5-r)/r,vy=(j+.5-r)/r,d=Math.min(1,Math.hypot(vx,vy));
-  const f=.5*d+.5*Math.pow(d,6);const k=(j*S+i)*4;im.data[k]=128-vx/(d||1)*f*127;im.data[k+1]=128-vy/(d||1)*f*127;im.data[k+2]=128;im.data[k+3]=255}
- x.putImageData(im,0,0);const fe=document.getElementById("bubMap");if(fe)fe.setAttribute("href",c.toDataURL());
- const turb=document.getElementById("bubTurb");
- const SEL=".btn,.chip,.oi,.tile,.favbar button,.numchip,[data-gz],.back,.kw,summary,.card,.res";
- let tx=-300,ty=-300,px=-300,py=-300,vx=0,vy=0,sx=1,sy=1,vsx=0,vsy=0,grow=1,vg=0,act=false,raf=0,last=null,t0=performance.now(),rot=0;
- const loop=now=>{const t=(now-t0)/1000;
-  // 位置：輕微欠阻尼彈簧（跟隨有慣性、停下會晃）
-  vx=(vx+(tx-px)*.11)*.74;vy=(vy+(ty-py)*.11)*.74;px+=vx;py+=vy;
-  const sp=Math.hypot(vx,vy);if(sp>.4)rot=Math.atan2(vy,vx);
-  // 形變：速度拉伸，彈簧回復產生Q彈
-  const ts=1+Math.min(.32,sp/45);vsx=(vsx+(ts-sx)*.18)*.7;vsy=(vsy+(1/Math.sqrt(ts)-sy)*.18)*.7;sx+=vsx;sy+=vsy;
-  const tg=last?1.1:1;vg=(vg+(tg-grow)*.12)*.75;grow+=vg;
-  sx=Math.min(1.45,Math.max(.78,sx));sy=Math.min(1.25,Math.max(.72,sy));const br=1+Math.sin(t*1.6)*.008;const deg=rot*180/Math.PI;
-  bub.style.transform=`translate(${px}px,${py}px) rotate(${deg}deg) scale(${sx*grow*br},${sy*grow/br}) rotate(${-deg}deg)`;
-  // 反光隨移動方向反向滑動
-  bub.style.setProperty("--rx",(18-vx*.9)+"%");bub.style.setProperty("--ry",(14-vy*.9)+"%");
-  // 水面波紋
-  raf=(act||sp>.03||Math.abs(vsx)>.002)?requestAnimationFrame(loop):0};
- const go=()=>{if(!raf)raf=requestAnimationFrame(loop)};
- const kick=k=>{vsx+=k*.6;vsy-=k*.5};
- const track=e=>{const el=e.target.closest&&e.target.closest(SEL);const btn=el&&!el.matches(".card,.res")?el:null;
-   if(el!==last){kick(.06+Math.min(.12,Math.hypot(vx,vy)/120));last=btn}};
- addEventListener("pointermove",e=>{if(!document.body.classList.contains("glass"))return;if(e.pointerType!=="mouse"&&!e.buttons)return;
-  tx=e.clientX;ty=e.clientY;if(!act){act=true;if(px<-200){px=tx;py=ty}bub.classList.add("on")}track(e);go()},{passive:true});
- addEventListener("pointerdown",e=>{if(!document.body.classList.contains("glass"))return;tx=e.clientX;ty=e.clientY;if(px<-200||e.pointerType!=="mouse"){px=tx;py=ty}
-  act=true;bub.classList.add("on");vsx-=.12;vsy+=.14;track(e);go()},{passive:true});
- addEventListener("pointerup",e=>{vsx+=.1;vsy-=.08;go();if(e.pointerType!=="mouse")setTimeout(()=>{act=false;bub.classList.remove("on")},350)},{passive:true});
- document.documentElement.addEventListener("mouseleave",()=>{act=false;bub.classList.remove("on")});
-})();
+
 
 function lensMap(w,h){w=Math.round(w);h=Math.round(h);const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),im=x.createImageData(w,h),r=h/2;
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){const cx=Math.min(Math.max(i,r),w-r),vx=(i-cx)/r,vy=(j-r)/r,dd=Math.min(1,Math.hypot(vx,vy));
