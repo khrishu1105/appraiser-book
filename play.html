@@ -382,6 +382,20 @@ body.nodrop .chips .chip.on{animation:none!important}
 .lqtail{border-radius:50%!important}.lqtail::before,.lqtail::after{display:none}
 body.glass .chips .chip.lqoff{background:rgba(0,0,0,.045);box-shadow:inset 0 1px 2px rgba(0,0,0,.06);color:rgba(17,17,19,.62)}
 body.glass .chips .chip.lqoff::before{display:none}
+
+/* ===== 跟隨游標的水泡（凸透鏡） ===== */
+#bub{position:fixed;left:0;top:0;width:72px;height:72px;margin:-36px 0 0 -36px;z-index:70;pointer-events:none;opacity:0;transition:opacity .35s;will-change:transform}
+body.glass #bub.on{opacity:1}
+#bub i{position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(16% 10% at 33% 22%,rgba(255,255,255,.95),rgba(255,255,255,0) 100%),
+    radial-gradient(9% 6% at 68% 80%,rgba(255,255,255,.6),rgba(255,255,255,0) 100%),
+    radial-gradient(circle at 50% 50%,rgba(255,255,255,0) 58%,rgba(200,225,255,.18) 80%,rgba(255,255,255,.35) 100%);
+  backdrop-filter:saturate(1.35) brightness(1.05);-webkit-backdrop-filter:saturate(1.35) brightness(1.05);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),inset 3px 4px 4px -2px rgba(255,255,255,.95),inset -3px -5px 6px -2px rgba(0,0,0,.16),
+    inset 7px 0 9px -6px rgba(80,170,255,.55),inset -7px 0 9px -6px rgba(255,90,170,.5),inset 0 -7px 9px -6px rgba(255,210,80,.45),
+    0 10px 22px -8px rgba(0,0,0,.28),0 2px 5px rgba(0,0,0,.08)}
+body.lgx #bub i{backdrop-filter:url(#bubF) saturate(1.35) brightness(1.05);-webkit-backdrop-filter:url(#bubF) saturate(1.35) brightness(1.05)}
+@media (prefers-reduced-motion:reduce){#bub{display:none}}
 body.glass .jelly{animation:jelly .55s cubic-bezier(.3,1.6,.5,1)}
 body.glass .qwrap>.timer{align-self:flex-start;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.8);border-radius:999px;padding:4px 12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 4px 14px rgba(0,0,0,.08)}
 body.glass .progress{background:rgba(255,255,255,.5)}
@@ -451,7 +465,18 @@ body.glass .tile.main b{-webkit-text-fill-color:#fafafa}
 </head>
 <body>
 <div id="lq"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div id="bub" aria-hidden="true"><i></i></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="bubF" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feImage id="bubMap" x="0" y="0" width="72" height="72" preserveAspectRatio="none" result="m"/>
+    <feDisplacementMap in="SourceGraphic" in2="m" scale="34" xChannelSelector="R" yChannelSelector="G" result="dr"/>
+    <feColorMatrix in="dr" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
+    <feDisplacementMap in="SourceGraphic" in2="m" scale="30" xChannelSelector="R" yChannelSelector="G" result="dg"/>
+    <feColorMatrix in="dg" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>
+    <feDisplacementMap in="SourceGraphic" in2="m" scale="26" xChannelSelector="R" yChannelSelector="G" result="db"/>
+    <feColorMatrix in="db" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/>
+    <feBlend in="r" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="b" mode="screen"/>
+  </filter>
   <filter id="lensF" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
     <feImage id="lensMap" x="0" y="0" width="100" height="40" preserveAspectRatio="none" result="m"/>
     <feDisplacementMap in="SourceGraphic" in2="m" scale="-9" xChannelSelector="R" yChannelSelector="G" result="dr"/>
@@ -1233,6 +1258,26 @@ function finish(){
   if(G.score>0)confetti($(".res"),24);window.scrollTo(0,0);
 }
 applyStyle();hud();home();
+(()=>{const bub=document.getElementById("bub");if(!bub)return;const S=72,r=S/2;
+ // 凸透鏡位移貼圖：取樣點往中心縮 → 放大；邊緣再加一圈折射
+ const c=document.createElement("canvas");c.width=c.height=S;const x=c.getContext("2d"),im=x.createImageData(S,S);
+ for(let j=0;j<S;j++)for(let i=0;i<S;i++){const vx=(i+.5-r)/r,vy=(j+.5-r)/r,d=Math.min(1,Math.hypot(vx,vy));
+  const f=.42*d+.58*Math.pow(d,5);const k=(j*S+i)*4;im.data[k]=128-vx/(d||1)*f*127;im.data[k+1]=128-vy/(d||1)*f*127;im.data[k+2]=128;im.data[k+3]=255}
+ x.putImageData(im,0,0);const fe=document.getElementById("bubMap");if(fe)fe.setAttribute("href",c.toDataURL());
+ let tx=-200,ty=-200,px=-200,py=-200,vx=0,vy=0,act=false,touch=false,raf=0;
+ const loop=()=>{const ax=(tx-px)*.18,ay=(ty-py)*.18;vx=(vx+ax)*.62;vy=(vy+ay)*.62;px+=vx;py+=vy;
+  const sp=Math.hypot(vx,vy),st=Math.min(1.45,1+sp/38),ang=Math.atan2(vy,vx)*180/Math.PI;
+  bub.style.transform=`translate(${px}px,${py}px) rotate(${ang}deg) scale(${st},${1/Math.sqrt(st)}) rotate(${-ang}deg)`;
+  raf=(act||sp>.05)?requestAnimationFrame(loop):0};
+ const go=()=>{if(!raf)raf=requestAnimationFrame(loop)};
+ addEventListener("pointermove",e=>{if(!document.body.classList.contains("glass"))return;touch=e.pointerType!=="mouse";if(touch&&!e.buttons&&e.pressure===0)return;
+  tx=e.clientX;ty=e.clientY;if(!act){act=true;if(px<-100){px=tx;py=ty}bub.classList.add("on")}go()},{passive:true});
+ addEventListener("pointerdown",e=>{if(!document.body.classList.contains("glass"))return;tx=e.clientX;ty=e.clientY;if(px<-100||e.pointerType!=="mouse"){px=tx;py=ty}act=true;bub.classList.add("on");vx+=0;go()},{passive:true});
+ addEventListener("pointerup",e=>{if(e.pointerType!=="mouse"){act=false;bub.classList.remove("on")}},{passive:true});
+ document.addEventListener("pointerleave",()=>{act=false;bub.classList.remove("on")});
+ document.documentElement.addEventListener("mouseleave",()=>{act=false;bub.classList.remove("on")});
+})();
+
 function lensMap(w,h){w=Math.round(w);h=Math.round(h);const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),im=x.createImageData(w,h),r=h/2;
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){const cx=Math.min(Math.max(i,r),w-r),vx=(i-cx)/r,vy=(j-r)/r,dd=Math.min(1,Math.hypot(vx,vy));
    const f=Math.pow(dd,3.2);const nx=dd>0?vx/dd:0,ny=dd>0?vy/dd:0;const k=(j*w+i)*4;
