@@ -67,6 +67,8 @@ body.urgent #bgfx{animation:urgent 1s ease-in-out infinite}
 .stat small{color:var(--muted);font-size:11.5px}
 .sec{font-size:12px;letter-spacing:.14em;color:var(--muted);margin:18px 2px 8px}
 .tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.estm{position:fixed;bottom:16px;right:16px;z-index:20;padding:4px 12px;border-radius:999px;border:1px solid var(--line);font:700 15px/1.4 Rajdhani,Inter,sans-serif;background:rgba(0,0,0,.35)}.estm.hot{color:var(--bad);border-color:var(--bad)}
+body.glass .estm{background:rgba(255,255,255,.7);color:#111}
 .tiles .grp{margin:10px 2px -2px}.tiles .grp .sec{display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(8,12,18,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 body.glass .tiles .grp .sec{background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.8);color:#111113}body.comic .tiles .grp .sec{background:#fff;color:#16161d;border:2px solid #16161d}
 .tile{aspect-ratio:1/1;padding:12px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;
@@ -425,6 +427,7 @@ body.glass .tile.main b{-webkit-text-fill-color:#fafafa}
 <script src="essay.js"></script>
 <script src="plain.js"></script>
 <script src="ekw.js"></script>
+<script src="past.js?v=1"></script>
 <script src="chq.js"></script>
 <script src="gz.js?v=100"></script>
 <script src="merc.js?v=1" defer></script>
@@ -743,7 +746,7 @@ function wrongBook(){
 }
 function start(m){
   stopRound();setBack(true);
-  if(m==="essay"||m==="plain"){mode=m;G={score:0,combo:0,maxCombo:0,ok:0,n:0,wrong:[],tier:0};applyTheme(m);applyTier(0,false);hud();return m==="essay"?essayRound():plainRound()}
+  if(m==="essay"||m==="plain"){mode=m;G={score:0,combo:0,maxCombo:0,ok:0,n:0,wrong:[],tier:0};applyTheme(m);applyTier(0,false);hud();return m==="essay"?essayHome():plainRound()}
   mode=m; G={score:0,combo:0,maxCombo:0,ok:0,n:0,wrong:[],tier:0};applyTheme(m);applyTier(0,false);hud();
   if(m==="tf"){return tfRound()}
   Q=buildSession(m); qi=0;
@@ -908,23 +911,57 @@ function writer(opts){ // 共用：題目卡＋作答框＋評分
 }
 const RECENT=[];const seen=id=>{RECENT.push(id);if(RECENT.length>20)RECENT.shift()};
 const gzOf=window.gzOf,gzLink=window.gzLink;
-function essayPool(){const law=S.groups.some(g=>g==="law"||g==="apr"),thy=S.groups.includes("thy");
-  return (window.ESSAY||[]).filter(e=>(e.subj==="law"&&law)||(e.subj==="theory"&&thy))}
+const ESUBJ=[["law","法規"],["landuse","土地利用"],["theory","估價理論"],["practice","估價實務"],["econ","經濟學"],["invest","投資分析"]];
+function essayAll(){return [...(window.ESSAY||[]),...(window.PAST||[])]}
+function essayPool(){const f=S.esF||{};return essayAll().filter(e=>(!f.subj||e.subj===f.subj)&&(!f.src||(f.src==="past"?!/基礎題/.test(e.src):/基礎題/.test(e.src)))&&(!f.topic||e.topic===f.topic))}
+function esLast(id){let l=null,n=0,best=0;for(const x of S.log)if(x.id===id&&x.s!=null){l=x;n++;best=Math.max(best,x.s)}return l?{s:l.s,n,best}:null}
+function essayHome(){stopRound();setBack(true);applyTheme("essay");CUR=null;
+  const f=S.esF=S.esF||{subj:"law",src:"",topic:"",timer:true,order:"fresh"};const all=essayAll();
+  const cnt=k=>all.filter(e=>e.subj===k).length;
+  const base=all.filter(e=>!f.subj||e.subj===f.subj);const topics=[...new Set(base.map(e=>e.topic).filter(Boolean))];
+  if(f.topic&&!topics.includes(f.topic))f.topic="";
+  const pool=essayPool(),done=pool.filter(e=>esLast("e|"+e.id)).length;
+  const chip=(on,attr,v,t)=>`<button class="chip ${on?"on":""}" ${attr}="${esc(v)}">${t}</button>`;
+  view.innerHTML=`<div class="qwrap" style="justify-content:flex-start;padding-top:8px"><section class="glass res">
+    <div class="lbl en mtext" style="font-size:12px;letter-spacing:.3em">ESSAY</div><div class="big cn" style="font-size:34px">申論練習</div>
+    <p class="note" style="margin:0 0 8px">流程：看題 → 先列大綱 → 計時寫完 → 交卷看命中的關鍵字 → 對照答題架構與擬答。</p>
+    <div class="sec">SUBJECT<span>科目</span></div><div class="chips">${ESUBJ.map(([k,n])=>chip(f.subj===k,"data-es",k,`${n} ${cnt(k)}`)).join("")}</div>
+    <div class="sec" style="margin-top:12px">SOURCE<span>來源</span></div><div class="chips">${chip(!f.src,"data-ss","","全部")}${chip(f.src==="past","data-ss","past","歷屆試題")}${chip(f.src==="base","data-ss","base","基礎題")}</div>
+    ${topics.length?`<div class="sec" style="margin-top:12px">TOPIC<span>主題</span></div><div class="chips">${chip(!f.topic,"data-tp","","全部")}${topics.map(t=>chip(f.topic===t,"data-tp",t,esc(t)+" "+base.filter(e=>e.topic===t).length)).join("")}</div>`:""}
+    <div class="sec" style="margin-top:12px">ORDER<span>出題順序</span></div><div class="chips">${chip(f.order==="fresh","data-od","fresh","沒寫過的優先")}${chip(f.order==="weak","data-od","weak","低分優先")}${chip(f.order==="rand","data-od","rand","隨機")}${chip(f.timer,"data-tm","1","⏱ 計時 30 分")}</div>
+    <div class="btns"><button class="btn pri" id="esgo" ${pool.length?"":"disabled"}>開始（${pool.length} 題，寫過 ${done}）</button><button class="btn" id="eshm">回大廳</button></div>
+    ${pool.length?"":`<p class="note">這個條件目前沒有題目${(window.PAST||[]).length?"":"（歷屆試題答題架構還在製作中）"}。</p>`}
+  </section></div>`;
+  const re=()=>{save();essayHome()};
+  view.querySelectorAll("[data-es]").forEach(b=>b.onclick=()=>{f.subj=b.dataset.es;f.topic="";re()});
+  view.querySelectorAll("[data-ss]").forEach(b=>b.onclick=()=>{f.src=b.dataset.ss;re()});
+  view.querySelectorAll("[data-tp]").forEach(b=>b.onclick=()=>{f.topic=b.dataset.tp;re()});
+  view.querySelectorAll("[data-od]").forEach(b=>b.onclick=()=>{f.order=b.dataset.od;re()});
+  view.querySelectorAll("[data-tm]").forEach(b=>b.onclick=()=>{f.timer=!f.timer;re()});
+  $("#eshm").onclick=home;const go=$("#esgo");if(go)go.onclick=()=>{mode="essay";G={score:0,combo:0,maxCombo:0,ok:0,n:0,wrong:[],tier:0};hud();essayRound()};
+  window.scrollTo(0,0);}
 function essayRound(){
-  const pool=essayPool();if(!pool.length){view.innerHTML=`<div class="qwrap"><div class="glass card"><p class="qt">出題範圍沒有申論題，請開啟「法規科」或「估價理論」</p></div></div>`;return}
-  const t=today();const fresh=pool.filter(e=>!RECENT.includes("e|"+e.id));const e=(fresh.length?fresh:pool).map(e=>{const r=S.srs["e|"+e.id];return {e,w:(r?(r.d<t?3:.3):1.5)*Math.random()}}).sort((a,b)=>b.w-a.w)[0].e;seen("e|"+e.id);
-  const pts=(window.EKW[e.id]&&EKW[e.id].length)?EKW[e.id]:heurKW(e.frame);
+  const pool=essayPool();if(!pool.length)return essayHome();const f=S.esF||{};
+  const fresh=pool.filter(e=>!RECENT.includes("e|"+e.id));const P=fresh.length?fresh:pool;
+  const sc=e=>{const l=esLast("e|"+e.id);return f.order==="weak"?(l?l.best:50)+Math.random()*15:f.order==="fresh"?(l?100:0)+Math.random()*10:Math.random()};
+  const e=P.slice().sort((a,b)=>sc(a)-sc(b))[0];seen("e|"+e.id);
+  const pts=e.p&&e.p.length?e.p:(window.EKW[e.id]&&EKW[e.id].length)?EKW[e.id]:heurKW(e.frame);
   const refs=(e.refs||[]).map(([l,no],i)=>`<button class="chip" data-r="${i}">${esc(sname(l))}§${esc(no)}</button>`).join("");const gzl=gzLink(gzOf(e.src,e.subj));
+  const kp=e.kp||[];const last=esLast("e|"+e.id);
   writer({key:"e|"+e.id,srsId:"e|"+e.id,points:pts,cat:"歷屆申論",qtext:e.q,ref:e.frame,src:e.src,
-    tag:`<div class="tag"><span class="t">${esc(e.src)}</span><span class="st">申論</span></div>`,
+    tag:`<div class="tag"><span class="t">${esc(e.src)}</span>${e.topic?`<span class="st">${esc(e.topic)}</span>`:""}${e.diff?`<span class="st">${"★".repeat(e.diff)}</span>`:""}${last?`<span class="st">上次 ${last.s} 分・寫過 ${last.n} 次</span>`:""}</div>${f.timer?`<div class="estm" id="estm">30:00</div>`:""}`,
     title:esc(e.q),
-    body:`${refs?`<div class="chips" style="margin:-4px 0 10px">${refs}<button class="chip" id="tipb">💡 提示</button></div><div id="refout"></div>`:""}`,
-    after:`${gzl?`<div class="chips" style="margin-top:12px">${gzl}</div>`:""}<div class="sec" style="margin-top:14px">參考答題架構</div><div class="frame">${mdLite(e.frame)}</div>${(e.refs||[]).map(([l,no])=>plainOf(l,no)).join("")}`,
+    body:`<div class="chips" style="margin:-4px 0 10px">${kp.length?`<button class="chip" id="kpb">💡 考點提示（${kp.length}）</button>`:""}${e.tip?`<button class="chip" id="tipb">🎯 破題</button>`:""}${refs}</div><div id="refout"></div>
+      <details class="full" style="margin:0 0 8px"><summary>先列大綱（不計分，寫完再展開作答）</summary><textarea class="essay-ta" id="outl" style="min-height:90px" placeholder="一、定義　二、要件　三、程序　四、評析…"></textarea></details>`,
+    after:`${gzl?`<div class="chips" style="margin-top:12px">${gzl}</div>`:""}${kp.length?`<div class="ans" style="margin-top:12px"><span class="lb">本題考點</span>${kp.map((k,i)=>`${i+1}. ${esc(k)}`).join("<br>")}</div>`:""}<div class="sec" style="margin-top:14px">參考答題架構</div><div class="frame">${mdLite(e.frame)}</div>${(e.refs||[]).map(([l,no])=>plainOf(l,no)).join("")}`,
     wrongItem:{id:"e|"+e.id,law:"申論",no:e.src,q:e.q,thy:false},
-    onScored:v=>saveMyNote("essay|"+e.id,v),
+    onScored:v=>{saveMyNote("essay|"+e.id,v);clearInterval(window.__esT)},
     next:essayRound});
+  const hm=$("#hm2");
   view.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const [l,no]=e.refs[+b.dataset.r];$("#refout").innerHTML=`<div class="refbox"><b>${esc(sname(l))}§${esc(no)}</b>\n${esc(lawText(l,no))}</div>${plainOf(l,no)}`});
-  const tb=$("#tipb");if(tb)tb.onclick=()=>{$("#refout").innerHTML=`<div class="refbox">💡 ${esc(e.tip||"")}</div>`};
+  const tb=$("#tipb");if(tb)tb.onclick=()=>{$("#refout").innerHTML=`<div class="refbox">🎯 ${esc(e.tip||"")}</div>`};
+  let ki=0;const kb=$("#kpb");if(kb)kb.onclick=()=>{ki=Math.min(ki+1,kp.length);$("#refout").innerHTML=`<div class="refbox">${kp.slice(0,ki).map((k,i)=>`💡 ${i+1}. ${esc(k)}`).join("\n")}${ki<kp.length?"\n（再按一次看下一點）":""}</div>`};
+  clearInterval(window.__esT);if(f.timer){let left=30*60;const el=$("#estm");window.__esT=setInterval(()=>{left--;if(!document.body.contains(el)){clearInterval(window.__esT);return}el.textContent=`${String(Math.floor(Math.max(left,0)/60)).padStart(2,"0")}:${String(Math.max(left,0)%60).padStart(2,"0")}`;if(left<=300)el.classList.add("hot");if(left<=0)clearInterval(window.__esT)},1000)}
 }
 function plainRound(){
   const cand=[];for(const l of activeLaws()){const st=STARS[l]||{};for(const no in st){const tx=lawText(l,no);if(tx.length>=30&&tx.length<=420)cand.push({l,no,tx,s:st[no].s})}}
