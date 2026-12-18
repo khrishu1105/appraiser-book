@@ -912,13 +912,21 @@ function writer(opts){ // 共用：題目卡＋作答框＋評分
 const RECENT=[];const seen=id=>{RECENT.push(id);if(RECENT.length>20)RECENT.shift()};
 const gzOf=window.gzOf,gzLink=window.gzLink;
 const ESUBJ=[["law","法規"],["landuse","土地利用"],["theory","估價理論"],["practice","估價實務"],["econ","經濟學"],["invest","投資分析"]];
+const TGRP={
+ law:[["土地稅・增值稅","增值稅|地價稅|稅|課徵|原地價"],["共有・優先購買","共有|優先購買|優先承購"],["地上權・用益物權","地上權|農育|役權|典權|基地使用|租用"],["抵押・擔保","抵押"],["所有權・時效・相鄰","時效|越界|所有權|相鄰|添附"],["登記・地籍","登記|地籍|未繼承|標售"],["估價師法・地價","估價師|助理員|地價|估價|查估|容積"],["土地法總論・地權地用","土地法|地權|耕地|租|外國人|公有|憲法|平均地權|土地政策"]],
+ landuse:[["徵收・區段徵收","徵收|抵價地|收回|撤銷|廢止"],["市地重劃・農地重劃","重劃"],["都市更新・權利變換","都市更新|權利變換|都更|更新"],["都市計畫・容積","都市計畫|容積|公共設施保留|通盤檢討|細部計畫|回饋"],["國土・區域・非都","國土|區域計畫|非都市|開發許可|農地|使用分區|編定"]],
+ theory:[["比較法","比較法|比較標的|試算"],["收益法・DCF","收益|資本化|折現|DCF|租金"],["成本法・折舊","成本|折舊|耐用"],["土地開發分析","開發"],["原則・價格種類","原則|價格種類|正常價格|限定|特定|特殊|價值"],["因素・地區分析","因素|區域|近鄰|類似地區|供需圈"]],
+ practice:[["比較法","比較"],["收益法・DCF","收益|DCF|折現|租金"],["土地開發分析","開發"],["成本法","成本|折舊"],["都更・徵收・重劃","都市更新|徵收|重劃|權利變換"],["報告書・規範","報告書|估價師|業務|非市場|抵押"]],
+ econ:[["地租・區位","地租|區位|競租|中地"],["政策・稅制","政策|稅|管制|補貼|社會住宅|租金"],["市場・景氣・泡沫","景氣|泡沫|循環|市場"],["供需・價格","供給|需求|彈性|價格"]],
+ invest:[["折現・NPV・IRR","淨現值|內部報酬|IRR|NPV|折現|現值"],["貸款・槓桿","貸款|房貸|槓桿|抵押|償債"],["風險・投資組合","風險|組合|CAPM|變異|標準差"],["證券化・REITs","證券化|REIT|信託"]]};
+function grpOf(e){for(const [n,rx] of (TGRP[e.subj]||[]))if(new RegExp(rx).test((e.topic||"")+e.q))return n;return "其他"}
 function essayAll(){const P=window.PAST||[],ps=new Set(P.map(e=>e.subj+"|"+e.src));return [...(window.ESSAY||[]).filter(e=>!ps.has(e.subj+"|"+e.src)),...P]}
-function essayPool(){const f=S.esF||{};return essayAll().filter(e=>(!f.subj||e.subj===f.subj)&&(!f.src||(f.src==="past"?!/基礎題/.test(e.src):/基礎題/.test(e.src)))&&(!f.topic||e.topic===f.topic))}
+function essayPool(){const f=S.esF||{};return essayAll().filter(e=>(!f.subj||e.subj===f.subj)&&(!f.src||(f.src==="past"?!/基礎題/.test(e.src):/基礎題/.test(e.src)))&&(!f.topic||grpOf(e)===f.topic))}
 function esLast(id){let l=null,n=0,best=0;for(const x of S.log)if(x.id===id&&x.s!=null){l=x;n++;best=Math.max(best,x.s)}return l?{s:l.s,n,best}:null}
 function essayHome(){stopRound();setBack(true);applyTheme("essay");CUR=null;
   const f=S.esF=S.esF||{subj:"law",src:"",topic:"",timer:true,order:"fresh"};const all=essayAll();
   const cnt=k=>all.filter(e=>e.subj===k).length;
-  const base=all.filter(e=>!f.subj||e.subj===f.subj);const topics=[...new Set(base.map(e=>e.topic).filter(Boolean))];
+  const base=all.filter(e=>!f.subj||e.subj===f.subj);const tg=(TGRP[f.subj]||[]).map(x=>x[0]).concat("其他");const topics=tg.filter(t=>base.some(e=>grpOf(e)===t));
   if(f.topic&&!topics.includes(f.topic))f.topic="";
   const pool=essayPool(),done=pool.filter(e=>esLast("e|"+e.id)).length;
   const chip=(on,attr,v,t)=>`<button class="chip ${on?"on":""}" ${attr}="${esc(v)}">${t}</button>`;
@@ -927,7 +935,7 @@ function essayHome(){stopRound();setBack(true);applyTheme("essay");CUR=null;
     <p class="note" style="margin:0 0 8px">流程：看題 → 先列大綱 → 計時寫完 → 交卷看命中的關鍵字 → 對照答題架構與擬答。</p>
     <div class="sec">SUBJECT<span>科目</span></div><div class="chips">${ESUBJ.map(([k,n])=>chip(f.subj===k,"data-es",k,`${n} ${cnt(k)}`)).join("")}</div>
     <div class="sec" style="margin-top:12px">SOURCE<span>來源</span></div><div class="chips">${chip(!f.src,"data-ss","","全部")}${chip(f.src==="past","data-ss","past","歷屆試題")}${chip(f.src==="base","data-ss","base","基礎題")}</div>
-    ${topics.length?`<div class="sec" style="margin-top:12px">TOPIC<span>主題</span></div><div class="chips">${chip(!f.topic,"data-tp","","全部")}${topics.map(t=>chip(f.topic===t,"data-tp",t,esc(t)+" "+base.filter(e=>e.topic===t).length)).join("")}</div>`:""}
+    ${topics.length?`<div class="sec" style="margin-top:12px">TOPIC<span>主題</span></div><div class="chips">${chip(!f.topic,"data-tp","","全部")}${topics.map(t=>chip(f.topic===t,"data-tp",t,esc(t)+" "+base.filter(e=>grpOf(e)===t).length)).join("")}</div>`:""}
     <div class="sec" style="margin-top:12px">ORDER<span>出題順序</span></div><div class="chips">${chip(f.order==="fresh","data-od","fresh","沒寫過的優先")}${chip(f.order==="weak","data-od","weak","低分優先")}${chip(f.order==="rand","data-od","rand","隨機")}${chip(f.timer,"data-tm","1","⏱ 計時 30 分")}</div>
     <div class="btns"><button class="btn pri" id="esgo" ${pool.length?"":"disabled"}>開始（${pool.length} 題，寫過 ${done}）</button><button class="btn" id="eshm">回大廳</button></div>
     ${pool.length?"":`<p class="note">這個條件目前沒有題目${(window.PAST||[]).length?"":"（歷屆試題答題架構還在製作中）"}。</p>`}
