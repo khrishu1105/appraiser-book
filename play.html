@@ -384,7 +384,9 @@ body.glass .chips .chip.lqoff{background:rgba(0,0,0,.045);box-shadow:inset 0 1px
 body.glass .chips .chip.lqoff::before{display:none}
 
 /* ===== 跟隨游標的水泡（凸透鏡） ===== */
-#bub{position:fixed;left:0;top:0;width:72px;height:72px;margin:-36px 0 0 -36px;z-index:70;pointer-events:none;opacity:0;transition:opacity .35s;will-change:transform}
+#bub{position:fixed;left:0;top:0;width:72px;height:72px;margin:-36px 0 0 -36px;z-index:70;pointer-events:none;opacity:0;will-change:transform;
+  transition:opacity .35s,width .32s cubic-bezier(.3,1.5,.5,1),height .32s cubic-bezier(.3,1.5,.5,1),margin .32s cubic-bezier(.3,1.5,.5,1)}
+#bub i{transition:border-radius .3s}
 body.glass #bub.on{opacity:1}
 #bub i{position:absolute;inset:0;border-radius:50%;
   background:radial-gradient(16% 10% at 33% 22%,rgba(255,255,255,.95),rgba(255,255,255,0) 100%),
@@ -469,11 +471,11 @@ body.glass .tile.main b{-webkit-text-fill-color:#fafafa}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <filter id="bubF" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
     <feImage id="bubMap" x="0" y="0" width="72" height="72" preserveAspectRatio="none" result="m"/>
-    <feDisplacementMap in="SourceGraphic" in2="m" scale="34" xChannelSelector="R" yChannelSelector="G" result="dr"/>
+    <feDisplacementMap class="bdm" data-s="28" in="SourceGraphic" in2="m" scale="28" xChannelSelector="R" yChannelSelector="G" result="dr"/>
     <feColorMatrix in="dr" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
-    <feDisplacementMap in="SourceGraphic" in2="m" scale="30" xChannelSelector="R" yChannelSelector="G" result="dg"/>
+    <feDisplacementMap class="bdm" data-s="25" in="SourceGraphic" in2="m" scale="25" xChannelSelector="R" yChannelSelector="G" result="dg"/>
     <feColorMatrix in="dg" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>
-    <feDisplacementMap in="SourceGraphic" in2="m" scale="26" xChannelSelector="R" yChannelSelector="G" result="db"/>
+    <feDisplacementMap class="bdm" data-s="22" in="SourceGraphic" in2="m" scale="22" xChannelSelector="R" yChannelSelector="G" result="db"/>
     <feColorMatrix in="db" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/>
     <feBlend in="r" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="b" mode="screen"/>
   </filter>
@@ -1267,13 +1269,23 @@ applyStyle();hud();home();
  let tx=-200,ty=-200,px=-200,py=-200,vx=0,vy=0,act=false,touch=false,raf=0;
  const loop=()=>{const ax=(tx-px)*.18,ay=(ty-py)*.18;vx=(vx+ax)*.62;vy=(vy+ay)*.62;px+=vx;py+=vy;
   const sp=Math.hypot(vx,vy),st=Math.min(1.45,1+sp/38),ang=Math.atan2(vy,vx)*180/Math.PI;
-  bub.style.transform=`translate(${px}px,${py}px) rotate(${ang}deg) scale(${st},${1/Math.sqrt(st)}) rotate(${-ang}deg)`;
-  raf=(act||sp>.05)?requestAnimationFrame(loop):0};
+  const sq=snap?1:st;bub.style.transform=`translate(${px}px,${py}px) rotate(${ang}deg) scale(${sq},${1/Math.sqrt(sq)}) rotate(${-ang}deg)`;
+  raf=(act||snap||sp>.05)?requestAnimationFrame(loop):0};
+ let snap=null,rel=0;const SEL=".btn,.chip,.oi,.tile,.favbar button,.numchip,[data-gz],.back,.kw,summary";
+ const size=(w,h,rad)=>{bub.style.width=w+"px";bub.style.height=h+"px";bub.style.margin=`${-h/2}px 0 0 ${-w/2}px`;bub.firstChild.style.borderRadius=rad;
+   if(fe){fe.setAttribute("width",w);fe.setAttribute("height",h)}
+   const k=w===S&&h===S?1:.28;document.querySelectorAll("#bubF .bdm").forEach(n=>n.setAttribute("scale",+n.dataset.s*k))};
+ const unsnap=()=>{snap=null;size(S,S,"50%");tx=lx;ty=ly;go()};let lx=-200,ly=-200;
  const go=()=>{if(!raf)raf=requestAnimationFrame(loop)};
  addEventListener("pointermove",e=>{if(!document.body.classList.contains("glass"))return;touch=e.pointerType!=="mouse";if(touch&&!e.buttons&&e.pressure===0)return;
-  tx=e.clientX;ty=e.clientY;if(!act){act=true;if(px<-100){px=tx;py=ty}bub.classList.add("on")}go()},{passive:true});
- addEventListener("pointerdown",e=>{if(!document.body.classList.contains("glass"))return;tx=e.clientX;ty=e.clientY;if(px<-100||e.pointerType!=="mouse"){px=tx;py=ty}act=true;bub.classList.add("on");vx+=0;go()},{passive:true});
- addEventListener("pointerup",e=>{if(e.pointerType!=="mouse"){act=false;bub.classList.remove("on")}},{passive:true});
+  lx=e.clientX;ly=e.clientY;if(!snap){tx=lx;ty=ly}if(!act){act=true;if(px<-100){px=tx;py=ty}bub.classList.add("on")}go()},{passive:true});
+ addEventListener("pointerdown",e=>{if(!document.body.classList.contains("glass"))return;lx=tx=e.clientX;ly=ty=e.clientY;if(px<-100||e.pointerType!=="mouse"){px=tx;py=ty}act=true;bub.classList.add("on");
+   const el=e.target.closest&&e.target.closest(SEL);clearTimeout(rel);
+   if(el){const r=el.getBoundingClientRect(),cs=getComputedStyle(el),pad=6;snap=el;tx=r.left+r.width/2;ty=r.top+r.height/2;
+     size(r.width+pad*2,r.height+pad*2,(parseFloat(cs.borderTopLeftRadius)||12)>=r.height/2-1?"999px":(parseFloat(cs.borderTopLeftRadius)+pad)+"px")}
+   go()},{passive:true});
+ addEventListener("click",()=>{if(snap){clearTimeout(rel);rel=setTimeout(unsnap,380)}},true);
+ addEventListener("pointerup",e=>{clearTimeout(rel);rel=setTimeout(unsnap,380);if(e.pointerType!=="mouse"){setTimeout(()=>{act=false;bub.classList.remove("on")},420)}},{passive:true});
  document.addEventListener("pointerleave",()=>{act=false;bub.classList.remove("on")});
  document.documentElement.addEventListener("mouseleave",()=>{act=false;bub.classList.remove("on")});
 })();
@@ -1283,32 +1295,7 @@ function lensMap(w,h){w=Math.round(w);h=Math.round(h);const c=document.createEle
    const f=Math.pow(dd,3.2);const nx=dd>0?vx/dd:0,ny=dd>0?vy/dd:0;const k=(j*w+i)*4;
    im.data[k]=128+nx*f*127;im.data[k+1]=128+ny*f*127;im.data[k+2]=128;im.data[k+3]=255}
   x.putImageData(im,0,0);const fe=document.getElementById("lensMap");if(fe){fe.setAttribute("href",c.toDataURL());fe.setAttribute("width",w);fe.setAttribute("height",h)}}
-(()=>{const SINGLE=["es","ss","tp","od","st","bg","tb","ct","rs"];
- document.addEventListener("click",e=>{if(!document.body.classList.contains("glass"))return;
-  const c=e.target.closest&&e.target.closest(".chips .chip");if(!c||c.__lq)return;
-  const key=SINGLE.find(k=>c.hasAttribute("data-"+k));if(!key)return;
-  const from=[...c.parentElement.querySelectorAll(".chip.on")].find(x=>x.hasAttribute("data-"+key));if(!from||from===c)return;
-  e.stopImmediatePropagation();e.preventDefault();
-  const a=from.getBoundingClientRect(),b=c.getBoundingClientRect();
-  const mk=(cls,r)=>{const d=document.createElement("div");d.className=cls;Object.assign(d.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"});document.body.appendChild(d);return d};
-  const W=Math.max(a.width,b.width),H=a.height,ra={left:a.left+(a.width-W)/2,top:a.top,width:W,height:H};
-  const d=mk("lqdrop",ra),t=mk("lqdrop lqtail",a);lensMap(W,H);
-  from.classList.remove("on");from.classList.add("lqoff");
-  const dx=(b.left+b.width/2)-(a.left+a.width/2),dy=b.top-a.top,dist=Math.hypot(dx,dy),sa=a.width/W,sb=b.width/W,st=Math.min(1.75,1.25+dist/500),dur=Math.min(1000,620+dist*.7);
-  d.animate([{transform:`translate(0,0) scale(${sa},1)`},
-    {transform:`translate(0,0) scale(${sa*.86},1.14)`,offset:.14},
-    {transform:`translate(${dx*.5}px,${dy*.5}px) scale(${(sa+sb)/2*st},${2-st})`,offset:.5},
-    {transform:`translate(${dx}px,${dy}px) scale(${sb*.88},1.14)`,offset:.78},
-    {transform:`translate(${dx}px,${dy}px) scale(${sb*1.06},.95)`,offset:.9},
-    {transform:`translate(${dx}px,${dy}px) scale(${sb},1)`}],{duration:dur,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
-  t.animate([{transform:"translate(0,0) scale(.9)",opacity:.9},
-    {transform:`translate(${dx*.18}px,${dy*.18}px) scale(.62,.5)`,opacity:.85,offset:.35},
-    {transform:`translate(${dx*.62}px,${dy*.62}px) scale(.38,.32)`,opacity:.6,offset:.65},
-    {transform:`translate(${dx*.9}px,${dy*.9}px) scale(.2)`,opacity:0}],{duration:dur*.95,easing:"cubic-bezier(.5,0,.3,1)",fill:"forwards"})
-   .onfinish=()=>t.remove();
-  setTimeout(()=>{document.body.classList.add("nodrop");c.__lq=1;c.click();c.__lq=0;
-    requestAnimationFrame(()=>{d.remove();setTimeout(()=>document.body.classList.remove("nodrop"),80)})},dur);
- },true);})();
+
 
 (()=>{const ua=navigator.userAgent;if(/Chrome|Chromium|Edg\//.test(ua)&&!/iPhone|iPad|CriOS/.test(ua))document.body.classList.add("lgx")})();
 addEventListener('pointerdown',e=>{if(!document.body.classList.contains('glass'))return;const t=e.target.closest&&e.target.closest('.btn,.chip,.oi,.tile,.numchip,.favbar button');if(!t)return;t.classList.remove('jelly');void t.offsetWidth;t.classList.add('jelly');setTimeout(()=>t.classList.remove('jelly'),600)},{passive:true});
