@@ -6,7 +6,7 @@ const GZ={"估價師/不動產估價實務":[102,103,104,105,106,107,108,109,110
 const GZSUB={"理論":"估價師/不動產估價理論","實務":"估價師/不動產估價實務","投資":"估價師/不動產投資分析","經濟":"估價師/不動產經濟學","土地利用法規":"估價師/土地利用法規","法規":"估價師/民法物權與不動產法規","民法物權與不動產法規":"估價師/民法物權與不動產法規","民法":"估價師/民法物權與不動產法規"};
 function gzPath(dir,y){const ys=GZ[dir];if(!ys||!ys.includes(+y))return null;return dir+"/"+y+(dir.startsWith("估價師")?"":"_解答")+".pdf"}
 function gzOf(src,subj){let m;src=String(src||"");
-  if((m=src.match(/^(\d+)估價師/)))return gzPath(subj==="theory"?"估價師/不動產估價理論":"估價師/民法物權與不動產法規",m[1]);
+  if((m=src.match(/^(\d+)估價師/)))return gzPath("估價師/"+({theory:"不動產估價理論",practice:"不動產估價實務",landuse:"土地利用法規",econ:"不動產經濟學",invest:"不動產投資分析"}[subj]||"民法物權與不動產法規"),m[1]);
   if((m=src.match(/^(\d+)高考(.+?)申/)))return gzPath("高考三級地政/"+m[2],m[1]);
   if((m=src.match(/^(\d+)地特(.+?)申/)))return gzPath("地特三等地政/"+m[2],m[1]);
   if((m=src.match(/^考古題(\d+)-(.+?)-/)))return GZSUB[m[2]]?gzPath(GZSUB[m[2]],m[1]):null;return null}

@@ -427,9 +427,9 @@ body.glass .tile.main b{-webkit-text-fill-color:#fafafa}
 <script src="essay.js"></script>
 <script src="plain.js"></script>
 <script src="ekw.js"></script>
-<script src="past.js?v=1"></script>
+<script src="past.js?v=2"></script>
 <script src="chq.js"></script>
-<script src="gz.js?v=100"></script>
+<script src="gz.js?v=101"></script>
 <script src="merc.js?v=1" defer></script>
 <script>
 (()=>{
@@ -912,7 +912,7 @@ function writer(opts){ // 共用：題目卡＋作答框＋評分
 const RECENT=[];const seen=id=>{RECENT.push(id);if(RECENT.length>20)RECENT.shift()};
 const gzOf=window.gzOf,gzLink=window.gzLink;
 const ESUBJ=[["law","法規"],["landuse","土地利用"],["theory","估價理論"],["practice","估價實務"],["econ","經濟學"],["invest","投資分析"]];
-function essayAll(){return [...(window.ESSAY||[]),...(window.PAST||[])]}
+function essayAll(){const P=window.PAST||[],ps=new Set(P.map(e=>e.subj+"|"+e.src));return [...(window.ESSAY||[]).filter(e=>!ps.has(e.subj+"|"+e.src)),...P]}
 function essayPool(){const f=S.esF||{};return essayAll().filter(e=>(!f.subj||e.subj===f.subj)&&(!f.src||(f.src==="past"?!/基礎題/.test(e.src):/基礎題/.test(e.src)))&&(!f.topic||e.topic===f.topic))}
 function esLast(id){let l=null,n=0,best=0;for(const x of S.log)if(x.id===id&&x.s!=null){l=x;n++;best=Math.max(best,x.s)}return l?{s:l.s,n,best}:null}
 function essayHome(){stopRound();setBack(true);applyTheme("essay");CUR=null;
