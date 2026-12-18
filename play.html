@@ -370,14 +370,16 @@ body.glass .favbar button.on{background:radial-gradient(120% 140% at 30% 0%,#3a3
 
 /* ===== 滑動水滴（單選標籤切換） ===== */
 .lqdrop{position:fixed;z-index:60;pointer-events:none;border-radius:999px;transform-origin:center center;
-  background:radial-gradient(120% 90% at 50% 15%,rgba(255,255,255,.9),rgba(255,255,255,.35) 45%,rgba(220,220,228,.55) 100%);
-  backdrop-filter:blur(.6px) saturate(1.6) contrast(1.15) brightness(1.04);-webkit-backdrop-filter:blur(.6px) saturate(1.6) contrast(1.15) brightness(1.04);
-  border:1px solid rgba(255,255,255,.95);
-  box-shadow:inset 0 2px 0 #fff,inset 0 -7px 12px -5px rgba(0,0,0,.16),inset 4px 0 8px -6px rgba(0,0,0,.12),inset -4px 0 8px -6px rgba(0,0,0,.12),0 2px 3px rgba(0,0,0,.1),0 14px 28px -10px rgba(0,0,0,.32)}
-.lqdrop::before{content:"";position:absolute;left:12%;right:12%;top:1px;height:40%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,0))}
+  background:radial-gradient(60% 45% at 28% 22%,rgba(255,255,255,.85),rgba(255,255,255,0) 70%),radial-gradient(70% 60% at 70% 95%,rgba(255,255,255,.35),rgba(255,255,255,0) 70%),rgba(255,255,255,.04);
+  backdrop-filter:saturate(1.5) brightness(1.06);-webkit-backdrop-filter:saturate(1.5) brightness(1.06);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),inset 2px 3px 2px -1px rgba(255,255,255,.95),inset -2px -3px 3px -1px rgba(0,0,0,.18),
+    inset 6px 0 8px -5px rgba(80,170,255,.55),inset -6px 0 8px -5px rgba(255,90,170,.5),inset 0 -6px 8px -5px rgba(255,210,80,.45),
+    0 2px 4px rgba(0,0,0,.12),0 14px 28px -10px rgba(0,0,0,.35)}
+.lqdrop::before{content:"";position:absolute;left:14%;width:34%;top:12%;height:26%;border-radius:999px;background:rgba(255,255,255,.9);filter:blur(1.5px);transform:rotate(-6deg)}
+.lqdrop::after{content:"";position:absolute;right:12%;width:10%;bottom:18%;height:16%;border-radius:999px;background:rgba(255,255,255,.7);filter:blur(1px)}
+body.lgx .lqdrop{backdrop-filter:url(#lensF) saturate(1.5) brightness(1.06);-webkit-backdrop-filter:url(#lensF) saturate(1.5) brightness(1.06)}
 body.nodrop .chips .chip.on{animation:none!important}
-.lqdrop{outline:1.5px solid rgba(255,255,255,.9);outline-offset:-2px;box-shadow:inset 0 2px 0 #fff,inset 0 -8px 14px -5px rgba(0,0,0,.22),inset 5px 0 10px -6px rgba(120,140,255,.35),inset -5px 0 10px -6px rgba(255,140,120,.3),0 3px 6px rgba(0,0,0,.14),0 18px 34px -10px rgba(0,0,0,.4)!important}
-.lqtail{border-radius:50%!important}
+.lqtail{border-radius:50%!important}.lqtail::before,.lqtail::after{display:none}
 body.glass .chips .chip.lqoff{background:rgba(0,0,0,.045);box-shadow:inset 0 1px 2px rgba(0,0,0,.06);color:rgba(17,17,19,.62)}
 body.glass .chips .chip.lqoff::before{display:none}
 body.glass .jelly{animation:jelly .55s cubic-bezier(.3,1.6,.5,1)}
@@ -450,6 +452,16 @@ body.glass .tile.main b{-webkit-text-fill-color:#fafafa}
 <body>
 <div id="lq"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="lensF" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feImage id="lensMap" x="0" y="0" width="100" height="40" preserveAspectRatio="none" result="m"/>
+    <feDisplacementMap in="SourceGraphic" in2="m" scale="-9" xChannelSelector="R" yChannelSelector="G" result="dr"/>
+    <feColorMatrix in="dr" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
+    <feDisplacementMap in="SourceGraphic" in2="m" scale="-7.5" xChannelSelector="R" yChannelSelector="G" result="dg"/>
+    <feColorMatrix in="dg" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>
+    <feDisplacementMap in="SourceGraphic" in2="m" scale="-6" xChannelSelector="R" yChannelSelector="G" result="db"/>
+    <feColorMatrix in="db" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/>
+    <feBlend in="r" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="b" mode="screen"/>
+  </filter>
   <filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="22" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -11" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter>
   
   <filter id="lgr" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="7" result="n"/><feGaussianBlur in="n" stdDeviation="2" result="nb"/><feDisplacementMap in="SourceGraphic" in2="nb" scale="38" xChannelSelector="R" yChannelSelector="G"/></filter>
@@ -1221,6 +1233,11 @@ function finish(){
   if(G.score>0)confetti($(".res"),24);window.scrollTo(0,0);
 }
 applyStyle();hud();home();
+function lensMap(w,h){w=Math.round(w);h=Math.round(h);const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),im=x.createImageData(w,h),r=h/2;
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const cx=Math.min(Math.max(i,r),w-r),vx=(i-cx)/r,vy=(j-r)/r,dd=Math.min(1,Math.hypot(vx,vy));
+   const f=Math.pow(dd,3.2);const nx=dd>0?vx/dd:0,ny=dd>0?vy/dd:0;const k=(j*w+i)*4;
+   im.data[k]=128+nx*f*127;im.data[k+1]=128+ny*f*127;im.data[k+2]=128;im.data[k+3]=255}
+  x.putImageData(im,0,0);const fe=document.getElementById("lensMap");if(fe){fe.setAttribute("href",c.toDataURL());fe.setAttribute("width",w);fe.setAttribute("height",h)}}
 (()=>{const SINGLE=["es","ss","tp","od","st","bg","tb","ct","rs"];
  document.addEventListener("click",e=>{if(!document.body.classList.contains("glass"))return;
   const c=e.target.closest&&e.target.closest(".chips .chip");if(!c||c.__lq)return;
@@ -1229,15 +1246,16 @@ applyStyle();hud();home();
   e.stopImmediatePropagation();e.preventDefault();
   const a=from.getBoundingClientRect(),b=c.getBoundingClientRect();
   const mk=(cls,r)=>{const d=document.createElement("div");d.className=cls;Object.assign(d.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"});document.body.appendChild(d);return d};
-  const d=mk("lqdrop",a),t=mk("lqdrop lqtail",a);
+  const W=Math.max(a.width,b.width),H=a.height,ra={left:a.left+(a.width-W)/2,top:a.top,width:W,height:H};
+  const d=mk("lqdrop",ra),t=mk("lqdrop lqtail",a);lensMap(W,H);
   from.classList.remove("on");from.classList.add("lqoff");
-  const dx=b.left-a.left,dy=b.top-a.top,dist=Math.hypot(dx,dy),st=Math.min(1.75,1.25+dist/500),dur=Math.min(1000,620+dist*.7);
-  d.animate([{transform:"translate(0,0) scale(1,1)",width:a.width+"px",height:a.height+"px"},
-    {transform:"translate(0,0) scale(.86,1.14)",offset:.14},
-    {transform:`translate(${dx*.5}px,${dy*.5}px) scale(${st},${2-st})`,width:(a.width+b.width)/2+"px",offset:.5},
-    {transform:`translate(${dx}px,${dy}px) scale(.88,1.14)`,width:b.width+"px",height:b.height+"px",offset:.78},
-    {transform:`translate(${dx}px,${dy}px) scale(1.06,.95)`,width:b.width+"px",height:b.height+"px",offset:.9},
-    {transform:`translate(${dx}px,${dy}px) scale(1,1)`,width:b.width+"px",height:b.height+"px"}],{duration:dur,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
+  const dx=(b.left+b.width/2)-(a.left+a.width/2),dy=b.top-a.top,dist=Math.hypot(dx,dy),sa=a.width/W,sb=b.width/W,st=Math.min(1.75,1.25+dist/500),dur=Math.min(1000,620+dist*.7);
+  d.animate([{transform:`translate(0,0) scale(${sa},1)`},
+    {transform:`translate(0,0) scale(${sa*.86},1.14)`,offset:.14},
+    {transform:`translate(${dx*.5}px,${dy*.5}px) scale(${(sa+sb)/2*st},${2-st})`,offset:.5},
+    {transform:`translate(${dx}px,${dy}px) scale(${sb*.88},1.14)`,offset:.78},
+    {transform:`translate(${dx}px,${dy}px) scale(${sb*1.06},.95)`,offset:.9},
+    {transform:`translate(${dx}px,${dy}px) scale(${sb},1)`}],{duration:dur,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
   t.animate([{transform:"translate(0,0) scale(.9)",opacity:.9},
     {transform:`translate(${dx*.18}px,${dy*.18}px) scale(.62,.5)`,opacity:.85,offset:.35},
     {transform:`translate(${dx*.62}px,${dy*.62}px) scale(.38,.32)`,opacity:.6,offset:.65},
