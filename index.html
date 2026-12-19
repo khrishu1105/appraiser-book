@@ -104,7 +104,9 @@
 .md .lcard .lc-exam{font-size:12px;padding:2px 9px;border-radius:20px;background:#fde7e7;color:#b42318;font-weight:700;margin-left:auto}
 .md .lcard .lc-exam.none{background:transparent;color:var(--sub);border:1px dashed var(--line);font-weight:500}
 .md .lcard .lc-body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.md .lcard .lc-body.solo{grid-template-columns:1fr}
 .md .lcard .lc-mem{padding:6px 16px 10px}
+.lawcard{margin:14px 0 6px}.lawcard .lcard{margin:0}
 .md .lcard .lc-mem>*:first-child{margin-top:8px}
 .md .lcard .lc-law{border-left:1px dashed var(--line);background:var(--card2);padding:8px 14px;font-size:13.5px;line-height:1.8;max-height:520px;overflow:auto}
 .md .lcard .lc-law summary{cursor:pointer;font-weight:700;color:var(--sub);margin-bottom:4px}
@@ -322,10 +324,10 @@ body.dark .esq .essrc.gj{background:#3a2a17;color:#f0c38a} body.dark .esq .essrc
 .boxtbl .hs{display:inline-block;width:.5em}
 .boxtbl .bx{display:inline-block;width:1em;text-align:center;overflow:hidden;vertical-align:top}
 .boxtbl{font-family:Menlo,"PingFang TC",monospace;white-space:pre;overflow-x:auto;line-height:1.25;font-size:13px;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:4px 0}
-.art .full .mk{background:linear-gradient(transparent 55%,#ffe58a 55%);font-weight:600;color:var(--ink);padding:0 1px}
-.art .full .mn{background:linear-gradient(transparent 55%,#ffd0dc 55%);font-weight:800;color:var(--strong);padding:0 1px}
-body.dark .art .full .mk{background:linear-gradient(transparent 55%,rgba(224,170,99,.35) 55%)}
-body.dark .art .full .mn{background:linear-gradient(transparent 55%,rgba(255,111,145,.28) 55%)}
+.lc-art .mk,.art .full .mk{background:linear-gradient(transparent 55%,#ffe58a 55%);font-weight:600;color:var(--ink);padding:0 1px}
+.lc-art .mn,.art .full .mn{background:linear-gradient(transparent 55%,#ffd0dc 55%);font-weight:800;color:var(--strong);padding:0 1px}
+body.dark .lc-art .mk,body.dark .art .full .mk{background:linear-gradient(transparent 55%,rgba(224,170,99,.35) 55%)}
+body.dark .lc-art .mn,body.dark .art .full .mn{background:linear-gradient(transparent 55%,rgba(255,111,145,.28) 55%)}
 .lawbar .mytools{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:12px;color:var(--sub)}
 .lawbar .mytools button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:3px 8px;font:inherit;font-size:12px;cursor:pointer}
 .lawbar .mytools button:hover{background:var(--hover)}
@@ -416,6 +418,23 @@ body.dark .mynote textarea{border-color:#8fb0ff}
   window.addEventListener("scroll",onScroll,{passive:true});
 
   // ---- 迷你 Markdown ----
+
+  function cardHTML(head,body,withLaw){
+    const [ttl,law,nos,tone]=head.split("|").map(x=>(x||"").trim());
+    const L=(window.LAWS||{})[law],ST=((window.EXAM_STARS||{})[law])||{},HLc=((window.HL||{})[law])||{};
+    const list=(nos||"").split(",").map(x=>x.trim()).filter(Boolean);
+    const yrs=[...new Set(list.flatMap(n=>{const y=(ST[n]||{}).y||"";return (y.split("：")[1]||"").split("、").filter(Boolean).map(x=>x.replace("利用",""))}))].sort();
+    const arts=withLaw?list.map(n=>{const a=L&&L.arts.find(x=>x.no===n);return a?`<div class="lc-art"><b>§${n}</b>${hlFull(a.text,a.kw||[],HLc[n]).replace(/\n/g,"<br>")}</div>`:""}).join(""):"";
+    const hd=`<div class="lc-head"><span class="lc-t">${md(ttl).replace(/^<p>|<\/p>$/g,"")}</span>${list.length?`<span class="lc-no">${list.map(n=>"§"+n).join(" ")}</span>`:""}${yrs.length?`<span class="lc-exam">🎯 考過 ${yrs.length} 年：${yrs.join("、")}</span>`:list.length?`<span class="lc-exam none">尚未考過</span>`:""}</div>`;
+    return `<div class="lcard ${tone||""}">${hd}<div class="lc-body ${arts?"":"solo"}"><div class="lc-mem">${md(body)}</div>${arts?`<details class="lc-law" open><summary>📜 原條文（畫線＝要件、效果、數字）</summary>${arts}</details>`:""}</div></div>`;
+  }
+  // 法規背誦：把核心議題裡的圖卡嵌到對應條文上方
+  function lawCards(nm){const top=[],at={};
+    (window.NOTES||[]).forEach(n=>{const ls=n.md.split("\n");for(let i=0;i<ls.length;i++){if(!/^:::card /.test(ls[i]))continue;
+      const head=ls[i].slice(8),parts=head.split("|").map(x=>(x||"").trim());const b=[];i++;while(i<ls.length&&!/^:::\s*$/.test(ls[i])){b.push(ls[i]);i++;}
+      if(parts[1]===nm){const first=(parts[2]||"").split(",")[0].trim();(at[first]=at[first]||[]).push(cardHTML(head,b.join("\n"),false));}
+      else if(!parts[1]&&n.title.startsWith(nm))top.push(cardHTML(head,b.join("\n"),false));}});
+    return {top,at};}
   function md(s){
     // 允許自家內容的少數 HTML 標籤（經紀人課本移入的卡片/強調），其餘 < 一律跳脫
     const esc=t=>t.replace(/&(?![a-z]+;|#\d+;)/g,"&amp;").replace(/<(?!\/?(b|u|i|mark|br|span|div|small|sup|sub|svg|path|line|polyline|polygon|text|tspan|g|rect|circle|defs|marker)\b)/g,"&lt;");
@@ -429,14 +448,10 @@ body.dark .mynote textarea{border-color:#8fb0ff}
       .replace(/`(.+?)`/g,"<code>$1</code>");}
     while(i<lines.length){
       let l=lines[i];
-      if(/^:::card /.test(l)){ // 圖卡：左＝記憶重點，右＝原條文（自動帶入）＋考過年份
-        const [ttl,law,nos,tone]=l.slice(8).split("|").map(x=>(x||"").trim());const b=[];i++;
+      if(/^:::card /.test(l)){ // 圖卡：左＝記憶重點，右＝原條文（自動帶入、畫重點）＋考過年份
+        const b=[];const head=l.slice(8);i++;
         while(i<lines.length&&!/^:::\s*$/.test(lines[i])){b.push(lines[i]);i++;}i++;
-        const L=(window.LAWS||{})[law],ST=((window.EXAM_STARS||{})[law])||{};const list=(nos||"").split(",").map(x=>x.trim()).filter(Boolean);
-        const yrs=[...new Set(list.flatMap(n=>{const y=(ST[n]||{}).y||"";return (y.split("：")[1]||"").split("、").filter(Boolean).map(x=>x.replace("利用",""))}))].sort();
-        const arts=list.map(n=>{const a=L&&L.arts.find(x=>x.no===n);return a?`<div class="lc-art"><b>§${n}</b>${a.text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/\n/g,"<br>")}</div>`:""}).join("");
-        html+=`<div class="lcard ${tone||""}"><div class="lc-head"><span class="lc-t">${inline(ttl)}</span>${list.length?`<span class="lc-no">${list.map(n=>"§"+n).join(" ")}</span>`:""}${yrs.length?`<span class="lc-exam">🎯 考過 ${yrs.length} 年：${yrs.join("、")}</span>`:list.length?`<span class="lc-exam none">尚未考過</span>`:""}</div>
-          <div class="lc-body"><div class="lc-mem">${md(b.join("\n"))}</div>${arts?`<details class="lc-law" open><summary>📜 原條文</summary>${arts}</details>`:""}</div></div>`;continue;}
+        html+=cardHTML(head,b.join("\n"),true);continue;}
       if(/^\s*```/.test(l)){let b=[];i++;while(i<lines.length&&!/^\s*```/.test(lines[i])){b.push(lines[i]);i++;}i++;html+=`<pre>${b.join("\n").replace(/&/g,"&amp;").replace(/</g,"&lt;")}</pre>`;continue;}
       if(/^#{1,4} /.test(l)){const n=l.match(/^#+/)[0].length;html+=`<h${n}>${inline(l.slice(n+1))}</h${n}>`;i++;continue;}
       if(/^\s*---+\s*$/.test(l)){html+="<hr>";i++;continue;}
@@ -709,12 +724,14 @@ body.dark .mynote textarea{border-color:#8fb0ff}
       </span>
       <span class="mytools"><span class="myc">✏️ 我的筆記 ${myCount()} 則</span><button id="myExp" title="下載筆記備份檔">⬇ 備份</button><button id="myImp" title="從備份檔還原／合併">⬆ 還原</button></span></div>`;
     if(LAW_INTRO[nm]&&!f) h+=`<div class="lawintro"><div class="li-t">📌 法規定位</div><div class="md">${md(LAW_INTRO[nm])}</div></div>`;
+    const LC=f?{top:[],at:{}}:lawCards(nm); if(LC.top.length) h+=`<div class="md lawcard">${LC.top.join("")}</div>`;
     if(SUPP[nm]) h+=`<div class="suppbar">📎 ${SUPP[nm].all?"整部":"§"+SUPP[nm].from+"～§"+SUPP[nm].to+" "}為補充：${SUPP[nm].why}。已調淡顯示，遇到相關題目再回來看。</div>`;
     arts.forEach(a=>{
       const key=nm+"|"+a.no, isDone=done[key];
       if(!f){ const chs=(((window.CHAPTERS||{})[nm]||{}).list||[]).filter(c=>c.from===String(a.no));
         chs.forEach((c,ci)=>{ const nt=ci?[]:(((window.NOTE_CHAP||{})[nm]||{})[c.from]||[]);
           h+=`<div class="chaphead lv${c.lv||1} ${suppOf(nm,c.from)?'supp':''}" data-from="${c.from}">${c.t}${suppOf(nm,c.from)?'<span class="supptag" style="color:inherit;border-color:currentColor">大綱外・補充</span>':''}${nt.map(t=>`<span class="chapnote" data-note="${t}">📘 ${t.split("：")[0]}</span>`).join("")}</div>`; }); }
+      if((LC.at[a.no]||[]).length) h+=`<div class="md lawcard">${LC.at[a.no].join("")}</div>`;
       const sh=((window.SECTION_HEAD||{})[nm]||{})[a.no];
       if(sh&&!f){ const sk=nm+'|'+a.no; const isObj=typeof sh==="object";
         const opened=secOpen[sk]===undefined?!!(isObj&&sh.open):!!secOpen[sk];
