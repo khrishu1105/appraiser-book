@@ -96,6 +96,24 @@
   main{flex:1;min-width:0;padding:30px 40px 90px;max-width:900px;margin:0 auto}
 
   /* Markdown 核心議題排版 */
+/* 圖卡（核心議題）：左記憶重點、右原條文 */
+.md .lcard{border:1px solid var(--line);border-radius:16px;background:var(--card);margin:16px 0;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.md .lcard .lc-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;background:linear-gradient(90deg,color-mix(in srgb,var(--brand) 14%,var(--card)),var(--card));border-bottom:1px solid var(--line)}
+.md .lcard .lc-t{font-weight:800;font-size:16px;color:var(--brand)}
+.md .lcard .lc-no{font-size:12px;padding:2px 9px;border-radius:20px;border:1px solid var(--brand2);color:var(--brand)}
+.md .lcard .lc-exam{font-size:12px;padding:2px 9px;border-radius:20px;background:#fde7e7;color:#b42318;font-weight:700;margin-left:auto}
+.md .lcard .lc-exam.none{background:transparent;color:var(--sub);border:1px dashed var(--line);font-weight:500}
+.md .lcard .lc-body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.md .lcard .lc-mem{padding:6px 16px 10px}
+.md .lcard .lc-mem>*:first-child{margin-top:8px}
+.md .lcard .lc-law{border-left:1px dashed var(--line);background:var(--card2);padding:8px 14px;font-size:13.5px;line-height:1.8;max-height:520px;overflow:auto}
+.md .lcard .lc-law summary{cursor:pointer;font-weight:700;color:var(--sub);margin-bottom:4px}
+.md .lcard .lc-art{margin:6px 0 10px}.md .lcard .lc-art b{color:var(--brand);margin-right:6px}
+.md .lcard.hot .lc-head{background:linear-gradient(90deg,#fde7e7,var(--card))}
+.md .lcard.hot{border-color:#f3b4b4}
+@media (max-width:820px){.md .lcard .lc-body{grid-template-columns:1fr}.md .lcard .lc-law{border-left:none;border-top:1px dashed var(--line);max-height:none}.md .lcard .lc-exam{margin-left:0}}
+body.dark .md .lcard .lc-exam{background:#3a1d1d;color:#ffb4b4}body.dark .md .lcard.hot .lc-head{background:linear-gradient(90deg,#3a1d1d,var(--card))}body.dark .md .lcard.hot{border-color:#5a2a2a}
+
   .md h1{font-size:25px;margin:4px 0 10px;line-height:1.35;border-bottom:3px solid var(--brand);padding-bottom:14px}
   .md h2{font-size:19px;color:var(--brand);margin:28px 0 10px;display:flex;align-items:center;gap:8px}
   .md h2::before{content:"";width:5px;height:19px;background:var(--brand2);border-radius:2px;flex:0 0 auto}
@@ -411,6 +429,14 @@ body.dark .mynote textarea{border-color:#8fb0ff}
       .replace(/`(.+?)`/g,"<code>$1</code>");}
     while(i<lines.length){
       let l=lines[i];
+      if(/^:::card /.test(l)){ // 圖卡：左＝記憶重點，右＝原條文（自動帶入）＋考過年份
+        const [ttl,law,nos,tone]=l.slice(8).split("|").map(x=>(x||"").trim());const b=[];i++;
+        while(i<lines.length&&!/^:::\s*$/.test(lines[i])){b.push(lines[i]);i++;}i++;
+        const L=(window.LAWS||{})[law],ST=((window.EXAM_STARS||{})[law])||{};const list=(nos||"").split(",").map(x=>x.trim()).filter(Boolean);
+        const yrs=[...new Set(list.flatMap(n=>{const y=(ST[n]||{}).y||"";return (y.split("：")[1]||"").split("、").filter(Boolean).map(x=>x.replace("利用",""))}))].sort();
+        const arts=list.map(n=>{const a=L&&L.arts.find(x=>x.no===n);return a?`<div class="lc-art"><b>§${n}</b>${a.text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/\n/g,"<br>")}</div>`:""}).join("");
+        html+=`<div class="lcard ${tone||""}"><div class="lc-head"><span class="lc-t">${inline(ttl)}</span>${list.length?`<span class="lc-no">${list.map(n=>"§"+n).join(" ")}</span>`:""}${yrs.length?`<span class="lc-exam">🎯 考過 ${yrs.length} 年：${yrs.join("、")}</span>`:list.length?`<span class="lc-exam none">尚未考過</span>`:""}</div>
+          <div class="lc-body"><div class="lc-mem">${md(b.join("\n"))}</div>${arts?`<details class="lc-law" open><summary>📜 原條文</summary>${arts}</details>`:""}</div></div>`;continue;}
       if(/^\s*```/.test(l)){let b=[];i++;while(i<lines.length&&!/^\s*```/.test(lines[i])){b.push(lines[i]);i++;}i++;html+=`<pre>${b.join("\n").replace(/&/g,"&amp;").replace(/</g,"&lt;")}</pre>`;continue;}
       if(/^#{1,4} /.test(l)){const n=l.match(/^#+/)[0].length;html+=`<h${n}>${inline(l.slice(n+1))}</h${n}>`;i++;continue;}
       if(/^\s*---+\s*$/.test(l)){html+="<hr>";i++;continue;}
@@ -541,7 +567,7 @@ body.dark .mynote textarea{border-color:#8fb0ff}
       qs.map(([q,i],j)=>esCard(q,i,j+1)).join("");
     wireEssay($("main"));
   }
-  function renderNote(i){ $("main").innerHTML=`<div class="md">${md(NOTES[i].md)}</div>`; wireLinks(); }
+  function renderNote(i){ $("main").innerHTML=`<div class="md">${md(NOTES[i].md)}</div>`; if(innerWidth<820) $("main").querySelectorAll(".lc-law").forEach(d=>d.open=false); wireLinks(); }
   // 簡稱§條號 → 直接跳到該條（例：[[土稅§17]]、[[平均§47-1]]、[[土地法 第34-1條]]）
   const ABBR={"土":"土地法","土地法":"土地法","土施":"土地法施行法","登":"土地登記規則","登記規則":"土地登記規則","平均":"平均地權條例","平權":"平均地權條例","平":"平均地權條例","平細":"平均地權條例施行細則","土稅":"土地稅法","土地稅法":"土地稅法","土稅細":"土地稅法施行細則","民":"民法（物權編）","民法":"民法（物權編）","估師":"不動產估價師法","估師細":"不動產估價師法施行細則","技":"不動產估價技術規則","查估":"地價調查估計規則","市價":"土地徵收補償市價查估辦法","公寓":"公寓大廈管理條例","經紀":"不動產經紀業管理條例","都計":"都市計畫法","都計細":"都市計畫法臺灣省施行細則","容移":"都市計畫容積移轉實施辦法","區計":"區域計畫法","區計細":"區域計畫法施行細則","非都":"非都市土地使用管制規則","國土":"國土計畫法","都更":"都市更新條例","權變":"都市更新權利變換實施辦法","危老":"都市危險及老舊建築物加速重建條例","土徵":"土地徵收條例","區徵":"區段徵收實施辦法"};
   function gotoArt(text){
