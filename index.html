@@ -81,7 +81,13 @@ body.mono .modal-box{background:rgba(246,246,247,.9);-webkit-backdrop-filter:blu
   @media (max-width:700px){#dday .lbl{display:none}}
   /* 長篇法條：畫面外的條文先不排版繪製 */
   .art{content-visibility:auto;contain-intrinsic-size:auto 260px}
-  *{box-sizing:border-box}
+  .md details.more{border:1px dashed var(--line);border-radius:10px;margin:6px 0 16px;background:var(--card2)}
+.md details.more>summary{cursor:pointer;padding:8px 12px;font-weight:600;color:var(--sub);list-style:none}
+.md details.more>summary::-webkit-details-marker{display:none}
+.md details.more>summary::before{content:"▸ ";}
+.md details.more[open]>summary::before{content:"▾ ";}
+.md details.more>.more-b{padding:2px 14px 10px}
+*{box-sizing:border-box}
   html,body{margin:0}
   body{font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
     background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
@@ -526,6 +532,10 @@ body.dark .mynote textarea{border-color:#8fb0ff}
         const b=[];const head=l.slice(8);i++;
         while(i<lines.length&&!/^:::\s*$/.test(lines[i])){b.push(lines[i]);i++;}i++;
         html+=cardHTML(head,b.join("\n"),true);continue;}
+      if(/^:::more /.test(l)){ // 詳解：預設收起，點開才看
+        const b=[];const t=l.slice(8);i++;
+        while(i<lines.length&&!/^:::\/more\s*$/.test(lines[i])){b.push(lines[i]);i++;}i++;
+        html+=`<details class="more"><summary>${inline(t)}</summary><div class="more-b">${md(b.join("\n"))}</div></details>`;continue;}
       if(/^\s*```/.test(l)){let b=[];i++;while(i<lines.length&&!/^\s*```/.test(lines[i])){b.push(lines[i]);i++;}i++;html+=`<pre>${b.join("\n").replace(/&/g,"&amp;").replace(/</g,"&lt;")}</pre>`;continue;}
       if(/^#{1,4} /.test(l)){const n=l.match(/^#+/)[0].length;html+=`<h${n}>${inline(l.slice(n+1))}</h${n}>`;i++;continue;}
       if(/^\s*---+\s*$/.test(l)){html+="<hr>";i++;continue;}
