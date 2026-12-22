@@ -87,6 +87,20 @@ body.mono .modal-box{background:rgba(246,246,247,.9);-webkit-backdrop-filter:blu
 .md details.more>summary::before{content:"▸ ";}
 .md details.more[open]>summary::before{content:"▾ ";}
 .md details.more>.more-b{padding:2px 14px 10px}
+.xrbtn{display:inline-block;margin-left:6px;font-size:12px;padding:1px 8px;border-radius:20px;border:1px solid var(--accent);color:var(--accent);cursor:pointer;background:var(--card)}
+.artcards{margin:-4px 0 14px}
+.artcards>summary{font-size:13px}
+.mm{display:flex;flex-direction:column;gap:10px}
+.mm-root{align-self:center;font-weight:800;font-size:16px;padding:6px 18px;border-radius:999px;background:var(--ink);color:var(--paper)}
+.mm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.mm-br{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:8px 10px;border-top:4px solid var(--c,#888)}
+.mm-bt{font-weight:700;font-size:14px;margin-bottom:6px}
+.mm-bt small{color:var(--sub);font-weight:500;margin-left:4px}
+.mm-n{display:flex;gap:6px;align-items:baseline;padding:3px 4px;border-radius:6px;cursor:pointer;font-size:13px;line-height:1.45}
+.mm-n:hover{background:var(--hover)}
+.mm-n b{flex:none;min-width:46px;color:var(--c,#888)}
+.mm-n.hot b::after{content:" ★";color:var(--trap)}
+.mm-flow{font-size:12px;color:var(--sub);margin:4px 0 2px;padding-left:4px}
 *{box-sizing:border-box}
   html,body{margin:0}
   body{font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
@@ -445,6 +459,7 @@ body.dark .mynote textarea{border-color:#8fb0ff}
 <script src="stars.js"></script>
 <script src="chapters.js"></script>
 <script src="notelink.js"></script>
+<script src="mindmap.js"></script>
 <script src="hl.js"></script>
 <script src="essay.js"></script>
 <script src="gz.js?v=101"></script>
@@ -509,12 +524,21 @@ body.dark .mynote textarea{border-color:#8fb0ff}
     return `<div class="lcard ${tone||""}">${hd}<div class="lc-body ${arts?"":"solo"}"><div class="lc-mem">${md(body)}</div>${arts?`<details class="lc-law" open><summary>📜 原條文（畫線＝要件、效果、數字）</summary>${arts}</details>`:""}</div></div>`;
   }
   // 法規背誦：把核心議題裡的圖卡嵌到對應條文上方
-  function lawCards(nm){const top=[],at={};
-    (window.NOTES||[]).forEach(n=>{const ls=n.md.split("\n");for(let i=0;i<ls.length;i++){if(!/^:::card /.test(ls[i]))continue;
+  const XR_GRP=/^(🔀|📝)/; // 交叉整理、申論總整理：不嵌卡片，改在條文旁放按鈕
+  function lawCards(nm){const top=[],at={},atT={};
+    (window.NOTES||[]).forEach(n=>{if(XR_GRP.test(n.grp||""))return;const ls=n.md.split("\n");for(let i=0;i<ls.length;i++){if(!/^:::card /.test(ls[i]))continue;
       const head=ls[i].slice(8),parts=head.split("|").map(x=>(x||"").trim());const b=[];i++;while(i<ls.length&&!/^:::\s*$/.test(ls[i])){b.push(ls[i]);i++;}
-      if(parts[1]===nm){const first=(parts[2]||"").split(",")[0].trim();(at[first]=at[first]||[]).push(cardHTML(head,b.join("\n"),false));}
+      if(parts[1]===nm){const first=(parts[2]||"").split(",")[0].trim();(at[first]=at[first]||[]).push(cardHTML(head,b.join("\n"),false));(atT[first]=atT[first]||[]).push(parts[0]);}
       else if(!parts[1]&&n.title.startsWith(nm))top.push(cardHTML(head,b.join("\n"),false));}});
-    return {top,at};}
+    return {top,at,atT};}
+  // 交叉整理／申論總整理 → 條文回連：卡片標頭的法|條號，以及內文 [[法名§條號]]
+  let XREF=null;
+  function xref(){ if(XREF) return XREF; XREF={};
+    const add=(law,no,n)=>{const k=law+"|"+no;(XREF[k]=XREF[k]||[]);if(!XREF[k].includes(n))XREF[k].push(n);};
+    (window.NOTES||[]).forEach(n=>{if(!XR_GRP.test(n.grp||""))return;
+      n.md.split("\n").forEach(l=>{ if(/^:::card /.test(l)){const p=l.slice(8).split("|").map(x=>(x||"").trim());if(p[1]&&LAWS[p[1]])(p[2]||"").split(",").map(x=>x.trim()).filter(Boolean).forEach(no=>add(p[1],no,n));}
+        let m;const re=/\[\[([^\]|§]+?)\s*§\s*(\d+(?:-\d+)?)\]\]/g;while((m=re.exec(l))){const law=LAWS[m[1].trim()]?m[1].trim():ABBR[m[1].trim()];if(law)add(law,m[2],n);} });});
+    return XREF; }
   function md(s){
     // 允許自家內容的少數 HTML 標籤（經紀人課本移入的卡片/強調），其餘 < 一律跳脫
     const esc=t=>t.replace(/&(?![a-z]+;|#\d+;)/g,"&amp;").replace(/<(?!\/?(b|u|i|mark|br|span|div|small|sup|sub|svg|path|line|polyline|polygon|text|tspan|g|rect|circle|defs|marker)\b)/g,"&lt;");
@@ -793,6 +817,7 @@ body.dark .mynote textarea{border-color:#8fb0ff}
     "不動產估價師估價經驗認定標準":{all:1,why:"命題大綱只列估價師法及其施行細則"}};
   // 法規定位（母法／子法／特別法），顯示在各法開頭，避免答題時混淆位階
   const LAW_INTRO={
+    "國土計畫法":"**法律**，105.01.06 公布、105.05.01 施行；現行 114.01.20 修正，共 47 條。\n- 估價師申論 **106～115 年 10 年中 9 年**考（只有 110 年沒考）。\n- 子法：施行細則（§46）、國土功能分區圖及使用地繪製作業辦法（§22Ⅲ）、土地使用管制規則（§23Ⅱ）。\n- 🔀 跨法比較 → [[新舊制：區計開發許可 vs 國土使用許可]]；📝 申論 → [[國土計畫・區域計畫：申論寫法]]\n:::more 🗣️ 你的理解・校正確認\n| 你的筆記 | 判定 | 說明 |\n|---|---|---|\n| 時間 105/5/1 ～ 120/4/30 | ✅ | 施行日～分區圖期限（§45Ⅱ，114 年修正為 10 年） |\n| 層級：全國 ＞ 地方 ＞ 都市、國家公園、部門計畫 | ✅ | §8Ⅳ、Ⅴ |\n| 「四地區」也是一層 | ⚠️ | 功能分區是地方計畫劃設的**分區**，不是另一層計畫 |\n| 原則 11 種 | ✅ | §6 |\n| 程序：擬訂、公展＋公聽會、審議、核定、公告實施、變更 | ✅ | 補：**復議**（§14）、**逕為公告**（§13Ⅱ） |\n| 變更分一般、特定 | ⚠️ | 法條用語：**通盤檢討**、**適時檢討變更** |\n| 中央的要行政院核定；區域計畫是備案；地方都是中央核定 | ✅ | 國土§11 vs 區域§9 |\n:::/more",
     "土地法":"**普通法・母法**。土地事項的基本法律（立法院制定）。\n- 特別法：**平均地權條例**（平均§1：本條例未規定者，才適用土地法）。\n- 子法：**土地登記規則**（依土§37Ⅱ授權）、**土地法施行法**（依土§9制定，屬法律）。\n- 第四編土地稅、第五編土地徵收已分別由**土地稅法**、**土地徵收條例**規範，且為大綱排除範圍。",
     "土地法施行法":"**法律（施行法）**，依 **土§9**「本法之施行法，另定之」制定，由立法院通過，位階與土地法相同，用來補充土地法的施行細節。\n- ⚠ 和「施行細則」不同：施行細則是行政機關訂的**命令**；施行法是**法律**。",
     "土地登記規則":"**子法（法規命令）**，不是特別法。\n- 授權依據：**土§37Ⅱ**「土地登記之內容、程序、規費、資料提供、應附文件及異議處理等事項之規則，由中央地政機關定之」→ 內政部訂定（登§1）。\n- 位階低於土地法：只能補充**程序細節**，**不得牴觸母法**；母法沒授權的事項不能自創權利義務。\n- 對應母法：主要是**土地法第二編地籍**（總登記、變更登記），也有 §34-1（第一編）及民法物權登記的程序。\n- ✍️ 答題順序：**先引母法**（例：土§34-1Ⅰ），**再補**「並依土地登記規則§95……」。不可只寫規則。",
@@ -805,22 +830,23 @@ body.dark .mynote textarea{border-color:#8fb0ff}
     const law=LAWS[nm]; const f=($("search").value||"").trim();
     let arts=law.arts;
     if(f) arts=arts.filter(a=>String(a.no).includes(f)||((myNotes[nm+"|"+a.no]||{}).t||"").includes(f)||a.text.includes(f)||a.kw.join("").includes(f)||(a.title||"").includes(f));
-    const relNotes=(window.NOTES||[]).filter(n=>n.title.startsWith(nm)).map(n=>n.title);
+    const relNotes=(window.NOTES||[]).filter(n=>n.title.startsWith(nm)&&!/^🗄️/.test(n.grp||"")).map(n=>n.title);
     let h=`<div class="lawbar"><span class="t">${nm}</span><span class="meta">${law.amended}｜${law.n}條</span>${relNotes.map(t=>`<span class="chapnote lawnote" data-note="${t}">📘 筆記：${t}</span>`).join("")}
       <span class="toggle">
         <button id="mKw" class="${kwMode?'act':''}">關鍵字背誦</button>
         <button id="mFull" class="${!kwMode?'act':''}">全文對照</button>
       </span>
       <span class="mytools"><span class="myc">✏️ 我的筆記 ${myCount()} 則</span><button id="myExp" title="下載筆記備份檔">⬇ 備份</button><button id="myImp" title="從備份檔還原／合併">⬆ 還原</button></span></div>`;
+    if((window.MINDMAP||{})[nm]&&!f) h+=`<details class="more mmwrap" ${innerWidth>=820?"open":""}><summary>🧠 心智圖：點條號直接跳到條文</summary><div class="more-b">${MINDMAP[nm]}</div></details>`;
     if(LAW_INTRO[nm]&&!f) h+=`<div class="lawintro"><div class="li-t">📌 法規定位</div><div class="md">${md(LAW_INTRO[nm])}</div></div>`;
-    const LC=f?{top:[],at:{}}:lawCards(nm); if(LC.top.length) h+=`<div class="md lawcard">${LC.top.join("")}</div>`;
+    const LC=f?{top:[],at:{}}:lawCards(nm); if(LC.top.length) h+=`<details class="more"><summary>📌 本法總覽卡（${LC.top.length}）</summary><div class="more-b md lawcard">${LC.top.join("")}</div></details>`;
     if(SUPP[nm]) h+=`<div class="suppbar">📎 ${SUPP[nm].all?"整部":"§"+SUPP[nm].from+"～§"+SUPP[nm].to+" "}為補充：${SUPP[nm].why}。已調淡顯示，遇到相關題目再回來看。</div>`;
     arts.forEach(a=>{
       const key=nm+"|"+a.no, isDone=done[key];
       if(!f){ const chs=(((window.CHAPTERS||{})[nm]||{}).list||[]).filter(c=>c.from===String(a.no));
         chs.forEach((c,ci)=>{ const nt=ci?[]:(((window.NOTE_CHAP||{})[nm]||{})[c.from]||[]);
           h+=`<div class="chaphead lv${c.lv||1} ${suppOf(nm,c.from)?'supp':''}" data-from="${c.from}">${c.t}${suppOf(nm,c.from)?'<span class="supptag" style="color:inherit;border-color:currentColor">大綱外・補充</span>':''}${nt.map(t=>`<span class="chapnote" data-note="${t}">📘 ${t.split("：")[0]}</span>`).join("")}</div>`; }); }
-      if((LC.at[a.no]||[]).length) h+=`<div class="md lawcard">${LC.at[a.no].join("")}</div>`;
+      const artCards=(LC.at[a.no]||[]).length?`<details class="more artcards"><summary>📌 重點（${LC.at[a.no].length}）：${LC.atT[a.no].map(t=>md(t).replace(/<\/?p>/g,"")).join("・")}</summary><div class="more-b md lawcard">${LC.at[a.no].join("")}</div></details>`:"";
       const sh=((window.SECTION_HEAD||{})[nm]||{})[a.no];
       if(sh&&!f){ const sk=nm+'|'+a.no; const isObj=typeof sh==="object";
         const opened=secOpen[sk]===undefined?!!(isObj&&sh.open):!!secOpen[sk];
@@ -840,6 +866,7 @@ body.dark .mynote textarea{border-color:#8fb0ff}
       if(pen) h+=`<span class="penbtn" data-pno="${a.no}">⚖️ ${pen.t}</span>`;
       const nl=((window.NOTE_LINK||{})[nm]||{})[a.no];
       if(nl) h+=`<span class="nlbtn" data-nl="${a.no}">📘 重點整理 ${nl.length}</span>`;
+      const xr=xref()[key]; if(xr) xr.forEach(n=>{h+=`<span class="xrbtn" data-link="${n.title}">${/^🔀/.test(n.grp)?"🔀 交叉整理":"📝 申論寫法"}</span>`;});
       const esr=ES_REF[key]; if(esr) h+=`<span class="esbtn" data-es="${key}">📝 申論 ${esr.length}</span>`;
       if(st) h+=`<div class="staryr">📅 考過：${st.y}</div>`;
       if(kwMode){
@@ -859,11 +886,12 @@ body.dark .mynote textarea{border-color:#8fb0ff}
             <div class="myedit hide"><textarea placeholder="寫下這條的理解、口訣、易錯點、考古題心得…（自動儲存）">${mn.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</textarea>
               <div class="mymeta"><span class="mysaved"></span><button class="mydone">完成</button></div></div>
           </div>`;
-      h+=`</div>`;
+      h+=`</div>`+artCards;
     });
     const foot=(window.PEN_FOOT||{})[nm];
     if(foot&&!f) h+=`<div class="penfoot md">${md(foot)}</div>`;
     $("main").innerHTML=h;
+    $("main").querySelectorAll("[data-go]").forEach(el=>el.onclick=e=>{e.preventDefault();jumpChap(nm,el.dataset.go);});
     $("mKw").onclick=()=>{kwMode=true;renderLaw(nm);};
     $("mFull").onclick=()=>{kwMode=false;renderLaw(nm);};
     $("main").querySelectorAll(".reveal").forEach(el=>el.onclick=()=>{el.nextElementSibling.classList.toggle("hide");el.textContent=el.nextElementSibling.classList.contains("hide")?"👁 翻開全文對答":"🙈 收合全文";});
