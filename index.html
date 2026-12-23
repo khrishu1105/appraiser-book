@@ -134,6 +134,9 @@ body.mono .modal-box{background:rgba(246,246,247,.9);-webkit-backdrop-filter:blu
 .mmx.narrow .mmx-side.L .mmx-leaves{align-items:flex-start}
 .mmx.narrow .mmx-br{gap:22px}
 .mmx.narrow .mmx-bl{max-width:92px}
+/* 精簡閱讀：收起口訣、心智圖、本法總覽等輔助層，只留條文＋這條在講＋重點整理 */
+body.lean .mnemo,body.lean .mmwrap,body.lean details.lawrest,body.lean details.lawtop{display:none!important}
+#mLean.act{background:var(--brand);color:#fff}
 .mnemo{margin-top:10px;border:1.5px solid rgba(10,186,181,.55);background:rgba(10,186,181,.07);border-radius:10px;padding:9px 12px}
 .mn-h{font-size:15px;line-height:1.6}
 .mn-h b{color:#0a8a84;font-size:16px;letter-spacing:.5px}
@@ -511,6 +514,7 @@ body.dark .mynote textarea{border-color:#8fb0ff}
 (function(){
   const NOTES=window.NOTES||[], LAWS=window.LAWS||{}, GIST=window.GIST||{}, $=id=>document.getElementById(id);
   let kwMode=true, cur={type:null,key:null};
+  let lean=false; try{lean=localStorage.getItem("estLean")==="1";}catch(e){} document.body.classList.toggle("lean",lean);
   const done=JSON.parse(localStorage.getItem("estDone")||"{}");
 
   /* ---- 深色／淺色主題（記住選擇） ---- */
@@ -904,12 +908,13 @@ body.dark .mynote textarea{border-color:#8fb0ff}
         <button id="mKw" class="${kwMode?'act':''}">關鍵字背誦</button>
         <button id="mFull" class="${!kwMode?'act':''}">全文對照</button>
       </span>
+      <span class="toggle"><button id="mLean" class="${lean?'act':''}" title="收起口訣、心智圖、本法總覽，只留條文、這條在講、重點整理">${lean?'🧹 精簡閱讀中':'🧹 精簡閱讀'}</button></span>
       <span class="mytools"><span class="myc">✏️ 我的筆記 ${myCount()} 則</span><button id="myExp" title="下載筆記備份檔">⬇ 備份</button><button id="myImp" title="從備份檔還原／合併">⬆ 還原</button></span></div>`;
     if((window.MINDMAP||{})[nm]&&!f) h+=`<details class="more mmwrap" ${innerWidth>=820?"open":""}><summary>🧠 心智圖：點條號直接跳到條文（★＝常考）</summary><div class="more-b">${mmHTML(MINDMAP[nm])}</div></details>`;
     if(LAW_INTRO[nm]&&!f) h+=`<div class="lawintro"><div class="li-t">📌 法規定位</div><div class="md">${md(LAW_INTRO[nm])}</div></div>`;
     const REST=((window.NOTE_REST||{})[nm])||[];
     if(REST.length&&!f) h+=`<details class="more lawrest"><summary>📖 本法總覽：沒有對應單一條文的筆記（${REST.length} 段）</summary><div class="more-b"></div></details>`;
-    const LC=f?{top:[],at:{}}:lawCards(nm); if(LC.top.length) h+=`<details class="more"><summary>📌 本法總覽卡（${LC.top.length}）</summary><div class="more-b md lawcard">${LC.top.join("")}</div></details>`;
+    const LC=f?{top:[],at:{}}:lawCards(nm); if(LC.top.length) h+=`<details class="more lawtop"><summary>📌 本法總覽卡（${LC.top.length}）</summary><div class="more-b md lawcard">${LC.top.join("")}</div></details>`;
     if(SUPP[nm]) h+=`<div class="suppbar">📎 ${SUPP[nm].all?"整部":"§"+SUPP[nm].from+"～§"+SUPP[nm].to+" "}為補充：${SUPP[nm].why}。已調淡顯示，遇到相關題目再回來看。</div>`;
     arts.forEach(a=>{
       const key=nm+"|"+a.no, isDone=done[key];
@@ -969,6 +974,7 @@ body.dark .mynote textarea{border-color:#8fb0ff}
     $("main").querySelectorAll(".mmwrap").forEach(d=>{d.addEventListener("toggle",()=>mmDraw(d));mmDraw(d);setTimeout(()=>mmDraw(d),400);});
     $("mKw").onclick=()=>{kwMode=true;renderLaw(nm);};
     $("mFull").onclick=()=>{kwMode=false;renderLaw(nm);};
+    $("mLean").onclick=()=>{lean=!lean;try{localStorage.setItem("estLean",lean?"1":"0");}catch(e){}document.body.classList.toggle("lean",lean);const b=$("mLean");b.classList.toggle("act",lean);b.textContent=lean?"🧹 精簡閱讀中":"🧹 精簡閱讀";};
     $("main").querySelectorAll(".reveal").forEach(el=>el.onclick=()=>{el.nextElementSibling.classList.toggle("hide");el.textContent=el.nextElementSibling.classList.contains("hide")?"👁 翻開全文對答":"🙈 收合全文";});
     $("main").querySelectorAll(".secbox .sh-title").forEach(el=>el.onclick=()=>{const box=el.closest(".secbox");box.classList.toggle("collapsed");const k=box.dataset.sk;secOpen[k]=box.classList.contains("collapsed")?0:1;try{localStorage.setItem("estSecOpen",JSON.stringify(secOpen));}catch(e){}});
     $("main").querySelectorAll(".jump").forEach(el=>el.onclick=e=>{e.stopPropagation();jumpChap(nm,el.dataset.jf);});
