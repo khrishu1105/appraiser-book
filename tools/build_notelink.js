@@ -36,7 +36,7 @@ const SKIP=/估價師歷屆考點對照/;
 const LINK={};TARGET.forEach(l=>LINK[l]={});
 const add=(law,no,item)=>{(LINK[law][no]=LINK[law][no]||[]).push(item)};
 const TITLE_LAW={"都市計畫法（§1～§87）":"都市計畫法","區域計畫法（§1～§24）":"區域計畫法","非都市土地使用管制規則（重點）":"非都市土地使用管制規則","土地徵收條例：徵收與補償":"土地徵收條例"};
-window.NOTES.filter(n=>(n.subj==="law"||n.subj==="landuse")&&!/^(🗄️|🔀|📝)/.test(n.grp||"")).forEach(n=>{
+window.NOTES.filter(n=>(n.subj==="law"||n.subj==="landuse")&&!/^(🔀|📝)/.test(n.grp||"")&&!(/^🗄️/.test(n.grp||"")&&(n.md.match(/^:::card/gm)||[]).length>=5)).forEach(n=>{
   const defN=TITLE_LAW[n.title]||(n.subj==="law"?GRP_LAW[n.grp]:null)||null;
   const blocks=[];let curB=null,trail=[];
   n.md.split("\n").forEach(l=>{const m=l.match(/^(#{1,4}) (.*)$/);

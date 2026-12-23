@@ -89,7 +89,9 @@ body.mono .modal-box{background:rgba(246,246,247,.9);-webkit-backdrop-filter:blu
 .md details.more[open]>summary::before{content:"▾ ";}
 .md details.more>.more-b{padding:2px 14px 10px}
 .xrbtn{display:inline-block;margin-left:6px;font-size:12px;padding:1px 8px;border-radius:20px;border:1px solid var(--accent);color:var(--accent);cursor:pointer;background:var(--card)}
-.artcards{margin:-4px 0 14px}
+.artcards,.artnotes{margin:-4px 0 14px}
+.artcards+.artnotes{margin-top:-8px}
+.artnotes>summary{font-size:13px}
 .artcards>summary{font-size:13px}
 .mm{display:flex;flex-direction:column;gap:10px}
 .mm-root{align-self:center;font-weight:800;font-size:16px;padding:6px 18px;border-radius:999px;background:var(--ink);color:var(--paper)}
@@ -919,7 +921,7 @@ body.dark .mynote textarea{border-color:#8fb0ff}
       const pen=((window.PEN||{})[nm]||{})[a.no];
       if(pen) h+=`<span class="penbtn" data-pno="${a.no}">⚖️ ${pen.t}</span>`;
       const nl=((window.NOTE_LINK||{})[nm]||{})[a.no];
-      if(nl) h+=`<span class="nlbtn" data-nl="${a.no}">📘 重點整理 ${nl.length}</span>`;
+
       const xr=xref()[key]; if(xr) xr.forEach(n=>{h+=`<span class="xrbtn" data-link="${n.title}">${/^🔀/.test(n.grp)?"🔀 交叉整理":"📝 申論寫法"}</span>`;});
       const esr=ES_REF[key]; if(esr) h+=`<span class="esbtn" data-es="${key}">📝 申論 ${esr.length}</span>`;
       if(st) h+=`<div class="staryr">📅 考過：${st.y}</div>`;
@@ -940,7 +942,9 @@ body.dark .mynote textarea{border-color:#8fb0ff}
             <div class="myedit hide"><textarea placeholder="寫下這條的理解、口訣、易錯點、考古題心得…（自動儲存）">${mn.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</textarea>
               <div class="mymeta"><span class="mysaved"></span><button class="mydone">完成</button></div></div>
           </div>`;
-      h+=`</div>`+artCards;
+      const nlT=nl?[...new Set(nl.map(x=>x.src.split(" › ").pop().replace(/（表格）|（人工對應）/g,"").replace(/^[#\s]+/,"")))]:[];
+      const artNotes=nl?`<details class="more artnotes" data-nl="${a.no}"><summary>📘 重點整理（${nl.length}）：${escH(nlT.slice(0,2).join("・").slice(0,60))}${nlT.length>2?"…":""}</summary><div class="more-b"></div></details>`:"";
+      h+=`</div>`+artCards+artNotes;
     });
     const foot=(window.PEN_FOOT||{})[nm];
     if(foot&&!f) h+=`<div class="penfoot md">${md(foot)}</div>`;
@@ -952,6 +956,10 @@ body.dark .mynote textarea{border-color:#8fb0ff}
     $("main").querySelectorAll(".reveal").forEach(el=>el.onclick=()=>{el.nextElementSibling.classList.toggle("hide");el.textContent=el.nextElementSibling.classList.contains("hide")?"👁 翻開全文對答":"🙈 收合全文";});
     $("main").querySelectorAll(".secbox .sh-title").forEach(el=>el.onclick=()=>{const box=el.closest(".secbox");box.classList.toggle("collapsed");const k=box.dataset.sk;secOpen[k]=box.classList.contains("collapsed")?0:1;try{localStorage.setItem("estSecOpen",JSON.stringify(secOpen));}catch(e){}});
     $("main").querySelectorAll(".jump").forEach(el=>el.onclick=e=>{e.stopPropagation();jumpChap(nm,el.dataset.jf);});
+    $("main").querySelectorAll("details.artnotes").forEach(d=>d.addEventListener("toggle",()=>{ if(!d.open||d.dataset.filled) return; d.dataset.filled=1;
+      const it=NOTE_LINK[nm][d.dataset.nl]; const notes=[...new Set(it.map(x=>x.note))];
+      const b=d.querySelector(".more-b"); b.innerHTML=it.map(x=>`<div class="nlsrc">📗 ${x.src}</div><div class="nlbox md">${md(x.md)}</div>`).join("")+`<div class="nlfoot">看整篇：${notes.map(t=>`<span class="lk" data-link="${t}">${t}</span>`).join("　")}</div>`;
+      wireLinks(b); }));
     $("main").querySelectorAll(".nlbtn").forEach(el=>el.onclick=e=>{e.stopPropagation();const no=el.dataset.nl;const it=NOTE_LINK[nm][no];
       const notes=[...new Set(it.map(x=>x.note))];
       openModal(artLabel(no)+"・重點整理",it.map(x=>`<div class="nlsrc">📗 ${x.src}</div><div class="nlbox">${md(x.md)}</div>`).join("")+
