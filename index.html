@@ -134,6 +134,16 @@ body.mono .modal-box{background:rgba(246,246,247,.9);-webkit-backdrop-filter:blu
 .mmx.narrow .mmx-side.L .mmx-leaves{align-items:flex-start}
 .mmx.narrow .mmx-br{gap:22px}
 .mmx.narrow .mmx-bl{max-width:92px}
+.mnemo{margin-top:10px;border:1.5px solid rgba(10,186,181,.55);background:rgba(10,186,181,.07);border-radius:10px;padding:9px 12px}
+.mn-h{font-size:15px;line-height:1.6}
+.mn-h b{color:#0a8a84;font-size:16px;letter-spacing:.5px}
+body.dark .mn-h b{color:#5fd3cc}
+.mn-t{display:inline-block;font-size:11px;border:1px solid rgba(10,186,181,.6);color:#0a8a84;border-radius:20px;padding:0 7px;margin:0 8px 0 6px;vertical-align:2px}
+body.dark .mn-t{color:#5fd3cc}
+.mn-map{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:5px;font-size:12.5px;color:var(--sub)}
+.mn-map span b{color:var(--ink);margin-right:4px}
+.mn-map span b::after{content:" →"; color:var(--sub);font-weight:400}
+.mn-tip{font-size:12.5px;color:var(--sub);margin-top:4px}
 *{box-sizing:border-box}
   html,body{margin:0}
   body{font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
@@ -493,6 +503,7 @@ body.dark .mynote textarea{border-color:#8fb0ff}
 <script src="chapters.js"></script>
 <script src="notelink.js"></script>
 <script src="mindmap.js"></script>
+<script src="mnemonic.js"></script>
 <script src="hl.js"></script>
 <script src="essay.js"></script>
 <script src="gz.js?v=101"></script>
@@ -912,7 +923,9 @@ body.dark .mynote textarea{border-color:#8fb0ff}
         const inner=isObj?`<div class="sechead"><div class="sh-title">${sh.title}</div>${sh.sub?`<div class="sh-sub">${sh.sub}</div>`:''}<div class="md">${md(sh.md)}</div></div>`:sh;
         h+=`<div class="secbox ${opened?'':'collapsed'}" data-sk="${sk}">${inner}</div>`; }
       const g=(GIST[nm]||{})[a.no];
-      const ptHtml = g&&g.k ? `<div class="pt">📝 <b>重點</b>：${g.k}</div>` : "";
+      const mo=((window.MNEMO||{})[nm]||{})[a.no];
+      const mnHtml = mo ? `<div class="mnemo"><div class="mn-h">🧠 口訣<span class="mn-t">${escH(mo.t)}</span><b>${escH(mo.m)}</b></div><div class="mn-map">${mo.map.map(([k,v])=>`<span><b>${escH(k)}</b>${escH(v.length>34?v.slice(0,34)+"…":v)}</span>`).join("")}</div>${mo.tip?`<div class="mn-tip">💡 ${escH(mo.tip)}</div>`:""}</div>` : "";
+      const ptHtml = mnHtml + (g&&g.k ? `<div class="pt">📝 <b>重點</b>：${g.k}</div>` : "");
       const extHtml = g&&g.ext ? `<div class="artext md">${md(g.ext)}</div>` : "";
       const sp=suppOf(nm,a.no);
       h+=`<div class="art ${isDone?'done':''} ${sp?'supp':''}" data-k="${key}" ${sp?'tabindex="0"':''}>
