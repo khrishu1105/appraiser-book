@@ -119,6 +119,12 @@ body.mono .modal-box{background:rgba(246,246,247,.9);-webkit-backdrop-filter:blu
 .mmx-n.hot{border-color:var(--c)}
 .mmx-n.hot::after{content:" ★";color:var(--trap)}
 .mmx-n:hover{background:var(--hover)}
+.mmx.mid{column-gap:20px}
+.mmx.mid .mmx-br{gap:16px}
+.mmx.mid .mmx-bl{max-width:92px;font-size:12.5px;padding:5px 8px}
+.mmx.mid .mmx-bl i{display:none}
+.mmx.mid .mmx-n{font-size:11.5px;padding:1px 6px}
+.mmx.mid .mmx-root{font-size:15px;padding:10px 12px}
 .mmx.narrow{grid-template-columns:1fr;row-gap:16px}
 .mmx.narrow .mmx-root{justify-self:start;padding:8px 16px;order:-1}
 .mmx.narrow .mmx-side{padding-left:28px}
@@ -555,7 +561,7 @@ body.dark .mynote textarea{border-color:#8fb0ff}
     const br=b=>`<div class="mmx-br" style="--c:${b.c}"><div class="mmx-bl">${b.t}<small>${b.sub||""}</small>${b.flow?`<i>${b.flow}</i>`:""}</div><div class="mmx-leaves">${b.leaves.map(leaf).join("")}</div></div>`;
     return `<div class="mmx"><svg class="mmx-svg"></svg><div class="mmx-side L">${d.left.map(br).join("")}</div><div class="mmx-root">${d.root}<small>${d.sub||""}</small></div><div class="mmx-side R">${d.right.map(br).join("")}</div></div>`; }
   function mmDraw(wrap){ const m=wrap.querySelector(".mmx"); if(!m||!wrap.open) return;
-    m.classList.toggle("narrow",m.clientWidth<760);
+    m.classList.remove("narrow","mid"); const mw=m.clientWidth; if(mw<640) m.classList.add("narrow"); else if(mw<900) m.classList.add("mid");
     const svg=m.querySelector(".mmx-svg"), o=m.getBoundingClientRect(), nar=m.classList.contains("narrow");
     svg.setAttribute("width",m.scrollWidth); svg.setAttribute("height",m.scrollHeight);
     const R=el=>{const r=el.getBoundingClientRect();return {l:r.left-o.left,r:r.right-o.left,t:r.top-o.top,b:r.bottom-o.top,cx:(r.left+r.right)/2-o.left,cy:(r.top+r.bottom)/2-o.top};};
@@ -814,26 +820,29 @@ body.dark .mynote textarea{border-color:#8fb0ff}
   const GCLIENT="886676374861-kvtt3fjv9olahcpu04t49mld2dvl6n48.apps.googleusercontent.com";   // Google OAuth 用戶端 ID（公開值，非密鑰）
   const GFILE="mynotes.json", GKEY="estGSync";
   let gTok=null,gExp=0,gTokCli=null,gBusy=false,gTimer=null;
+  // 存取權杖存在本機（有效 1 小時）：重新整理不必再跳 Google 登入視窗
+  try{const c=JSON.parse(localStorage.getItem("estGTok")||"null");if(c&&c.exp>Date.now()+60000){gTok=c.t;gExp=c.exp;}}catch(e){}
   const syncBtn=document.getElementById("syncBtn");
   const gOn=()=>{try{return localStorage.getItem(GKEY)==="1";}catch(e){return false;}};
   function setSync(state,msg){ if(!syncBtn) return; syncBtn.dataset.s=state; syncBtn.title=msg; syncBtn.textContent={off:"☁️",ok:"☁️✓",busy:"☁️…",err:"☁️!"}[state]||"☁️"; }
   function loadGsi(){ return new Promise((res,rej)=>{ if(window.google&&google.accounts&&google.accounts.oauth2) return res();
     const s=document.createElement("script"); s.src="https://accounts.google.com/gsi/client"; s.async=true; s.onload=()=>res(); s.onerror=()=>rej(new Error("無法載入 Google 登入")); document.head.appendChild(s); }); }
-  function getToken(interactive){ return new Promise(async (res,rej)=>{
+  function getToken(interactive,silent){ return new Promise(async (res,rej)=>{
     if(gTok&&Date.now()<gExp-60000) return res(gTok);
+    if(silent) return rej(new Error("NEED_LOGIN")); // 自動同步：權杖過期就不跳視窗，等使用者點雲朵
     try{ await loadGsi(); }catch(e){ return rej(e); }
     gTokCli=gTokCli||google.accounts.oauth2.initTokenClient({client_id:GCLIENT,scope:"https://www.googleapis.com/auth/drive.appdata",callback:()=>{}});
-    gTokCli.callback=r=>{ if(r.error) return rej(new Error(r.error)); gTok=r.access_token; gExp=Date.now()+(+r.expires_in||3600)*1000; res(gTok); };
+    gTokCli.callback=r=>{ if(r.error) return rej(new Error(r.error)); gTok=r.access_token; gExp=Date.now()+(+r.expires_in||3600)*1000; try{localStorage.setItem("estGTok",JSON.stringify({t:gTok,exp:gExp}));}catch(e){} res(gTok); };
     gTokCli.error_callback=e=>rej(new Error(e.type||"登入失敗"));
     gTokCli.requestAccessToken({prompt: interactive?"consent":""});
   }); }
   async function gFetch(url,opt={}){ const t=await getToken(false); opt.headers=Object.assign({},opt.headers||{},{Authorization:"Bearer "+t});
-    const r=await fetch(url,opt); if(!r.ok) throw new Error("Drive "+r.status); return r; }
-  async function cloudSync(interactive){
+    const r=await fetch(url,opt); if(r.status===401){ gTok=null; gExp=0; try{localStorage.removeItem("estGTok");}catch(e){} } if(!r.ok) throw new Error("Drive "+r.status); return r; }
+  async function cloudSync(interactive,silent){
     if(!GCLIENT){ alert("雲端同步尚未設定（缺 Google 用戶端 ID）"); return; }
     if(gBusy) return; gBusy=true; setSync("busy","同步中…");
     try{
-      await getToken(interactive);
+      await getToken(interactive,silent);
       const L=await (await gFetch("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id,name)&q="+encodeURIComponent("name='"+GFILE+"'"))).json();
       const f=(L.files||[])[0]; let remote={};
       if(f){ try{ remote=(await (await gFetch("https://www.googleapis.com/drive/v3/files/"+f.id+"?alt=media")).json()).notes||{}; }catch(e){ remote={}; } }
@@ -847,12 +856,13 @@ body.dark .mynote textarea{border-color:#8fb0ff}
       try{localStorage.setItem(GKEY,"1");}catch(e){}
       setSync("ok","已同步 "+new Date().toLocaleTimeString().slice(0,-3)+"（點一下立即同步）");
       if(changedLocal && cur.type==="law" && !(document.activeElement&&document.activeElement.tagName==="TEXTAREA")) renderLaw(cur.key);
-    }catch(e){ setSync("err","同步失敗："+e.message+"（點一下重試）"); if(interactive) alert("同步失敗："+e.message); }
+    }catch(e){ if(e.message==="NEED_LOGIN"){ setSync("off","登入已過期：點一下雲朵同步"); return; }
+      setSync("err","同步失敗："+e.message+"（點一下重試）"); if(interactive) alert("同步失敗："+e.message); }
     finally{ gBusy=false; }
   }
-  function cloudSoon(){ if(!gOn()||!GCLIENT) return; clearTimeout(gTimer); gTimer=setTimeout(()=>cloudSync(false),3000); }
+  function cloudSoon(){ if(!gOn()||!GCLIENT) return; clearTimeout(gTimer); gTimer=setTimeout(()=>cloudSync(false,true),3000); }
   if(syncBtn){ syncBtn.onclick=()=>cloudSync(!gOn()); setSync("off",gOn()?"雲端同步：點一下同步":"點一下登入 Google，把筆記同步到雲端硬碟"); }
-  if(gOn()&&GCLIENT){ setTimeout(()=>cloudSync(false),1500); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") cloudSync(false); }); }
+  if(gOn()&&GCLIENT){ setTimeout(()=>cloudSync(false,true),1500); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") cloudSync(false,true); }); }
   let secOpen={}; try{secOpen=JSON.parse(localStorage.getItem("estSecOpen")||"{}")||{};}catch(e){}
   // 命題大綱（107.05.01）外的內容：當補充、調淡。from/to 為條號範圍；all=整部法
   const SUPP={"土地法":{from:143,to:247,why:"命題大綱明文排除（土地法第四編土地稅、第五編土地徵收）"},
