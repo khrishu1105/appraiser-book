@@ -791,6 +791,7 @@ body.dark .mynote textarea{border-color:#8fb0ff}
     let t;
     if(picks&&picks.length){ t=hlPick(text,picks); return finishHl(t); }
     t=text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    return finishHl(t); // 沒有人工畫線就不畫：自動抓的「項首前幾字」切在半個詞，反而誤導
     const uniq=[...new Set(kws)].filter(k=>k&&k.length>=2).sort((a,b)=>b.length-a.length);
     uniq.forEach(k=>{
       const e=k.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
