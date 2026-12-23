@@ -895,6 +895,8 @@ body.dark .mynote textarea{border-color:#8fb0ff}
       <span class="mytools"><span class="myc">✏️ 我的筆記 ${myCount()} 則</span><button id="myExp" title="下載筆記備份檔">⬇ 備份</button><button id="myImp" title="從備份檔還原／合併">⬆ 還原</button></span></div>`;
     if((window.MINDMAP||{})[nm]&&!f) h+=`<details class="more mmwrap" ${innerWidth>=820?"open":""}><summary>🧠 心智圖：點條號直接跳到條文（★＝常考）</summary><div class="more-b">${mmHTML(MINDMAP[nm])}</div></details>`;
     if(LAW_INTRO[nm]&&!f) h+=`<div class="lawintro"><div class="li-t">📌 法規定位</div><div class="md">${md(LAW_INTRO[nm])}</div></div>`;
+    const REST=((window.NOTE_REST||{})[nm])||[];
+    if(REST.length&&!f) h+=`<details class="more lawrest"><summary>📖 本法總覽：沒有對應單一條文的筆記（${REST.length} 段）</summary><div class="more-b"></div></details>`;
     const LC=f?{top:[],at:{}}:lawCards(nm); if(LC.top.length) h+=`<details class="more"><summary>📌 本法總覽卡（${LC.top.length}）</summary><div class="more-b md lawcard">${LC.top.join("")}</div></details>`;
     if(SUPP[nm]) h+=`<div class="suppbar">📎 ${SUPP[nm].all?"整部":"§"+SUPP[nm].from+"～§"+SUPP[nm].to+" "}為補充：${SUPP[nm].why}。已調淡顯示，遇到相關題目再回來看。</div>`;
     arts.forEach(a=>{
@@ -956,6 +958,8 @@ body.dark .mynote textarea{border-color:#8fb0ff}
     $("main").querySelectorAll(".reveal").forEach(el=>el.onclick=()=>{el.nextElementSibling.classList.toggle("hide");el.textContent=el.nextElementSibling.classList.contains("hide")?"👁 翻開全文對答":"🙈 收合全文";});
     $("main").querySelectorAll(".secbox .sh-title").forEach(el=>el.onclick=()=>{const box=el.closest(".secbox");box.classList.toggle("collapsed");const k=box.dataset.sk;secOpen[k]=box.classList.contains("collapsed")?0:1;try{localStorage.setItem("estSecOpen",JSON.stringify(secOpen));}catch(e){}});
     $("main").querySelectorAll(".jump").forEach(el=>el.onclick=e=>{e.stopPropagation();jumpChap(nm,el.dataset.jf);});
+    $("main").querySelectorAll("details.lawrest").forEach(d=>d.addEventListener("toggle",()=>{ if(!d.open||d.dataset.filled) return; d.dataset.filled=1;
+      const b=d.querySelector(".more-b"); b.innerHTML=REST.map(x=>`<div class="nlsrc">📗 ${x.src}</div><div class="nlbox md">${md(x.md)}</div>`).join(""); wireLinks(b); }));
     $("main").querySelectorAll("details.artnotes").forEach(d=>d.addEventListener("toggle",()=>{ if(!d.open||d.dataset.filled) return; d.dataset.filled=1;
       const it=NOTE_LINK[nm][d.dataset.nl]; const notes=[...new Set(it.map(x=>x.note))];
       const b=d.querySelector(".more-b"); b.innerHTML=it.map(x=>`<div class="nlsrc">📗 ${x.src}</div><div class="nlbox md">${md(x.md)}</div>`).join("")+`<div class="nlfoot">看整篇：${notes.map(t=>`<span class="lk" data-link="${t}">${t}</span>`).join("　")}</div>`;

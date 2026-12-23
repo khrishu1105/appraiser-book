@@ -35,8 +35,9 @@ function parse(h,def){
 const SKIP=/估價師歷屆考點對照/;
 const LINK={};TARGET.forEach(l=>LINK[l]={});
 const add=(law,no,item)=>{(LINK[law][no]=LINK[law][no]||[]).push(item)};
+const FULL=new Set(); // 整段掛到條文的段落（src）
 const TITLE_LAW={"都市計畫法（§1～§87）":"都市計畫法","區域計畫法（§1～§24）":"區域計畫法","非都市土地使用管制規則（重點）":"非都市土地使用管制規則","土地徵收條例：徵收與補償":"土地徵收條例"};
-window.NOTES.filter(n=>(n.subj==="law"||n.subj==="landuse")&&!/^(🔀|📝)/.test(n.grp||"")&&!(/^🗄️/.test(n.grp||"")&&(n.md.match(/^:::card/gm)||[]).length>=5)).forEach(n=>{
+window.NOTES.filter(n=>(n.subj==="law"||n.subj==="landuse")&&!/^📝/.test(n.grp||"")&&!(/^🗄️/.test(n.grp||"")&&(n.md.match(/^:::card/gm)||[]).length>=5)).forEach(n=>{
   const defN=TITLE_LAW[n.title]||(n.subj==="law"?GRP_LAW[n.grp]:null)||null;
   const blocks=[];let curB=null,trail=[];
   n.md.split("\n").forEach(l=>{const m=l.match(/^(#{1,4}) (.*)$/);
@@ -60,7 +61,7 @@ window.NOTES.filter(n=>(n.subj==="law"||n.subj==="landuse")&&!/^(🔀|📝)/.tes
         if(k<b.trail.length-1&&/§/.test(b.h))break; /* 自己標題有寫條號（但不是目標法）就不往上繼承 */
        const t=b.trail[k];if(!t)continue;const ps=parse(t,def);if(!ps.length)continue;
         const tg=[];ps.forEach(p=>{ if(p.nos) p.nos.forEach(x=>tg.push([p.law,x])); else (p.range.length<=8?p.range:[p.range[0]]).forEach(x=>tg.push([p.law,x])); });
-        tg.forEach(([l,no])=>add(l,no,{src,note:n.title,md:"### "+b.h+"\n\n"+body}));break;}
+        tg.forEach(([l,no])=>add(l,no,{src,note:n.title,md:"### "+b.h+"\n\n"+body}));if(tg.length)FULL.add(src);break;}
     }
     const bl=b.body;let i=0;
     // ② 粗體條號小段（**§834／§835 …**）
@@ -119,4 +120,19 @@ for(const l of TARGET.slice(1)){
     if(top.length) CHAP[l][from]=top; });
 }
 for(const l of TARGET) console.log(l,"已掛條文",Object.keys(LINK[l]).length,"/",EXIST[l].size,"段落",Object.values(LINK[l]).reduce((s,x)=>s+x.length,0),"章節",Object.keys(CHAP[l]).length);
-fs.writeFileSync(R+"/notelink.js","/* 自動產生：node tools/build_notelink.js（勿手改） */\nwindow.NOTE_LINK="+JSON.stringify(LINK)+";\nwindow.NOTE_CHAP="+JSON.stringify(CHAP)+";\n");
+/* 封存筆記中「沒有整段掛到條文」的段落 → 法規開頭「本法總覽」，確保封存後內容仍看得到 */
+const REST={};
+window.NOTES.filter(n=>/^🗄️/.test(n.grp||"")&&(n.md.match(/^:::card/gm)||[]).length<5).forEach(n=>{
+  const law=TITLE_LAW[n.title]||GRP_LAW[n.grp]; if(!law) return;
+  const pre=[],blocks=[];let curB=null,trail=[],seenH2=false;
+  n.md.split("\n").forEach(l=>{const m=l.match(/^(#{1,4}) (.*)$/);
+    if(m){ if(m[1].length===1){curB=null;return;} seenH2=true;
+      trail=trail.slice(0,m[1].length-2);trail[m[1].length-2]=m[2];curB={h:m[2],lv:m[1].length,trail:[...trail],body:[]};blocks.push(curB);}
+    else if(curB) curB.body.push(l); else if(!seenH2) pre.push(l);});
+  const out=[];const p=pre.join("\n").trim(); if(p.replace(/\s/g,"").length>20) out.push({src:n.title+" › 開頭",md:p});
+  blocks.forEach(b=>{const src=n.title+" › "+b.trail.filter(Boolean).join(" › ");const body=b.body.join("\n").trim();
+    if(FULL.has(src)) return; if(!body.replace(/\s/g,"").length) return;
+    out.push({src,md:"#".repeat(Math.min(4,b.lv+1))+" "+b.h+"\n\n"+body});});
+  if(out.length) (REST[law]=REST[law]||[]).push(...out);});
+console.log("本法總覽（封存未掛段落）",Object.entries(REST).map(([l,v])=>l+" "+v.length).join("、")||"無");
+fs.writeFileSync(R+"/notelink.js","/* 自動產生：node tools/build_notelink.js（勿手改） */\nwindow.NOTE_LINK="+JSON.stringify(LINK)+";\nwindow.NOTE_CHAP="+JSON.stringify(CHAP)+";\nwindow.NOTE_REST="+JSON.stringify(REST)+";\n");
