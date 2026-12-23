@@ -134,6 +134,14 @@ body.mono .modal-box{background:rgba(246,246,247,.9);-webkit-backdrop-filter:blu
 .mmx.narrow .mmx-side.L .mmx-leaves{align-items:flex-start}
 .mmx.narrow .mmx-br{gap:22px}
 .mmx.narrow .mmx-bl{max-width:92px}
+/* 主題導讀入口：法規頁最上方的大按鈕 */
+.guidebar{display:flex;align-items:center;gap:12px;margin:14px 0 18px;padding:14px 18px;border-radius:14px;cursor:pointer;background:var(--brand);color:#fff;box-shadow:0 4px 14px rgba(120,80,30,.22)}
+.guidebar .gb-i{font-size:26px;line-height:1}
+.guidebar .gb-t{font-weight:800;font-size:16px}
+.guidebar .gb-s{font-size:13px;opacity:.9;margin-top:2px}
+.guidebar .gb-go{margin-left:auto;font-weight:800;font-size:15px;white-space:nowrap}
+.guidebar:hover{filter:brightness(1.08)}
+.lawbar .guidepill{background:var(--brand)!important;color:#fff!important;border-color:var(--brand)!important;font-weight:800}
 /* 精簡閱讀：收起口訣、心智圖、本法總覽等輔助層，只留條文＋這條在講＋重點整理 */
 body.lean .mnemo,body.lean .mmwrap,body.lean details.lawrest,body.lean details.lawtop{display:none!important}
 #mLean.act{background:var(--brand);color:#fff}
@@ -902,14 +910,16 @@ body.dark .mynote textarea{border-color:#8fb0ff}
     const law=LAWS[nm]; const f=($("search").value||"").trim();
     let arts=law.arts;
     if(f) arts=arts.filter(a=>String(a.no).includes(f)||((myNotes[nm+"|"+a.no]||{}).t||"").includes(f)||a.text.includes(f)||a.kw.join("").includes(f)||(a.title||"").includes(f));
+    const GUIDE=(window.NOTES||[]).filter(n=>/^🧭/.test(n.grp||"")&&n.title.startsWith(nm));
     const relNotes=(window.NOTES||[]).filter(n=>n.title.startsWith(nm)&&!/^🗄️/.test(n.grp||"")).map(n=>n.title);
-    let h=`<div class="lawbar"><span class="t">${nm}</span><span class="meta">${law.amended}｜${law.n}條</span>${relNotes.map(t=>`<span class="chapnote lawnote" data-note="${t}">📘 筆記：${t}</span>`).join("")}
+    let h=`<div class="lawbar"><span class="t">${nm}</span><span class="meta">${law.amended}｜${law.n}條</span>${relNotes.map(t=>GUIDE.some(n=>n.title===t)?`<span class="chapnote lawnote guidepill" data-note="${t}">🧭 第一輪先讀：主題導讀 →</span>`:`<span class="chapnote lawnote" data-note="${t}">📘 筆記：${t}</span>`).join("")}
       <span class="toggle">
         <button id="mKw" class="${kwMode?'act':''}">關鍵字背誦</button>
         <button id="mFull" class="${!kwMode?'act':''}">全文對照</button>
       </span>
       <span class="toggle"><button id="mLean" class="${lean?'act':''}" title="收起口訣、心智圖、本法總覽，只留條文、這條在講、重點整理">${lean?'🧹 精簡閱讀中':'🧹 精簡閱讀'}</button></span>
       <span class="mytools"><span class="myc">✏️ 我的筆記 ${myCount()} 則</span><button id="myExp" title="下載筆記備份檔">⬇ 備份</button><button id="myImp" title="從備份檔還原／合併">⬆ 還原</button></span></div>`;
+    if(!f) GUIDE.forEach(n=>{h+=`<div class="guidebar chapnote" data-note="${n.title}"><span class="gb-i">🧭</span><div><div class="gb-t">第一輪先讀：${n.title.replace(nm+"：","")}</div><div class="gb-s">先懂每個主題「為什麼」和架構，再回來逐條背</div></div><span class="gb-go">開始讀 →</span></div>`;});
     if((window.MINDMAP||{})[nm]&&!f) h+=`<details class="more mmwrap" ${innerWidth>=820?"open":""}><summary>🧠 心智圖：點條號直接跳到條文（★＝常考）</summary><div class="more-b">${mmHTML(MINDMAP[nm])}</div></details>`;
     if(LAW_INTRO[nm]&&!f) h+=`<div class="lawintro"><div class="li-t">📌 法規定位</div><div class="md">${md(LAW_INTRO[nm])}</div></div>`;
     const REST=((window.NOTE_REST||{})[nm])||[];
