@@ -102,7 +102,7 @@ body.mono .modal-box{background:rgba(246,246,247,.9);-webkit-backdrop-filter:blu
 .mm-n b{flex:none;min-width:46px;color:var(--c,#888)}
 .mm-n.hot b::after{content:" ★";color:var(--trap)}
 .mm-flow{font-size:12px;color:var(--sub);margin:4px 0 2px;padding-left:4px}
-.mmx{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:44px;padding:6px 2px}
+.mmx{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:44px;padding:6px 2px}
 .mmx-svg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
 .mmx-side{display:flex;flex-direction:column;gap:18px;position:relative}
 .mmx-br{display:flex;align-items:center;gap:34px}
@@ -114,7 +114,7 @@ body.mono .modal-box{background:rgba(246,246,247,.9);-webkit-backdrop-filter:blu
 .mmx-bl i{display:block;font-style:normal;font-size:10.5px;font-weight:500;color:var(--sub);margin-top:2px}
 .mmx-leaves{display:flex;flex-direction:column;gap:3px;position:relative;z-index:1;min-width:0}
 .mmx-side.L .mmx-leaves{align-items:flex-end}
-.mmx-n{font-size:12.5px;line-height:1.35;padding:2px 8px;border-radius:7px;border:1px solid var(--line);background:var(--card);cursor:pointer;width:max-content;max-width:100%}
+.mmx-n{font-size:12.5px;line-height:1.35;padding:2px 8px;border-radius:7px;border:1px solid var(--line);background:var(--card);cursor:pointer;width:fit-content;max-width:100%}
 .mmx-n b{color:var(--c)}
 .mmx-n.hot{border-color:var(--c)}
 .mmx-n.hot::after{content:" ★";color:var(--trap)}
@@ -125,7 +125,7 @@ body.mono .modal-box{background:rgba(246,246,247,.9);-webkit-backdrop-filter:blu
 .mmx.mid .mmx-bl i{display:none}
 .mmx.mid .mmx-n{font-size:11.5px;padding:1px 6px}
 .mmx.mid .mmx-root{font-size:15px;padding:10px 12px}
-.mmx.narrow{grid-template-columns:1fr;row-gap:16px}
+.mmx.narrow{grid-template-columns:minmax(0,1fr);row-gap:16px}
 .mmx.narrow .mmx-root{justify-self:start;padding:8px 16px;order:-1}
 .mmx.narrow .mmx-side{padding-left:28px}
 .mmx.narrow .mmx-side.L .mmx-br{flex-direction:row}
@@ -557,7 +557,7 @@ body.dark .mynote textarea{border-color:#8fb0ff}
   // 法規背誦：把核心議題裡的圖卡嵌到對應條文上方
   // ---- 心智圖：中心→分支→條號，SVG 曲線連起來；窄畫面改成由上往下 ----
   function mmHTML(d){ if(typeof d==="string") return d;
-    const leaf=([no,t,hot])=>`<div class="mmx-n${hot?" hot":""}" data-go="${no}"><b>§${no}</b> ${t}</div>`;
+    const leaf=([no,t,hot,lab])=>`<div class="mmx-n${hot?" hot":""}" data-go="${no}"><b>${lab||"§"+no}</b> ${t}</div>`;
     const br=b=>`<div class="mmx-br" style="--c:${b.c}"><div class="mmx-bl">${b.t}<small>${b.sub||""}</small>${b.flow?`<i>${b.flow}</i>`:""}</div><div class="mmx-leaves">${b.leaves.map(leaf).join("")}</div></div>`;
     return `<div class="mmx"><svg class="mmx-svg"></svg><div class="mmx-side L">${d.left.map(br).join("")}</div><div class="mmx-root">${d.root}<small>${d.sub||""}</small></div><div class="mmx-side R">${d.right.map(br).join("")}</div></div>`; }
   function mmDraw(wrap){ const m=wrap.querySelector(".mmx"); if(!m||!wrap.open) return;
