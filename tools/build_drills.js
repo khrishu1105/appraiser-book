@@ -22,7 +22,7 @@ const chkRef = (id, refs) => (refs || []).forEach(([l, n]) => {
 for (const f of fs.readdirSync(src)) {
   const full = path.join(src, f);
   if (f.endsWith("_sets.json")) for (const s of JSON.parse(fs.readFileSync(full, "utf8"))) {
-    if (!window.PAST.some(p => p.id === s.past)) P.push(`${s.id} past 不存在：${s.past}`);
+    if (s.past && !window.PAST.some(p => p.id === s.past)) P.push(`${s.id} past 不存在：${s.past}`);  // past 可為 null＝課本核心觀念的自擬練習題
     s.cards.forEach((c, i) => {
       const tag = `${s.id}#${i + 1}`;
       if (c.type === "choose" && (!c.ans || c.ans.some(a => a < 0 || a >= c.opts.length))) P.push(`${tag} ans 超出範圍`);
