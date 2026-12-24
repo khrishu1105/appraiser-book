@@ -1,6 +1,6 @@
 /* Service Worker — 讓估價師課本可離線複習。
    改版 notes.js / laws.js / index.html 後，把 CACHE 版本號 +1，手機下次連網開啟就會自動更新。 */
-const CACHE = "appraiser-book-v167";
+const CACHE = "appraiser-book-v168";
 const ASSETS = [
   "./",
   "./index.html",
@@ -20,6 +20,7 @@ const ASSETS = [
   "./merc.js",
   "./past.js",
   "./essay.js",
+  "./defcards.js",
   "./play.html",
   "./theory.js",
   "./plain.js",

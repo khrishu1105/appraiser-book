@@ -421,6 +421,36 @@ body.dark .md .fix,body.dark .md .fixb{color:#ff8a80}body.dark .md .fixb{border-
 .art .esbtn{display:inline-block;margin-left:8px;font-size:12px;color:#8a4b14;border:1px solid #e3c08f;background:#fff6ea;border-radius:20px;padding:2px 10px;cursor:pointer;font-weight:700;vertical-align:middle}
 body.dark .art .esbtn{color:#f0c38a;border-color:#6b5030;background:#2a2016}
 .eshead p{color:var(--sub);font-size:13.5px;line-height:1.8}
+/* 🃏 定義圖卡 */
+.dfhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:4px 0 14px}
+.dfhead h1{margin:0;font-size:22px}
+.dfhead .dfn{color:var(--sub);font-size:13px}
+.dftools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.dftools button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 14px;cursor:pointer;font-size:13.5px;color:var(--ink)}
+.dftools button.act{background:var(--brand);color:#fff;border-color:var(--brand)}
+.dfintro{font-size:13.5px;color:var(--sub);margin:-6px 0 14px;line-height:1.7}
+.dcard{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--brand);border-radius:14px;padding:14px 16px;margin:14px 0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.dcard.done{opacity:.6;border-left-color:#8fbf86}
+.dc-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.dc-meta .tag{font-size:11.5px;font-weight:700;border-radius:20px;padding:1px 9px;background:#fdecd6;color:#8a4b14}
+.dc-meta .tag.self{background:#e8e6f7;color:#4a3f8a}
+.dc-term{font-weight:800;font-size:17px;margin:2px 0 6px}
+.dc-q{font-size:14.5px;line-height:1.75;color:var(--ink);background:var(--hover);border-radius:10px;padding:8px 12px}
+.dc-ans{margin-top:10px}
+.dc-ans.hidden{display:none}
+.dc-short{font-size:15px;line-height:1.8;padding:10px 12px;border-radius:10px;background:rgba(10,186,181,.09);border:1px solid rgba(10,186,181,.35)}
+.dc-short b{color:var(--brand)}
+.dc-a{margin-top:10px;font-size:14px;line-height:1.85;white-space:pre-wrap}
+.dc-a .dc-ah{font-weight:700;font-size:13px;color:var(--sub);margin-bottom:4px;white-space:normal}
+.dc-note{margin-top:10px;font-size:13.5px;line-height:1.7;padding:8px 12px;border-radius:10px;background:#fff6e0;border:1px solid #f0d58c;color:#6b5210}
+body.dark .dc-note{background:#3a3117;border-color:#6b5a20;color:#f0dc9a}
+body.dark .dc-meta .tag{background:#3a2a17;color:#f0c38a}
+.dc-refs{margin-top:8px;font-size:13px;color:var(--sub)}
+.dc-bar{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.dc-bar button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:5px 13px;cursor:pointer;font-size:13px;color:var(--ink)}
+.dc-bar .dc-done.on{background:#8fbf86;color:#fff;border-color:#8fbf86}
+.dc-lock{margin-top:10px;font-size:13px}
+.dc-lock button{border:1px dashed var(--line);background:transparent;border-radius:20px;padding:5px 13px;cursor:pointer;color:var(--sub)}
 .esq{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0;box-shadow:0 1px 2px rgba(0,0,0,.03)}
 .esq .esmeta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
 .esq .esno{font-weight:800;color:var(--brand);font-size:13px}
@@ -517,6 +547,7 @@ body.dark .mynote textarea{border-color:#8fb0ff}
 <script src="mnemonic.js"></script>
 <script src="hl.js"></script>
 <script src="essay.js"></script>
+<script src="defcards.js"></script>
 <script src="gz.js?v=101"></script>
 <script>
 (function(){
@@ -714,6 +745,11 @@ body.dark .mynote textarea{border-color:#8fb0ff}
           h+=`<div class="chaplist"><div class="chaptag">${ch.official?'官方章節':'自訂分類（本法未分章）'}</div>`+
             ch.list.map(c=>`<div class="chap lv${c.lv||1} ${c.from&&suppOf(nm,c.from)?'supp':''}" data-law="${nm}" ${c.foot?'data-foot="1"':`data-from="${c.from}"`}>${c.t}${c.from?`<span class="cfrom">§${c.from}</span>`:''}</div>`).join("")+`</div>`;
         } }); h+='</div>'; } }
+    const dfCh=((window.DEFCARD_CH||{})[sb.key]||[]).map(c=>({...c,n:(window.DEFCARDS||[]).filter(d=>d.subj===sb.key&&d.ch===c.key&&(!filter||d.term.includes(filter)||d.q.includes(filter))).length})).filter(c=>c.n);
+    if(dfCh.length){ let dfh=""; const [hd,c]=grpHead(sb.key+"|def","🃏 定義圖卡（考古題）","",false); dfh+=hd;
+      if(!c){ const tot=dfCh.reduce((s,x)=>s+x.n,0);
+        dfh+=`<div class="item ${cur.type=='def'&&cur.key==sb.key+'|ALL'?'on':''}" data-t="def" data-k="${sb.key}|ALL">全部圖卡<br><small>${tot} 張</small></div>`;
+        dfCh.forEach(x=>{ dfh+=`<div class="item child ${cur.type=='def'&&cur.key==sb.key+'|'+x.key?'on':''}" data-t="def" data-k="${sb.key}|${x.key}">${x.t}<br><small>${x.n} 張</small></div>`; }); } h=dfh+h; }
     const notesF=subjNotes(sb).filter(n=>!filter||n.title.includes(filter)||n.md.includes(filter));
     if(notesF.length){ const [hd,c]=grpHead(sb.key+"|notes","📘 核心議題","",false); h+=hd;
       if(!c){ let last=null,gc=false;
@@ -744,7 +780,7 @@ body.dark .mynote textarea{border-color:#8fb0ff}
     ["wheel","touchstart","keydown"].forEach(ev=>window.addEventListener(ev,quit,{once:true,passive:true}));
     (function fix(){setTimeout(()=>{if(stop)return; if(Math.abs(el.getBoundingClientRect().top-off)>2) go(); if(++n<15) fix();},60);})();
   }
-  function select(t,k){ cur={type:t,key:t=='note'?+k:k}; buildNav($("search").value); t=='note'?renderNote(cur.key):t=='essay'?renderEssay(cur.key):renderLaw(cur.key); window.scrollTo(0,0); onScroll();}
+  function select(t,k){ cur={type:t,key:t=='note'?+k:k}; buildNav($("search").value); t=='note'?renderNote(cur.key):t=='essay'?renderEssay(cur.key):t=='def'?renderDef(cur.key):renderLaw(cur.key); window.scrollTo(0,0); onScroll();}
   // ---- 申論範題（essay.js）：題目→自己先寫（存我的筆記）→翻答題架構 ----
   const ES_REF={}; (window.ESSAY||[]).forEach((q,i)=>(q.refs||[]).forEach(([l,n])=>{(ES_REF[l+"|"+n]=ES_REF[l+"|"+n]||[]).push(i);}));
   const escH=t=>String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
@@ -790,6 +826,65 @@ body.dark .mynote textarea{border-color:#8fb0ff}
     if(lawName){ closeModal(); if(!getSubj().laws.includes(lawName)){ const t=SUBJECTS.find(x=>x.laws.includes(lawName)); if(t) setSubj(t.key);} select('law',lawName); }
   }
   function wireLinks(root){ (root||$("main")).querySelectorAll("[data-link]").forEach(el=>{el.style.cursor="pointer";el.onclick=()=>gotoLink(el.dataset.link);}); }
+  // ---- 🃏 定義圖卡：題目＋背誦版＋公職王擬答（擬答放私人 repo，用擬答金鑰讀取）----
+  const DF_KEY="estDefDone", DF_HIDE="estDefHide", DF_ONLY="estDefOnly";
+  const dfGet=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}};
+  const dfSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+  let DF_ANS=null, dfAnsLoading=null;
+  function dfTok(){try{return localStorage.getItem("gzTok")||"";}catch(e){return "";}}
+  function dfLoadAns(force){
+    if(DF_ANS) return Promise.resolve(DF_ANS);
+    if(dfAnsLoading) return dfAnsLoading;
+    let tok=dfTok();
+    if(!tok&&force){ tok=(prompt("公職王擬答放在私人倉庫，請貼上擬答金鑰（跟看擬答 PDF 用的是同一把，只存在這台裝置）")||"").trim(); if(tok){try{localStorage.setItem("gzTok",tok);}catch(e){}} }
+    if(!tok) return Promise.resolve(null);
+    dfAnsLoading=fetch("https://api.github.com/repos/khrishu1105/appraiser-answers/contents/defcards/answers.json",{headers:{Authorization:"Bearer "+tok,Accept:"application/vnd.github.raw"}})
+      .then(r=>{ if(!r.ok){ if(r.status===401){try{localStorage.removeItem("gzTok");}catch(e){}} throw new Error(r.status); } return r.json(); })
+      .then(j=>{DF_ANS=j; return j;}).catch(e=>{ if(force) alert("讀不到公職王擬答（"+e.message+"），請確認金鑰。"); return null; }).finally(()=>{dfAnsLoading=null;});
+    return dfAnsLoading;
+  }
+  function dfCardHTML(d,hide,done){
+    const ansTxt = d.a_src==="自擬" ? d.a : (DF_ANS&&DF_ANS[d.id]);
+    const ansBlock = ansTxt ? `<div class="dc-a"><div class="dc-ah">${d.a_src==="自擬"?"📝 自擬解答（公職王無此年擬答）":"📄 公職王擬答"}</div>${escH(ansTxt)}</div>`
+      : `<div class="dc-lock"><button class="dc-load">🔒 載入公職王擬答</button></div>`;
+    const refs=(d.refs||[]).map(([l,n])=>`<span class="lk" data-link="${l}§${n}">${l}§${n}</span>`).join("、");
+    return `<div class="dcard ${done?'done':''}" data-id="${d.id}">
+      <div class="dc-meta"><span class="tag">${escH(d.src)}</span>${d.a_src==="自擬"?'<span class="tag self">自擬解答</span>':''}${d.chT?`<span class="dfn" style="font-size:12px;color:var(--sub)">${escH(d.chT)}</span>`:''}</div>
+      <div class="dc-term">🃏 ${escH(d.term)}</div>
+      <div class="dc-q">${escH(d.q)}</div>
+      <div class="dc-ans ${hide?'hidden':''}">
+        <div class="dc-short">💡 <b>背誦版</b>：${escH(d.short)}</div>
+        ${ansBlock}
+        ${d.note?`<div class="dc-note">⚠️ ${escH(d.note)}</div>`:''}
+        ${refs?`<div class="dc-refs">📜 ${refs}</div>`:''}
+      </div>
+      <div class="dc-bar">${hide?'<button class="dc-rev">👁 翻開答案</button>':''}<button class="dc-done ${done?'on':''}">${done?'✅ 已背熟':'⬜ 背熟了'}</button></div>
+    </div>`;
+  }
+  function renderDef(k){
+    const [subj,ch]=String(k).split("|");
+    const chs=(window.DEFCARD_CH||{})[subj]||[];
+    const chT=ch==="ALL"?"全部圖卡":((chs.find(c=>c.key===ch)||{}).t||ch);
+    const done=dfGet(DF_KEY,{}), hide=dfGet(DF_HIDE,false), only=dfGet(DF_ONLY,false);
+    const all=(window.DEFCARDS||[]).filter(d=>d.subj===subj&&(ch==="ALL"||d.ch===ch));
+    const list=all.filter(d=>!only||!done[d.id]);
+    const nDone=all.filter(d=>done[d.id]).length;
+    let h=`<div class="md"><div class="dfhead"><h1>🃏 ${escH(chT)}</h1><span class="dfn">${all.length} 張・已背熟 ${nDone}</span></div>
+      <div class="dfintro">每張卡都是考古題問過的定義。上面是題目，下面是背誦版和公職王擬答。先遮住答案自己講一次，再翻開對照。</div>
+      <div class="dftools"><button id="dfHide" class="${hide?'act':''}">${hide?'🙈 答案已遮住':'🙈 遮住答案（自我測驗）'}</button><button id="dfOnly" class="${only?'act':''}">${only?'📌 只看還沒背熟':'📌 只看還沒背熟'}</button><button id="dfShuf">🔀 隨機排序</button></div>
+      <div id="dflist">${list.map(d=>dfCardHTML(d,hide,done[d.id])).join("")||'<p class="empty">這個章節的卡都背熟了 👍</p>'}</div></div>`;
+    $("main").innerHTML=h; wireDef(k);
+    if(!DF_ANS && dfTok() && list.some(d=>d.a_src!=="自擬")) dfLoadAns(false).then(j=>{ if(j&&cur.type==='def'&&cur.key===k) renderDef(k); });
+  }
+  function wireDef(k){
+    wireLinks();
+    $("dfHide").onclick=()=>{dfSet(DF_HIDE,!dfGet(DF_HIDE,false));renderDef(k);};
+    $("dfOnly").onclick=()=>{dfSet(DF_ONLY,!dfGet(DF_ONLY,false));renderDef(k);};
+    $("dfShuf").onclick=()=>{const box=$("dflist");const cs=[...box.children];for(let i=cs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cs[i],cs[j]]=[cs[j],cs[i]];}cs.forEach(c=>box.appendChild(c));};
+    $("main").querySelectorAll(".dc-rev").forEach(b=>b.onclick=()=>{const c=b.closest(".dcard");c.querySelector(".dc-ans").classList.remove("hidden");b.remove();});
+    $("main").querySelectorAll(".dc-done").forEach(b=>b.onclick=()=>{const id=b.closest(".dcard").dataset.id;const d=dfGet(DF_KEY,{});if(d[id])delete d[id];else d[id]=1;dfSet(DF_KEY,d);const on=!!d[id];b.classList.toggle("on",on);b.textContent=on?"✅ 已背熟":"⬜ 背熟了";b.closest(".dcard").classList.toggle("done",on);buildNav($("search").value);});
+    $("main").querySelectorAll(".dc-load").forEach(b=>b.onclick=()=>{b.textContent="讀取中…";dfLoadAns(true).then(j=>{ if(j) renderDef(k); else b.textContent="🔒 載入公職王擬答"; });});
+  }
   function openModal(title,html){
     $("mTitle").textContent=title; $("mBody").innerHTML='<div class="md">'+html+'</div>';
     $("modal").classList.add("show"); $("mBody").scrollTop=0; wireLinks($("mBody"));
