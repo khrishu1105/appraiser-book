@@ -35,7 +35,10 @@ for (const subj of Object.keys(SUBJ_BOOK)) {
     }
     if (cards.some(c => c.id === d.id)) problems.push(`重複 id：${d.id}`);
     const pub = { id: d.id, subj, ch: d.ch, chT: u ? unitTitle(subj, u) : d.ch, src: d.src, year: d.year, term: d.term, q: d.q, short: d.short, a_src: d.a_src || "公職王", refs: d.refs || [] };
-    if (d.note) pub.note = d.note;
+    // 前台直接當「定義」呈現，不標示來源：補註裡的「公職王擬答／擬答」統一改稱「完整定義」
+    const relabel = t => String(t || "").replace(/公職王(的)?擬答/g, "完整定義").replace(/公職王/g, "完整定義").replace(/擬答/g, "完整定義");
+    if (d.note) pub.note = relabel(d.note);
+    pub.short = relabel(pub.short); pub.q = d.q;
     if (pub.a_src === "自擬") pub.a = d.a;          // 自擬解答可公開
     else if (d.a) answers[d.id] = d.a;               // 公職王原文只進私人檔
     cards.push(pub);
