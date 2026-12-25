@@ -436,12 +436,13 @@ function dfLoad(force){
 }
 function defHome(){
   const chs=(DEFCH[subj]||[]);
-  const only=lsGet("estDefOnly",false), hide=lsGet("estDefHide",false), done=lsGet("estDefDone",{});
-  const all=DEFS.filter(d=>d.subj===subj&&(defCh==="ALL"||d.ch===defCh));
-  if(!dList||dKey!==subj+defCh+only){dList=all.filter(d=>!only||!done[d.id]);dIdx=0;dKey=subj+defCh+only;}
+  const only=lsGet("estDefOnly",false), hide=lsGet("estDefHide",false), done=lsGet("estDefDone",{}), pastOnly=lsGet("estDefPast",false);
+  const isPast=d=>/估價師/.test(d.src)&&!/子題/.test(d.src);
+  const all=DEFS.filter(d=>d.subj===subj&&(defCh==="ALL"||d.ch===defCh)&&(!pastOnly||isPast(d)));
+  if(!dList||dKey!==subj+defCh+only+pastOnly){dList=all.filter(d=>!only||!done[d.id]);dIdx=0;dKey=subj+defCh+only+pastOnly;}
   app.innerHTML=topBar("首頁","",`<span id="dcnt"></span>`)+`<div class="title">定義默背</div>
   <div class="chips hs"><button data-c="ALL" class="${defCh==='ALL'?'on':''}">全部</button>${chs.map(c=>`<button data-c="${c.key}" class="${defCh===c.key?'on':''}">${esc(c.t.split("・").pop())}</button>`).join("")}</div>
-  <div class="chips hs" style="margin-top:2px"><button id="hd" class="${hide?'on':''}">先遮住定義</button><button id="on" class="${only?'on':''}">只看還沒背熟</button><button id="sh">打亂順序</button></div>
+  <div class="chips hs" style="margin-top:2px"><button id="hd" class="${hide?'on':''}">先遮住定義</button><button id="on" class="${only?'on':''}">只看還沒背熟</button><button id="pp" class="${pastOnly?'on':''}">只看考古題直接問過</button><button id="sh">打亂順序</button></div>
   <div class="dprog"><i id="dbar"></i></div>
   <div class="deck" id="deck"></div>
   <div class="dctl"><button class="dbtn" id="dprev" aria-label="上一張">←</button><button class="dbtn ok" id="ddone">背熟了</button><button class="dbtn" id="dnext" aria-label="下一張">→</button></div>
@@ -450,6 +451,7 @@ function defHome(){
   app.querySelectorAll(".chips button[data-c]").forEach(b=>b.onclick=()=>{defCh=b.dataset.c;defHome();});
   $("#hd").onclick=()=>{lsSet("estDefHide",!hide);defHome();};
   $("#on").onclick=()=>{lsSet("estDefOnly",!only);dList=null;defHome();};
+  $("#pp").onclick=()=>{lsSet("estDefPast",!pastOnly);dList=null;defHome();};
   $("#sh").onclick=()=>{dList=shuffle(dList);dIdx=0;deckRender("in");};
   $("#dprev").onclick=()=>deckMove(-1);
   $("#dnext").onclick=()=>deckFly(1);
