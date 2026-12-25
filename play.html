@@ -37,7 +37,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
 h2{font-size:13px;font-weight:500;color:var(--sub);letter-spacing:.14em;margin:28px 0 10px}
 .list{border-top:1px solid var(--line)}
 .row{display:flex;align-items:center;gap:14px;padding:16px 4px;border-bottom:1px solid var(--line);background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left}
-.row:hover{background:var(--soft)}
+@media (hover:hover){.row:hover{background:var(--soft)}}
 .row .n{font-size:12px;color:var(--faint);width:22px;flex:none}
 .row .m{flex:1;min-width:0}
 .row .m b{display:block;font-weight:500;font-size:16px}
@@ -160,6 +160,16 @@ textarea{min-height:110px;resize:vertical;line-height:1.75}
 .timer{font-variant-numeric:tabular-nums;color:var(--sub);font-size:13.5px}
 .empty{color:var(--sub);font-size:14px;padding:20px 0}
 .muted{color:var(--sub);font-size:13px}
+
+/* 舒適版：選項與首頁入口稍大、有層次 */
+.opts{gap:10px}
+.opt{padding:13px 15px;font-size:15.5px;line-height:1.8;border-radius:12px;background:var(--card);transition:border-color .2s,background .2s,transform .12s}
+.opt:active{transform:scale(.99)}
+.card{border-radius:16px;box-shadow:0 10px 28px -16px rgba(70,55,30,.25)}
+.list.home{border-top:0;display:flex;flex-direction:column;gap:10px}
+.list.home .row{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;box-shadow:0 8px 22px -16px rgba(70,55,30,.25);transition:transform .15s,box-shadow .2s}
+@media (hover:hover){.list.home .row:hover{background:var(--card);transform:translateY(-1px);box-shadow:0 12px 26px -14px rgba(70,55,30,.3)}}
+.list.home .row .n{color:var(--accent);opacity:.75;font-weight:500}
 </style>
 </head>
 <body>
@@ -201,13 +211,13 @@ function home(){
   app.innerHTML=`
   <div class="subj">${SUBJ.map(([k,n])=>`<button data-s="${k}" class="${k===subj?'on':''}">${n}</button>`).join("")}</div>
   <h2>練習</h2>
-  <div class="list">
+  <div class="list home">
     <button class="row ${sets.length?'':'off'}" id="goSets"><span class="n">01</span><span class="m"><b>題組練習</b><small>一題考古題拆成 5～8 張小卡，從拆題練到論證</small></span><span class="r">${sets.length?`${doneSets} / ${sets.length} 組`:'製作中'}</span></button>
     <button class="row ${mq.length?'':'off'}" id="goMcq"><span class="n">02</span><span class="m"><b>選擇題暖身</b><small>情境判斷、陷阱辨析、跨法比較，一輪 10 題</small></span><span class="r">${mq.length?`${seen} / ${mq.length} 題`:'製作中'}</span></button>
     <button class="row ${ps.length?'':'off'}" id="goEssay"><span class="n">03</span><span class="m"><b>申論實戰</b><small>整題限時寫，寫完對照答題架構</small></span><span class="r">${ps.length} 題</span></button>
   </div>
   <h2>默背</h2>
-  <div class="list">
+  <div class="list home">
     <button class="row ${dfs.length?'':'off'}" id="goDef"><span class="n">—</span><span class="m"><b>定義默背</b><small>考古題考過的定義，自己默背用，不計分</small></span><span class="r">${dfs.length?`${dN} / ${dfs.length} 張`:'無'}</span></button>
   </div>
   <h2>能力（全部科目）</h2>
@@ -346,7 +356,7 @@ function mcqHome(){
   const wrong=pool.filter(m=>S.mcq[m.id]&&S.mcq[m.id].last===0).length;
   app.innerHTML=topBar("首頁")+`<div class="title">選擇題暖身</div><p class="muted">不是考背誦，是考判斷。每題解說最後一句告訴你這個觀念在申論怎麼用。</p>
   <div class="chips"><button data-c="ALL" class="${mcqCh==='ALL'?'on':''}">全部</button>${chs.map(([k,t])=>`<button data-c="${k}" class="${mcqCh===k?'on':''}">${esc(t)}</button>`).join("")}</div>
-  <div class="list" style="margin-top:12px">
+  <div class="list home" style="margin-top:12px">
    <button class="row" id="start"><span class="m"><b>開始一輪</b><small>10 題，錯過的和沒做過的優先</small></span><span class="r">${pool.length} 題</span></button>
    <button class="row ${wrong?'':'off'}" id="wrongOnly"><span class="m"><b>只練上次答錯的</b><small>把錯題練到對</small></span><span class="r">${wrong} 題</span></button>
   </div>`;
