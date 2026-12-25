@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/favicon-32.png">
-<title>刷題｜估價師課本</title>
+<title>刷題・估價師課本</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
@@ -89,6 +89,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.75}
 .tapbox span.wrong{background:var(--ngbg)}
 .fb{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:14.5px;line-height:1.85}
 .fb .v{font-weight:500;margin-bottom:4px}
+.fb .note{margin-top:10px;padding:8px 12px;border-left:2px solid var(--accent);background:var(--soft);border-radius:0 8px 8px 0;font-size:14px}
 .fb .v.ok{color:var(--ok)} .fb .v.ng{color:var(--ng)}
 .fb .ans{background:var(--soft);border-radius:8px;padding:8px 12px;margin:8px 0;white-space:pre-wrap}
 .kw{display:inline-block;border-radius:4px;padding:0 6px;margin:2px 4px 2px 0;font-size:13px;border:1px solid var(--line);color:var(--faint)}
@@ -171,6 +172,7 @@ textarea{min-height:110px;resize:vertical;line-height:1.75}
 (()=>{
 const $=s=>document.querySelector(s), app=$("#app");
 const esc=t=>String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const xp=t=>esc(t).split("\n").map((p,i)=>i?`<div class="note">${p}</div>`:p).join("");
 const SUBJ=[["landuse","土地利用"],["law","民法物權與法規"],["theory","估價理論"],["practice","估價實務"],["econ","不動產經濟"],["invest","投資分析"]];
 const SKILLS=["拆題","定性","骨架","填料","論證","檢查"];
 const DRILLS=window.DRILLS||[], MCQ=window.MCQ||[], DEFS=window.DEFCARDS||[], DEFCH=window.DEFCARD_CH||{}, PAST=window.PAST||[];
@@ -270,7 +272,7 @@ function renderCard(c,box,record,next){
       const ok=c.ans.length===sel.size&&c.ans.every(a=>sel.has(a));
       box.querySelectorAll(".opt").forEach(b=>{const i=+b.dataset.i;b.disabled=true;if(c.ans.includes(i))b.classList.add("right");else if(sel.has(i))b.classList.add("wrong");});
       const ck=$("#ck"); if(ck) ck.remove();
-      $("#fb").innerHTML=fbHTML(ok,esc(c.exp))+nextBtn(); wireNext(); record(ok?1:0);
+      $("#fb").innerHTML=fbHTML(ok,xp(c.exp))+nextBtn(); wireNext(); record(ok?1:0);
     };
     box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const i=+b.dataset.i; if(multi){sel.has(i)?sel.delete(i):sel.add(i);b.classList.toggle("sel");} else {sel.add(i);check();}});
     if(multi) $("#ck").onclick=check;
@@ -289,7 +291,7 @@ function renderCard(c,box,record,next){
         const ok=right===c.items.length;
         box.querySelectorAll(".ord-pick .ord-item").forEach((b,k)=>{b.disabled=true;b.style.borderColor=pick[k]===k?"var(--ok)":"var(--ng)";});
         box.querySelectorAll(".acts").forEach(a=>a.remove()); box.querySelector(".ord-pool").remove();
-        $("#fb").innerHTML=fbHTML(ok,(ok?"":`<div class="ans">${c.items.map((t,k)=>`${k+1}. ${esc(t)}`).join("\n")}</div>`)+esc(c.exp))+nextBtn(); wireNext();
+        $("#fb").innerHTML=fbHTML(ok,(ok?"":`<div class="ans">${c.items.map((t,k)=>`${k+1}. ${esc(t)}`).join("\n")}</div>`)+xp(c.exp))+nextBtn(); wireNext();
         record(right/c.items.length);
       };
     };
@@ -304,7 +306,7 @@ function renderCard(c,box,record,next){
         inp.classList.add(ok?"right":"wrong"); inp.readOnly=true; if(ok)right++;});
       $("#ck").remove();
       const ok=right===c.blanks.length;
-      $("#fb").innerHTML=fbHTML(ok,`<div class="ans">${c.blanks.map(b=>`${esc(b.label)}：${esc(b.ans)}`).join("\n")}</div>${esc(c.exp||"")}`)+nextBtn(); wireNext();
+      $("#fb").innerHTML=fbHTML(ok,`<div class="ans">${c.blanks.map(b=>`${esc(b.label)}：${esc(b.ans)}`).join("\n")}</div>${xp(c.exp||"")}`)+nextBtn(); wireNext();
       record(right/c.blanks.length);
     };
   }
@@ -329,7 +331,7 @@ function renderCard(c,box,record,next){
         if(t){tot++; if(sel){hit++;sp.className="right";} else sp.className="miss";} else if(sel){fp++;sp.className="wrong";} else sp.className="";});
       $("#ck").remove();
       const score=tot?Math.max(0,(hit-fp*0.5)/tot):0, ok=hit===tot&&fp===0;
-      $("#fb").innerHTML=fbHTML(ok,`<div class="muted">綠底是你點對的，綠色底線是漏掉的關鍵片段。</div>${esc(c.exp)}`)+nextBtn(); wireNext();
+      $("#fb").innerHTML=fbHTML(ok,`<div class="muted">綠底是你點對的，綠色底線是漏掉的關鍵片段。</div>${xp(c.exp)}`)+nextBtn(); wireNext();
       record(score);
     };
   }
@@ -361,7 +363,7 @@ function playMcq(list){
   const render=()=>{
     if(idx>=list.length){
       app.innerHTML=topBar("選擇題暖身")+`<div class="end"><div class="muted">本輪</div><div class="big">${ok} / ${list.length}</div></div><div class="acts" style="justify-content:center"><button class="btn" id="again">再一輪</button></div>`;
-      $("#back").onclick=()=>go(mcqHome); $("#again").onclick=()=>go(mcqHome); return;
+      $("#back").onclick=()=>go(mcqHome); $("#again").onclick=()=>{go(mcqHome);$("#start").click();}; return;
     }
     const m=list[idx]; const order=shuffle(m.opts.map((o,i)=>i));
     app.innerHTML=topBar("選擇題暖身","",`<span>${idx+1} / ${list.length}</span>`)+`<div class="prog"><i style="width:${idx/list.length*100}%"></i></div>
@@ -373,7 +375,7 @@ function playMcq(list){
       app.querySelectorAll(".opt").forEach(x=>{x.disabled=true;const j=+x.dataset.i;if(j===m.ans)x.classList.add("right");else if(j===i)x.classList.add("wrong");});
       const r=S.mcq[m.id]=S.mcq[m.id]||{n:0,ok:0}; r.n++; if(right)r.ok++; r.last=right?1:0; save(); tick();
       const srcs=(m.past||[]).map(pid=>(PAST.find(p=>p.id===pid)||{}).src).filter(Boolean);
-      $("#fb").innerHTML=`<div class="fb"><div class="v ${right?'ok':'ng'}">${right?'答對了':'答錯了'}</div>${esc(m.exp)}
+      $("#fb").innerHTML=`<div class="fb"><div class="v ${right?'ok':'ng'}">${right?'答對了':'答錯了'}</div>${xp(m.exp)}
         ${(m.refs||[]).length?`<div class="refs">條文：${m.refs.map(([l,n])=>esc(l+"§"+n)).join("、")}</div>`:""}
         ${srcs.length?`<div class="refs">對應考古題：${srcs.map(esc).join("、")}</div>`:""}</div><div class="acts"><button class="btn" id="nx">下一題</button></div>`;
       $("#nx").onclick=()=>{idx++;go(render);};
@@ -391,7 +393,8 @@ function essayList(){
   $("#back").onclick=()=>go(home);
   app.querySelectorAll(".row[data-id]").forEach(b=>b.onclick=()=>go(essay,b.dataset.id));
 }
-const mdLite=t=>esc(t).split("\n").map(l=>l.startsWith("&gt; ")?`<blockquote>${l.slice(5)}</blockquote>`:l).join("<br>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/<\/blockquote><br>/g,"</blockquote>");
+const undoubt=t=>String(t||"").replace(/^已依現行法；/,"").replace(/doubt[：:]\s*/g,"存疑：");
+const mdLite=t=>esc(undoubt(t)).split("\n").map(l=>l.startsWith("&gt; ")?`<blockquote>${l.slice(5)}</blockquote>`:l).join("<br>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/<\/blockquote><br>/g,"</blockquote>");
 let timerId=null;
 function essay(id){
   const p=PAST.find(x=>x.id===id); const drafts=lsGet("estEssayDraft",{});
@@ -404,7 +407,7 @@ function essay(id){
   $("#tmr").onclick=()=>{let t=30*60;clearInterval(timerId);$("#tmr").remove();const f=()=>{$("#tm")&&($("#tm").textContent=`${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`);if(t--<=0){clearInterval(timerId);$("#tm").textContent="時間到";}};f();timerId=setInterval(f,1000);};
   $("#show").onclick=()=>{clearInterval(timerId);
     $("#fb").innerHTML=`<div class="fb">${(p.kp||[]).length?`<div class="skill">考點</div>${p.kp.map(k=>`<span class="kw hit">${esc(k)}</span>`).join("")}`:""}
-      ${p.tip?`<p class="muted" style="margin-top:10px">${esc(p.tip)}</p>`:""}<div class="skill" style="margin-top:14px">答題架構</div><div class="frame">${mdLite(p.frame||"")}</div></div>`;
+      ${p.tip?`<p class="muted" style="margin-top:10px">${esc(undoubt(p.tip))}</p>`:""}<div class="skill" style="margin-top:14px">答題架構</div><div class="frame">${mdLite(p.frame||"")}</div></div>`;
     tick();
   };
 }
@@ -465,6 +468,7 @@ function deckRender(anim){
   const n=dList.length; $("#dcnt").textContent=n?`${Math.min(dIdx+1,n)} / ${n}`:"";
   $("#dbar").style.width=n?(Math.min(dIdx,n)/n*100)+"%":"0";
   $("#dprev").disabled=dIdx<=0; $("#ddone").disabled=$("#dnext").disabled=dIdx>=n;
+  $("#ddone").textContent=(dList[dIdx]&&lsGet("estDefDone",{})[dList[dIdx].id])?"取消背熟":"背熟了";
   if(dIdx>=n){
     deck.innerHTML=n?`<div class="fc cur dend"><div class="big">${n}</div><div class="muted">張都看過一輪了</div><div class="acts" style="justify-content:center"><button class="btn" id="dagain">打亂再一輪</button></div></div>`:`<div class="fc cur dend"><div class="muted">這裡的卡都背熟了</div></div>`;
     const a=$("#dagain"); if(a) a.onclick=()=>{dList=shuffle(dList);dIdx=0;deckRender("in");};
