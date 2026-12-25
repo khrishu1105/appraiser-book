@@ -10,7 +10,7 @@
 <title>刷題｜估價師課本</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f6f4ef; --card:#fffefb; --ink:#3c3a36; --sub:#8a857c; --faint:#b9b3a8; --line:#e4e0d6; --soft:#efece4;
@@ -108,6 +108,49 @@ textarea{min-height:110px;resize:vertical;line-height:1.75}
 .dc .note{margin-top:12px;font-size:13px;color:var(--sub);background:var(--soft);border-radius:8px;padding:8px 12px;line-height:1.75}
 .dc.done{opacity:.55}
 .dc .hidden{display:none}
+.chips.hs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:0 16px}
+.chips.hs::-webkit-scrollbar{display:none}
+.chips.hs button{flex:none}
+.dprog{height:3px;background:var(--line);border-radius:2px;margin:12px 0 18px;overflow:hidden}
+.dprog i{display:block;height:100%;background:var(--accent);opacity:.7;transition:width .35s}
+.deck{position:relative;margin:8px 4px 0;min-height:340px}
+.fc{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 22px 18px;box-shadow:0 14px 34px -14px rgba(70,55,30,.22),0 2px 6px rgba(70,55,30,.05);touch-action:pan-y;user-select:none;-webkit-user-select:none;will-change:transform;z-index:3;min-height:340px;display:flex;flex-direction:column}
+.fc.back{position:absolute;inset:0;z-index:1;box-shadow:0 8px 20px -12px rgba(70,55,30,.2);transition:transform .3s}
+.fc.b1{transform:translateY(10px) scale(.955);z-index:2;opacity:.92}
+.fc.b2{transform:translateY(20px) scale(.91);opacity:.6}
+.fc.b1.rise{transform:none;opacity:1}
+.fc.enter-up{animation:fcUp .32s ease-out}
+.fc.enter-in{animation:fcIn .42s cubic-bezier(.2,.9,.3,1.1)}
+.fc.enter-back{animation:fcBack .38s cubic-bezier(.2,.9,.3,1.05)}
+@keyframes fcUp{from{transform:translateY(10px) scale(.955)}to{transform:none}}
+@keyframes fcIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes fcBack{from{opacity:0;transform:translateX(-60%) rotate(-10deg)}to{opacity:1;transform:none}}
+.fc-meta{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--faint);letter-spacing:.06em}
+.fc-meta .pill{background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--accent);border-radius:999px;padding:2px 10px;letter-spacing:.08em}
+.fc-meta .dmark{margin-left:auto;color:var(--ok)}
+.fc-term{font-size:15px;color:var(--sub);letter-spacing:.14em;margin:22px 0 10px;font-weight:500}
+.fc-def{font-family:"Noto Serif TC","Songti TC",serif;font-size:22px;font-weight:700;line-height:1.7;letter-spacing:.03em;color:var(--ink);flex:1;transition:filter .3s,opacity .3s}
+.fc-def.long{font-size:19px;line-height:1.75}
+.fc-def.blur{filter:blur(7px);opacity:.55;cursor:pointer}
+.fc-more{margin-top:18px;border-top:1px solid var(--line);padding-top:10px;user-select:text;-webkit-user-select:text}
+.fc-more summary{list-style:none;cursor:pointer;font-size:13px;color:var(--sub);display:flex;align-items:center;gap:6px}
+.fc-more summary::-webkit-details-marker{display:none}
+.fc-more summary::after{content:"＋";margin-left:auto;color:var(--faint);transition:transform .25s}
+.fc-more[open] summary::after{transform:rotate(45deg)}
+.fc-sec{margin-top:12px;font-size:13.5px;line-height:1.85;color:var(--ink)}
+.fc-sec .h{font-size:11.5px;color:var(--faint);letter-spacing:.14em;margin-bottom:2px}
+.fc-sec .pre{white-space:pre-wrap}
+.fc-sec .btn{padding:6px 16px;font-size:13px}
+.fc.stamp{box-shadow:0 0 0 2px var(--ok),0 14px 34px -14px rgba(70,55,30,.22)}
+.dend{align-items:center;justify-content:center;text-align:center}
+.dend .big{font-size:44px;font-weight:300}
+.dctl{display:flex;justify-content:center;align-items:center;gap:14px;margin:26px 0 6px}
+.dbtn{border:1px solid var(--line);background:var(--card);border-radius:999px;min-width:48px;height:48px;padding:0 18px;font-size:15px;color:var(--ink);transition:transform .15s,background .2s}
+.dbtn:active{transform:scale(.94)}
+.dbtn.ok{background:var(--ink);color:var(--bg);border-color:var(--ink);padding:0 26px}
+.dbtn:disabled{opacity:.3}
+.dhint{text-align:center;font-size:12px;color:var(--faint);margin:6px 0 0}
+@media (max-width:480px){.fc-def{font-size:20px}.fc-def.long{font-size:17.5px}.fc{padding:20px 18px 16px}}
 .end{text-align:center;padding:30px 0}
 .end .big{font-size:40px;font-weight:300}
 .wrapbox{background:var(--soft);border-radius:10px;padding:12px 14px;margin-top:14px;text-align:left;font-size:14.5px;line-height:1.85}
@@ -380,35 +423,80 @@ function dfLoad(force){
 }
 function defHome(){
   const chs=(DEFCH[subj]||[]);
-  const hide=lsGet("estDefHide",false), only=lsGet("estDefOnly",false), done=lsGet("estDefDone",{});
+  const only=lsGet("estDefOnly",false), hide=lsGet("estDefHide",false), done=lsGet("estDefDone",{});
   const all=DEFS.filter(d=>d.subj===subj&&(defCh==="ALL"||d.ch===defCh));
-  const list=all.filter(d=>!only||!done[d.id]);
-  app.innerHTML=topBar("首頁")+`<div class="title">定義默背</div><p class="muted">考古題考過的定義。先遮住答案自己講一次，再翻開對照。</p>
-  <div class="chips"><button data-c="ALL" class="${defCh==='ALL'?'on':''}">全部</button>${chs.map(c=>`<button data-c="${c.key}" class="${defCh===c.key?'on':''}">${esc(c.t)}</button>`).join("")}</div>
-  <div class="chips" style="margin-top:2px"><button id="hd" class="${hide?'on':''}">遮住答案</button><button id="on" class="${only?'on':''}">只看還沒背熟</button><button id="sh">隨機排序</button></div>
-  <div id="dl">${list.map(d=>defCard(d,hide,done[d.id])).join("")||'<p class="empty">這裡的卡都背熟了。</p>'}</div>`;
-  $("#back").onclick=()=>go(home);
+  if(!dList||dKey!==subj+defCh+only){dList=all.filter(d=>!only||!done[d.id]);dIdx=0;dKey=subj+defCh+only;}
+  app.innerHTML=topBar("首頁","",`<span id="dcnt"></span>`)+`<div class="title">定義默背</div>
+  <div class="chips hs"><button data-c="ALL" class="${defCh==='ALL'?'on':''}">全部</button>${chs.map(c=>`<button data-c="${c.key}" class="${defCh===c.key?'on':''}">${esc(c.t.split("・").pop())}</button>`).join("")}</div>
+  <div class="chips hs" style="margin-top:2px"><button id="hd" class="${hide?'on':''}">先遮住定義</button><button id="on" class="${only?'on':''}">只看還沒背熟</button><button id="sh">打亂順序</button></div>
+  <div class="dprog"><i id="dbar"></i></div>
+  <div class="deck" id="deck"></div>
+  <div class="dctl"><button class="dbtn" id="dprev" aria-label="上一張">←</button><button class="dbtn ok" id="ddone">背熟了</button><button class="dbtn" id="dnext" aria-label="下一張">→</button></div>
+  <p class="dhint">左右滑動換卡，點定義下方可展開備註</p>`;
+  $("#back").onclick=()=>{document.onkeydown=null;go(home);};
   app.querySelectorAll(".chips button[data-c]").forEach(b=>b.onclick=()=>{defCh=b.dataset.c;defHome();});
   $("#hd").onclick=()=>{lsSet("estDefHide",!hide);defHome();};
-  $("#on").onclick=()=>{lsSet("estDefOnly",!only);defHome();};
-  $("#sh").onclick=()=>{const box=$("#dl");shuffle([...box.children]).forEach(c=>box.appendChild(c));};
-  app.querySelectorAll(".dc .rv").forEach(b=>b.onclick=()=>{b.closest(".dc").querySelector(".ansbox").classList.remove("hidden");b.remove();});
-  app.querySelectorAll(".dc .dn").forEach(b=>b.onclick=()=>{const id=b.closest(".dc").dataset.id;const d=lsGet("estDefDone",{});d[id]?delete d[id]:d[id]=1;lsSet("estDefDone",d);const on=!!d[id];b.textContent=on?"已背熟":"背熟了";b.closest(".dc").classList.toggle("done",on);});
-  app.querySelectorAll(".dc .ld").forEach(b=>b.onclick=()=>{b.textContent="讀取中…";dfLoad(true).then(j=>j?defHome():(b.textContent="載入完整定義"));});
-  if(!DF_ANS&&dfTok()) dfLoad(false).then(j=>{if(j)defHome();});
+  $("#on").onclick=()=>{lsSet("estDefOnly",!only);dList=null;defHome();};
+  $("#sh").onclick=()=>{dList=shuffle(dList);dIdx=0;deckRender("in");};
+  $("#dprev").onclick=()=>deckMove(-1);
+  $("#dnext").onclick=()=>deckFly(1);
+  $("#ddone").onclick=()=>{const d=dList[dIdx];if(!d)return;const m=lsGet("estDefDone",{});m[d.id]?delete m[d.id]:m[d.id]=1;lsSet("estDefDone",m);if(m[d.id]){const c=$("#deck .fc.cur");c&&c.classList.add("stamp");setTimeout(()=>deckFly(1),260);}else deckRender();};
+  document.onkeydown=e=>{if(!$("#deck"))return;if(e.key==="ArrowRight")deckFly(1);else if(e.key==="ArrowLeft")deckMove(-1);};
+  deckRender("in");
+  if(!DF_ANS&&dfTok()) dfLoad(false).then(j=>{if(j)deckRender();});
 }
-function defCard(d,hide,done){
+let dList=null,dIdx=0,dKey="";
+function defFace(d){
+  const done=lsGet("estDefDone",{})[d.id], hide=lsGet("estDefHide",false);
   const full=d.a_src==="自擬"?d.a:(DF_ANS&&DF_ANS[d.id]);
-  return `<div class="card dc ${done?'done':''}" data-id="${d.id}">
-    <div class="skill">${esc(d.src)}　${esc(d.chT||"")}</div>
-    <div class="term">${esc(d.term)}</div><div class="q">${esc(d.q)}</div>
-    <div class="ansbox ${hide?'hidden':''}">
-      <div class="short">${esc(d.short)}</div>
-      ${full?`<div class="full"><div class="h">完整定義</div>${esc(full)}</div>`:`<div class="acts"><button class="btn ghost ld">載入完整定義</button></div>`}
-      ${d.note?`<div class="note">補充：${esc(d.note)}</div>`:""}
-      ${(d.refs||[]).length?`<div class="refs">條文：${d.refs.map(([l,n])=>esc(l+"§"+n)).join("、")}</div>`:""}
-    </div>
-    <div class="acts">${hide?'<button class="btn ghost rv">翻開</button>':''}<button class="btn ghost dn">${done?'已背熟':'背熟了'}</button></div></div>`;
+  const chT=(d.chT||"").split("・").pop();
+  return `<div class="fc-meta"><span class="pill">${esc(chT)}</span><span>${esc(d.src)}</span>${done?'<span class="dmark">已背熟</span>':''}</div>
+    <div class="fc-term">${esc(d.term)}</div>
+    <div class="fc-def ${hide?'blur':''} ${d.short.length>90?'long':''}">${esc(d.short)}</div>
+    <details class="fc-more"><summary>備註・完整定義</summary>
+      <div class="fc-sec"><div class="h">考古題問法</div>${esc(d.q)}</div>
+      ${full?`<div class="fc-sec"><div class="h">完整定義</div><div class="pre">${esc(full)}</div></div>`:`<div class="fc-sec"><button class="btn ghost ld">載入完整定義</button></div>`}
+      ${d.note?`<div class="fc-sec"><div class="h">補充</div>${esc(d.note)}</div>`:""}
+      ${(d.refs||[]).length?`<div class="fc-sec"><div class="h">條文</div>${d.refs.map(([l,n])=>esc(l+"§"+n)).join("、")}</div>`:""}
+    </details>`;
+}
+function deckRender(anim){
+  const deck=$("#deck"); if(!deck) return;
+  const n=dList.length; $("#dcnt").textContent=n?`${Math.min(dIdx+1,n)} / ${n}`:"";
+  $("#dbar").style.width=n?(Math.min(dIdx,n)/n*100)+"%":"0";
+  $("#dprev").disabled=dIdx<=0; $("#ddone").disabled=$("#dnext").disabled=dIdx>=n;
+  if(dIdx>=n){
+    deck.innerHTML=n?`<div class="fc cur dend"><div class="big">${n}</div><div class="muted">張都看過一輪了</div><div class="acts" style="justify-content:center"><button class="btn" id="dagain">打亂再一輪</button></div></div>`:`<div class="fc cur dend"><div class="muted">這裡的卡都背熟了</div></div>`;
+    const a=$("#dagain"); if(a) a.onclick=()=>{dList=shuffle(dList);dIdx=0;deckRender("in");};
+    return;
+  }
+  const d=dList[dIdx], d2=dList[dIdx+1], d3=dList[dIdx+2];
+  deck.innerHTML=(d3?'<div class="fc back b2"></div>':'')+(d2?'<div class="fc back b1"></div>':'')+`<div class="fc cur ${anim?'enter-'+anim:''}" data-id="${d.id}">${defFace(d)}</div>`;
+  const c=deck.querySelector(".fc.cur");
+  c.querySelectorAll(".ld").forEach(b=>b.onclick=e=>{e.stopPropagation();b.textContent="讀取中…";dfLoad(true).then(j=>{if(j)deckRender();else b.textContent="載入完整定義";});});
+  const def=c.querySelector(".fc-def.blur"); if(def) def.onclick=()=>def.classList.remove("blur");
+  deckDrag(c);
+}
+function deckMove(step){ const ni=dIdx+step; if(ni<0||ni>dList.length) return; dIdx=ni; deckRender(step>0?"in":"back"); }
+function deckFly(dir){
+  const c=$("#deck .fc.cur"); if(!c||c.classList.contains("dend")||c.dataset.flying) return;
+  c.dataset.flying=1; c.style.transition="transform .38s cubic-bezier(.3,.7,.4,1), opacity .38s";
+  c.style.transform=`translateX(${dir*130}%) rotate(${dir*14}deg)`; c.style.opacity="0";
+  const b1=$("#deck .b1"); if(b1) b1.classList.add("rise");
+  setTimeout(()=>{dIdx++;deckRender("up");},300);
+}
+function deckDrag(c){
+  let x0=0,y0=0,dx=0,on=false,lock=null,t0=0;
+  c.addEventListener("pointerdown",e=>{ if(e.target.closest("summary,button,a,.fc-more[open] .fc-sec")) return; on=true;lock=null;x0=e.clientX;y0=e.clientY;dx=0;t0=Date.now();c.style.transition="none"; });
+  c.addEventListener("pointermove",e=>{ if(!on) return; const mx=e.clientX-x0,my=e.clientY-y0;
+    if(lock===null&&(Math.abs(mx)>8||Math.abs(my)>8)){lock=Math.abs(mx)>Math.abs(my)?"x":"y";if(lock==="x")try{c.setPointerCapture(e.pointerId);}catch(_){}}
+    if(lock!=="x") return; dx=mx; c.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`;
+    const b1=$("#deck .b1"); if(b1){const p=Math.min(Math.abs(dx)/140,1);b1.style.transform=`translateY(${10-10*p}px) scale(${.955+.045*p})`;} });
+  const end=()=>{ if(!on) return; on=false; if(lock!=="x") return;
+    const v=Math.abs(dx)/Math.max(Date.now()-t0,1);
+    if(Math.abs(dx)>90||v>.6){ deckFly(dx>0?1:-1); }
+    else { c.style.transition="transform .45s cubic-bezier(.2,1.4,.4,1)"; c.style.transform=""; const b1=$("#deck .b1"); if(b1){b1.style.transition="transform .45s";b1.style.transform="";} } };
+  c.addEventListener("pointerup",end); c.addEventListener("pointercancel",end);
 }
 
 showToday(); home();
